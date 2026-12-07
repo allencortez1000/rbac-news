@@ -1,0 +1,476 @@
+{
+ "capturedAt": "2026-12-07T05:53:26.191Z",
+ "templates": {
+  "home": "/",
+  "section": "/news",
+  "article": "/news/signal-no-2-raised-zambales-bataan-tropical-storm",
+  "article-entertainment": "/entertainment/local-indie-film-sweeps-central-luzon-film-festival",
+  "article-sports": "/sports/provincial-basketball-finals-deciding-game-five",
+  "author": "/author/marisol-dagohoy",
+  "topic": "/topic/weather",
+  "shows": "/shows",
+  "show": "/shows/umagang-balita",
+  "live": "/live",
+  "about": "/about",
+  "advertise": "/advertise",
+  "contact": "/contact",
+  "privacy": "/privacy",
+  "terms": "/terms",
+  "search": "/search",
+  "search-results": "/search?q=storm",
+  "components": "/dev/components",
+  "notfound": "/this-page-does-not-exist"
+ },
+ "pages": [
+  {
+   "path": "/",
+   "status": 200,
+   "title": "RBAC News: news, entertainment and sports from Zambales and Bataan",
+   "bytes": 103261
+  },
+  {
+   "path": "/about",
+   "status": 200,
+   "title": "About RBAC · RBAC News",
+   "bytes": 33933
+  },
+  {
+   "path": "/advertise",
+   "status": 200,
+   "title": "Advertise with RBAC · RBAC News",
+   "bytes": 37327
+  },
+  {
+   "path": "/author/celestine-macaraeg",
+   "status": 200,
+   "title": "Celestine Macaraeg · RBAC News",
+   "bytes": 38533
+  },
+  {
+   "path": "/author/marisol-dagohoy",
+   "status": 200,
+   "title": "Marisol Dagohoy · RBAC News",
+   "bytes": 44956
+  },
+  {
+   "path": "/author/rafael-dimaculangan",
+   "status": 200,
+   "title": "Rafael Dimaculangan · RBAC News",
+   "bytes": 32440
+  },
+  {
+   "path": "/author/teddy-villaflor",
+   "status": 200,
+   "title": "Teddy Villaflor · RBAC News",
+   "bytes": 39040
+  },
+  {
+   "path": "/contact",
+   "status": 200,
+   "title": "Contact · RBAC News",
+   "bytes": 27257
+  },
+  {
+   "path": "/dev/components",
+   "status": 200,
+   "title": "Component demos · RBAC News",
+   "bytes": 90335
+  },
+  {
+   "path": "/entertainment",
+   "status": 200,
+   "title": "Entertainment · RBAC News",
+   "bytes": 55201
+  },
+  {
+   "path": "/entertainment/bagong-teleserye-olongapo-pinag-uusapan-social-media",
+   "status": 200,
+   "title": "Bagong teleserye na kinunan sa Olongapo, pinag-uusapan sa social media · RBAC News",
+   "bytes": 49161
+  },
+  {
+   "path": "/entertainment/community-theatre-stages-first-bilingual-production",
+   "status": 200,
+   "title": "Community theatre stages its first bilingual production · RBAC News",
+   "bytes": 48943
+  },
+  {
+   "path": "/entertainment/concert-season-what-is-playing-subic-december",
+   "status": 200,
+   "title": "Concert season: what's playing in Subic this December · RBAC News",
+   "bytes": 48872
+  },
+  {
+   "path": "/entertainment/local-indie-film-sweeps-central-luzon-film-festival",
+   "status": 200,
+   "title": "Local indie film sweeps the Central Luzon film festival · RBAC News",
+   "bytes": 49057
+  },
+  {
+   "path": "/entertainment/rising-opm-band-records-live-session-rbac-studio",
+   "status": 200,
+   "title": "Rising OPM band records live session at the RBAC studio · RBAC News",
+   "bytes": 49484
+  },
+  {
+   "path": "/entertainment/street-food-festival-returns-boardwalk-80-stalls",
+   "status": 200,
+   "title": "Street food festival returns to the boardwalk with 80 stalls · RBAC News",
+   "bytes": 49084
+  },
+  {
+   "path": "/entertainment/the-last-vinyl-press-in-pampanga",
+   "status": 200,
+   "title": "The last vinyl press in Pampanga · RBAC News",
+   "bytes": 49403
+  },
+  {
+   "path": "/live",
+   "status": 200,
+   "title": "Live · RBAC News",
+   "bytes": 39298
+  },
+  {
+   "path": "/news",
+   "status": 200,
+   "title": "News · RBAC News",
+   "bytes": 68990
+  },
+  {
+   "path": "/news/city-council-approves-2027-budget-flood-control",
+   "status": 200,
+   "title": "City council approves 2027 budget with ₱1.2 billion for flood control · RBAC News",
+   "bytes": 51243
+  },
+  {
+   "path": "/news/city-hospital-opens-outpatient-wing",
+   "status": 200,
+   "title": "City hospital opens new outpatient wing after two-year build · RBAC News",
+   "bytes": 49018
+  },
+  {
+   "path": "/news/hands-on-the-bay-fishing-families-subic",
+   "status": 200,
+   "title": "Hands on the bay: a year with the fishing families of Subic · RBAC News",
+   "bytes": 50615
+  },
+  {
+   "path": "/news/inside-the-night-shift-call-centre-town",
+   "status": 200,
+   "title": "Inside the night shift: the call-centre town that never sleeps · RBAC News",
+   "bytes": 50882
+  },
+  {
+   "path": "/news/live-provincial-transport-strike-day-one",
+   "status": 200,
+   "title": "LIVE: Provincial transport strike, day one · RBAC News",
+   "bytes": 54721
+  },
+  {
+   "path": "/news/mga-guro-zambales-pagsasanay-digital-pagtuturo",
+   "status": 200,
+   "title": "Mga guro sa Zambales, sumailalim sa pagsasanay sa digital na pagtuturo · RBAC News",
+   "bytes": 49341
+  },
+  {
+   "path": "/news/palengke-prices-this-week-vegetables-down-fish-up",
+   "status": 200,
+   "title": "Palengke prices this week: vegetables down, fish up ahead of the storm · RBAC News",
+   "bytes": 49467
+  },
+  {
+   "path": "/news/province-rolls-out-free-wifi-40-barangay-halls",
+   "status": 200,
+   "title": "Province rolls out free Wi-Fi in 40 barangay halls · RBAC News",
+   "bytes": 49442
+  },
+  {
+   "path": "/news/signal-no-2-raised-zambales-bataan-tropical-storm",
+   "status": 200,
+   "title": "Signal No. 2 raised over Zambales and Bataan as tropical storm nears Luzon · RBAC News",
+   "bytes": 50246
+  },
+  {
+   "path": "/news/zambales-rice-farmers-brace-harvest-season-prices",
+   "status": 200,
+   "title": "Zambales rice farmers brace for harvest-season prices · RBAC News",
+   "bytes": 50857
+  },
+  {
+   "path": "/privacy",
+   "status": 200,
+   "title": "Privacy policy · RBAC News",
+   "bytes": 20376
+  },
+  {
+   "path": "/search",
+   "status": 200,
+   "title": "Search · RBAC News",
+   "bytes": 22676
+  },
+  {
+   "path": "/search?q=storm",
+   "status": 200,
+   "title": "Search · RBAC News",
+   "bytes": 19745
+  },
+  {
+   "path": "/shows",
+   "status": 200,
+   "title": "Shows · RBAC News",
+   "bytes": 51339
+  },
+  {
+   "path": "/shows/kape-at-kwento",
+   "status": 200,
+   "title": "Kape at Kwento · RBAC Radio · RBAC News",
+   "bytes": 24287
+  },
+  {
+   "path": "/shows/midday-brief",
+   "status": 200,
+   "title": "Midday Brief · RBAC Radio · RBAC News",
+   "bytes": 23025
+  },
+  {
+   "path": "/shows/rbac-nightline",
+   "status": 200,
+   "title": "RBAC Nightline · RBAC Radio · RBAC News",
+   "bytes": 24164
+  },
+  {
+   "path": "/shows/sports-desk",
+   "status": 200,
+   "title": "Sports Desk · RBAC Radio · RBAC News",
+   "bytes": 24068
+  },
+  {
+   "path": "/shows/tanghali-hits",
+   "status": 200,
+   "title": "Tanghali Hits · RBAC Radio · RBAC News",
+   "bytes": 23312
+  },
+  {
+   "path": "/shows/umagang-balita",
+   "status": 200,
+   "title": "Umagang Balita · RBAC Radio · RBAC News",
+   "bytes": 25492
+  },
+  {
+   "path": "/sports",
+   "status": 200,
+   "title": "Sports · RBAC News",
+   "bytes": 55489
+  },
+  {
+   "path": "/sports/provincial-basketball-finals-deciding-game-five",
+   "status": 200,
+   "title": "Provincial basketball finals go to a deciding game five · RBAC News",
+   "bytes": 49198
+  },
+  {
+   "path": "/sports/provincial-u18-football-team-qualifies-nationals",
+   "status": 200,
+   "title": "Provincial U-18 football team qualifies for the nationals · RBAC News",
+   "bytes": 48565
+  },
+  {
+   "path": "/sports/provincial-volleyball-league-expansion-eight-teams",
+   "status": 200,
+   "title": "Provincial volleyball league announces expansion to eight teams · RBAC News",
+   "bytes": 48819
+  },
+  {
+   "path": "/sports/subic-marathon-draws-record-8000-runners",
+   "status": 200,
+   "title": "Subic marathon draws a record 8,000 runners · RBAC News",
+   "bytes": 48503
+  },
+  {
+   "path": "/sports/teen-swimmer-sets-regional-200m-butterfly-record",
+   "status": 200,
+   "title": "Teen swimmer sets regional 200 m butterfly record · RBAC News",
+   "bytes": 48470
+  },
+  {
+   "path": "/sports/the-120-km-bataan-loop",
+   "status": 200,
+   "title": "The 120 km Bataan loop · RBAC News",
+   "bytes": 49388
+  },
+  {
+   "path": "/sports/weekend-fitness-free-zumba-run-clinics-plaza",
+   "status": 200,
+   "title": "Weekend fitness: free Zumba and run clinics return to the plaza · RBAC News",
+   "bytes": 48607
+  },
+  {
+   "path": "/terms",
+   "status": 200,
+   "title": "Terms of use · RBAC News",
+   "bytes": 19155
+  },
+  {
+   "path": "/this-page-does-not-exist",
+   "status": 404,
+   "title": "RBAC News",
+   "bytes": 28120
+  },
+  {
+   "path": "/topic/agriculture",
+   "status": 200,
+   "title": "Agriculture stories · RBAC News",
+   "bytes": 21679
+  },
+  {
+   "path": "/topic/basketball",
+   "status": 200,
+   "title": "Basketball stories · RBAC News",
+   "bytes": 21645
+  },
+  {
+   "path": "/topic/bataan",
+   "status": 200,
+   "title": "Bataan stories · RBAC News",
+   "bytes": 27785
+  },
+  {
+   "path": "/topic/community",
+   "status": 200,
+   "title": "Community stories · RBAC News",
+   "bytes": 33981
+  },
+  {
+   "path": "/topic/cycling",
+   "status": 200,
+   "title": "Cycling stories · RBAC News",
+   "bytes": 21598
+  },
+  {
+   "path": "/topic/documentary",
+   "status": 200,
+   "title": "Documentary stories · RBAC News",
+   "bytes": 30888
+  },
+  {
+   "path": "/topic/education",
+   "status": 200,
+   "title": "Education stories · RBAC News",
+   "bytes": 21681
+  },
+  {
+   "path": "/topic/film",
+   "status": 200,
+   "title": "Film stories · RBAC News",
+   "bytes": 21577
+  },
+  {
+   "path": "/topic/fitness",
+   "status": 200,
+   "title": "Fitness stories · RBAC News",
+   "bytes": 21622
+  },
+  {
+   "path": "/topic/food",
+   "status": 200,
+   "title": "Food stories · RBAC News",
+   "bytes": 24655
+  },
+  {
+   "path": "/topic/football",
+   "status": 200,
+   "title": "Football stories · RBAC News",
+   "bytes": 21650
+  },
+  {
+   "path": "/topic/health",
+   "status": 200,
+   "title": "Health stories · RBAC News",
+   "bytes": 21607
+  },
+  {
+   "path": "/topic/local-government",
+   "status": 200,
+   "title": "Local government stories · RBAC News",
+   "bytes": 24926
+  },
+  {
+   "path": "/topic/music",
+   "status": 200,
+   "title": "Music stories · RBAC News",
+   "bytes": 27742
+  },
+  {
+   "path": "/topic/olongapo",
+   "status": 200,
+   "title": "Olongapo stories · RBAC News",
+   "bytes": 46372
+  },
+  {
+   "path": "/topic/prices",
+   "status": 200,
+   "title": "Prices stories · RBAC News",
+   "bytes": 24694
+  },
+  {
+   "path": "/topic/running",
+   "status": 200,
+   "title": "Running stories · RBAC News",
+   "bytes": 21584
+  },
+  {
+   "path": "/topic/subic-bay",
+   "status": 200,
+   "title": "Subic Bay stories · RBAC News",
+   "bytes": 37038
+  },
+  {
+   "path": "/topic/swimming",
+   "status": 200,
+   "title": "Swimming stories · RBAC News",
+   "bytes": 21646
+  },
+  {
+   "path": "/topic/technology",
+   "status": 200,
+   "title": "Technology stories · RBAC News",
+   "bytes": 24741
+  },
+  {
+   "path": "/topic/television",
+   "status": 200,
+   "title": "Television stories · RBAC News",
+   "bytes": 21688
+  },
+  {
+   "path": "/topic/theater",
+   "status": 200,
+   "title": "Theater stories · RBAC News",
+   "bytes": 21621
+  },
+  {
+   "path": "/topic/transport",
+   "status": 200,
+   "title": "Transport stories · RBAC News",
+   "bytes": 21701
+  },
+  {
+   "path": "/topic/volleyball",
+   "status": 200,
+   "title": "Volleyball stories · RBAC News",
+   "bytes": 21669
+  },
+  {
+   "path": "/topic/weather",
+   "status": 200,
+   "title": "Weather stories · RBAC News",
+   "bytes": 21655
+  },
+  {
+   "path": "/topic/zambales",
+   "status": 200,
+   "title": "Zambales stories · RBAC News",
+   "bytes": 43255
+  }
+ ]
+}

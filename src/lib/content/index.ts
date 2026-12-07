@@ -1,0 +1,163 @@
+/**
+ * The content API every page and route uses. It reads from Sanity when
+ * NEXT_PUBLIC_SANITY_PROJECT_ID is set, and from the built-in sample content otherwise.
+ * The site is small, so a source returns whole collections and the filtering happens here.
+ */
+import { cache } from 'react'
+import { currentTime } from '../now'
+import { findSlots } from '../schedule'
+import { SECTIONS, type Section } from '../sections'
+import { programSummary, seedArticles, seedAuthors, seedLiveStatus, seedPrograms, seedSite, seedTags } from './seed'
+import type {
+  Article,
+  ArticleQuery,
+  ArticleSummary,
+  Author,
+  LiveStatus,
+  NextSlot,
+  OnAirSlot,
+  Program,
+  ProgramSummary,
+  SearchEntry,
+  SiteSettings,
+  Tag,
+} from './types'
+
+export interface ContentSource {
+  /** Every published article, newest first, with bodies. */
+  articles(): Promise<Article[]>
+  authors(): Promise<Author[]>
+  tags(): Promise<Tag[]>
+  programs(): Promise<Program[]>
+  liveStatus(programs: Program[]): Promise<LiveStatus>
+  siteSettings(): Promise<SiteSettings>
+}
+
+const seedSource: ContentSource = {
+  async articles() {
+    return seedArticles()
+  },
+  async authors() {
+    return seedAuthors
+  },
+  async tags() {
+    return seedTags
+  },
+  async programs() {
+    return seedPrograms()
+  },
+  async liveStatus(programs) {
+    return seedLiveStatus(programs)
+  },
+  async siteSettings() {
+    return seedSite
+  },
+}
+
+export const usingSanity = Boolean(process.env.NEXT_PUBLIC_SANITY_PROJECT_ID)
+
+async function source(): Promise<ContentSource> {
+  if (!usingSanity) return seedSource
+  const { sanitySource } = await import('./sanity')
+  return sanitySource
+}
+
+const byNewest = (a: { publishedAt: string }, b: { publishedAt: string }) => b.publishedAt.localeCompare(a.publishedAt)
+
+export function toSummary(article: Article): ArticleSummary {
+  const { body: _body, liveUpdates: _live, ...summary } = article
+  return summary
+}
+
+// ── articles ────────────────────────────────────────────────────────────────
+
+export const getAllArticles = cache(async (): Promise<Article[]> => {
+  const articles = await (await source()).articles()
+  return [...articles].sort(byNewest)
+})
+
+export async function getArticleSummaries(): Promise<ArticleSummary[]> {
+  return (await getAllArticles()).map(toSummary)
+}
+
+/** Filtered, paged list: the shape /api/articles returns. */
+export async function getArticles(query: ArticleQuery = {}): Promise<{ items: ArticleSummary[]; total: number }> {
+  const { section, tag, author, offset = 0, limit } = query
+  const all = (await getArticleSummaries()).filter(
+    (a) => (!section || a.section === section) && (!tag || a.tags.some((t) => t.slug === tag)) && (!author || a.author.slug === author),
+  )
+  const items = limit == null ? all.slice(offset) : all.slice(offset, offset + limit)
+  return { items, total: all.length }
+}
+
+export async function getArticle(section: Section, slug: string): Promise<Article | null> {
+  return (await getAllArticles()).find((a) => a.section === section && a.slug === slug) ?? null
+}
+
+export async function getBreakingArticle(): Promise<ArticleSummary | null> {
+  const breaking = (await getArticleSummaries()).find((a) => a.breaking)
+  return breaking ?? null
+}
+
+/** The three newest stories per section, for the header's mega menu. */
+export async function getMegaMenu(): Promise<Record<Section, ArticleSummary[]>> {
+  const all = await getArticleSummaries()
+  return Object.fromEntries(SECTIONS.map((s) => [s, all.filter((a) => a.section === s).slice(0, 3)])) as Record<Section, ArticleSummary[]>
+}
+
+export async function getSearchIndex(): Promise<SearchEntry[]> {
+  return (await getArticleSummaries()).map((a) => ({
+    id: a._id,
+    title: a.title,
+    dek: a.dek,
+    kicker: a.kicker,
+    section: a.section,
+    tags: a.tags.map((t) => t.name),
+    href: `/${a.section}/${a.slug}`,
+    publishedAt: a.publishedAt,
+    author: a.author.name,
+  }))
+}
+
+// ── people and topics ──────────────────────────────────────────────────────
+
+export const getAuthors = cache(async (): Promise<Author[]> => (await source()).authors())
+
+export async function getAuthor(slug: string): Promise<Author | null> {
+  return (await getAuthors()).find((a) => a.slug === slug) ?? null
+}
+
+export const getTags = cache(async (): Promise<Tag[]> => (await source()).tags())
+
+export async function getTag(slug: string): Promise<Tag | null> {
+  return (await getTags()).find((t) => t.slug === slug) ?? null
+}
+
+// ── radio ──────────────────────────────────────────────────────────────────
+
+export const getPrograms = cache(async (): Promise<Program[]> => (await source()).programs())
+
+export async function getProgram(slug: string): Promise<Program | null> {
+  return (await getPrograms()).find((p) => p.slug === slug) ?? null
+}
+
+export async function getProgramSummaries(): Promise<ProgramSummary[]> {
+  return (await getPrograms()).map(programSummary)
+}
+
+export const getLiveStatus = cache(async (): Promise<LiveStatus> => {
+  const programs = await getPrograms()
+  return (await source()).liveStatus(programs)
+})
+
+/** What is on air now and what starts next, by the Manila schedule. */
+export async function getOnAir(at: Date = currentTime()): Promise<{ onAir: OnAirSlot | null; next: NextSlot | null }> {
+  const programs = await getProgramSummaries()
+  return findSlots(programs, at)
+}
+
+// ── site ───────────────────────────────────────────────────────────────────
+
+export const getSiteSettings = cache(async (): Promise<SiteSettings> => (await source()).siteSettings())
+
+export type * from './types'

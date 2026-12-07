@@ -1,0 +1,184 @@
+import type { DayKey, Section } from '../sections'
+
+export type { DayKey, Section }
+
+export interface ImageRef {
+  url: string
+  alt: string
+  caption?: string | null
+  credit?: string | null
+  /** "16:9", "1:1", "3:2": the ratio the image was chosen for. */
+  crop?: string | null
+}
+
+export interface AuthorSummary {
+  name: string
+  slug: string
+  role: string
+  initials: string
+  avatar: ImageRef | null
+}
+
+export interface SocialLink {
+  platform: string
+  url: string
+}
+
+export interface Author extends AuthorSummary {
+  bio: string
+  socials: SocialLink[]
+}
+
+export interface Tag {
+  name: string
+  slug: string
+}
+
+/**
+ * A Portable Text block or one of the body objects of the Sanity schema, with assets resolved:
+ * imageBlock { url, alt, caption, credit, crop, hotspot? }, videoBlock { url, caption, captionsUrl },
+ * audioBlock { title, url | fileUrl, duration }, embedBlock { url, caption }, pullquote { text,
+ * attribution }, gallery { images: imageBlock[], caption }.
+ */
+export interface BodyBlock {
+  _type: string
+  _key: string
+  [field: string]: unknown
+}
+
+export type ArticleType = 'standard' | 'liveblog'
+
+/** The shape the API, the cards and the search index use. */
+export interface ArticleSummary {
+  _id: string
+  title: string
+  slug: string
+  section: Section
+  kicker: string
+  dek: string
+  heroImage: ImageRef
+  author: AuthorSummary
+  tags: Tag[]
+  publishedAt: string
+  updatedAt?: string
+  /** Minutes. */
+  readTime: number
+  breaking: boolean
+  top5: boolean
+  featured: boolean
+  documentary: boolean
+  type: ArticleType
+}
+
+export interface LiveUpdate {
+  _key: string
+  time: string
+  title: string
+  body: BodyBlock[]
+  pinned?: boolean
+}
+
+export interface Article extends ArticleSummary {
+  body: BodyBlock[]
+  liveUpdates?: LiveUpdate[]
+}
+
+export interface ScheduleSlot {
+  day: DayKey
+  /** "HH:MM", 24-hour, Manila time. */
+  start: string
+  end: string
+}
+
+export interface Episode {
+  _key: string
+  title: string
+  /** "YYYY-MM-DD" */
+  date: string
+  audioUrl?: string | null
+  /** Seconds. */
+  duration?: number | null
+  description?: string | null
+}
+
+export interface ProgramSummary {
+  _id: string
+  title: string
+  slug: string
+  coverArt: ImageRef
+  host: AuthorSummary | null
+  streamUrl: string
+  schedule: ScheduleSlot[]
+}
+
+export interface Program extends ProgramSummary {
+  description: string
+  episodes: Episode[]
+}
+
+export interface LiveStatus {
+  isLive: boolean
+  youtubeUrl: string
+  youtubeChannelId: string
+  title: string
+  nextProgram: ProgramSummary | null
+  lastStreamUrl: string | null
+}
+
+export interface OnAirSlot {
+  program: ProgramSummary
+  slot: ScheduleSlot
+}
+
+export interface NextSlot extends OnAirSlot {
+  /** ISO instant the next slot starts. */
+  startsAt: string
+}
+
+export interface Package {
+  name: string
+  price: string
+  audience: string
+  includes: string[]
+  highlight: boolean
+}
+
+export interface AudienceStat {
+  label: string
+  value: string
+  note?: string | null
+}
+
+export interface SiteSettings {
+  siteName: string
+  legalName: string
+  foundingDate: string
+  tagline: string
+  description: string
+  email: string
+  phone: string
+  address: string
+  socials: SocialLink[]
+  packages: Package[]
+  audienceStats: AudienceStat[]
+}
+
+export interface ArticleQuery {
+  section?: Section
+  tag?: string
+  author?: string
+  offset?: number
+  limit?: number
+}
+
+export interface SearchEntry {
+  id: string
+  title: string
+  dek: string
+  kicker: string
+  section: Section
+  tags: string[]
+  href: string
+  publishedAt: string
+  author: string
+}

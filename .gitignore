@@ -1,0 +1,34 @@
+# dependencies and build output
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# local env files: never commit secrets
+.env
+.env.*
+!.env.example
+
+# Netlify
+.netlify/
+
+# the compiled deploy this repo was rebuilt from (reference only)
+deploy-*/
+
+# bulky recon capture; RECON.md, tokens.json and the capture scripts stay in git
+reference/html/
+reference/raw-html/
+reference/screens/
+reference/styles/
+reference/skeletons/
+reference/raw/
+
+# visual test output
+test-results/
+playwright-report/
+tests/visual/__diff__/
+
+# OS
+.DS_Store
+Thumbs.db

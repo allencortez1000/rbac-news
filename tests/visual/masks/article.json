@@ -1,0 +1,3 @@
+{
+  "live": ["section[aria-label='Live updates'] ol > li > div > p.mono"]
+}

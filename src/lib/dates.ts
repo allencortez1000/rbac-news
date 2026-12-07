@@ -1,0 +1,60 @@
+import { currentTime } from './now'
+
+export const TIME_ZONE = 'Asia/Manila'
+
+const dateFormat = new Intl.DateTimeFormat('en-PH', { day: 'numeric', month: 'short', year: 'numeric', timeZone: TIME_ZONE })
+const longFormat = new Intl.DateTimeFormat('en-PH', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+  timeZone: TIME_ZONE,
+  timeZoneName: 'short',
+})
+const timeFormat = new Intl.DateTimeFormat('en-PH', { hour: 'numeric', minute: '2-digit', timeZone: TIME_ZONE })
+
+/** "just now", "42 min ago", "3 hrs ago", then the date: "Dec 6, 2026". */
+export function relativeTime(iso: string, now: Date = currentTime()): string {
+  const then = new Date(iso).getTime()
+  const minutes = Math.floor(Math.max(0, now.getTime() - then) / 60000)
+  if (minutes < 1) return 'just now'
+  if (minutes < 60) return `${minutes} min ago`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return `${hours} hr${hours === 1 ? '' : 's'} ago`
+  return dateFormat.format(new Date(iso))
+}
+
+/** "Dec 6, 2026" */
+export function formatDate(iso: string): string {
+  return dateFormat.format(new Date(iso))
+}
+
+/** "Monday, December 7, 2026 at 1:47 PM PST" style, used in title attributes. */
+export function formatLongDate(iso: string): string {
+  return longFormat.format(new Date(iso))
+}
+
+/** "1:47 PM" in Manila time. */
+export function formatTime(iso: string): string {
+  return timeFormat.format(new Date(iso))
+}
+
+/** "13:00" (24-hour, as stored in schedules) to "1:00 PM". */
+export function formatClock(hhmm: string): string {
+  const [h, m] = hhmm.split(':').map(Number)
+  return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`
+}
+
+/** Seconds to "m:ss". */
+export function formatDuration(seconds: number): string {
+  const m = Math.floor(seconds / 60)
+  const s = Math.round(seconds % 60)
+  return `${m}:${String(s).padStart(2, '0')}`
+}
+
+/** "4 min read", never less than one minute. */
+export function readTimeLabel(minutes: number): string {
+  return `${Math.max(1, Math.round(minutes))} min read`
+}
