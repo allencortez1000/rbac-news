@@ -4,11 +4,12 @@
  *
  * The site learns of a broadcast in one of three ways, the first that gives one winning:
  * 1. RBAC_FACEBOOK_LIVE_URL, a setting of the site (a test, or a stand-in in an emergency);
- * 2. the "Facebook live address" an editor pastes in the Studio's Live status, when the site uses
- *    Sanity;
+ * 2. the "Facebook live address" an editor pastes in the admin (/admin/live), or in the Studio's
+ *    Live status when the site uses Sanity ("studio" below means either);
  * 3. by itself, with the RBAC News Page's access token (RBAC_FACEBOOK_PAGE_TOKEN): the server asks
  *    Facebook's Graph API for the Page's live videos and takes the one whose status is LIVE.
- * The Studio and Facebook are asked at most every 30 seconds, whoever is visiting.
+ * Facebook and Sanity's Studio are asked at most every 30 seconds, whoever is visiting; the
+ * admin's own file is read every time, so a live saved there shows at once.
  *
  * Facebook's player needs the broadcast's own address: unlike YouTube, Facebook has no address
  * that shows "this Page's live stream, if any".
@@ -125,9 +126,9 @@ export type StudioReader = () => Promise<{ url: string; title: string | null } |
 let reused: { at: number; answer: FacebookLiveAnswer } | null = null
 const reusedStudio = new WeakMap<StudioReader, { at: number; value: Awaited<ReturnType<StudioReader>> }>()
 
-async function askStudio(read: StudioReader): Promise<Awaited<ReturnType<StudioReader>>> {
+async function askStudio(read: StudioReader, reuseMs: number): Promise<Awaited<ReturnType<StudioReader>>> {
   const last = reusedStudio.get(read)
-  if (last && Date.now() - last.at < REUSE_MS) return last.value
+  if (last && Date.now() - last.at < reuseMs) return last.value
   let value: Awaited<ReturnType<StudioReader>> = null
   try {
     value = await read()
@@ -152,10 +153,10 @@ function handSetProblem(url: string, where: string): string | null {
 }
 
 /**
- * Whether RBAC News is live on Facebook now. Read on the server. `readStudio`, when the site uses
- * Sanity, reads the address an editor set in the Studio.
+ * Whether RBAC News is live on Facebook now. Read on the server. `readStudio` reads the address an
+ * editor set (in Sanity's Studio, or in the admin); its answer is reused for `studioReuseMs`.
  */
-export async function getFacebookLive(readStudio?: StudioReader): Promise<FacebookLiveAnswer> {
+export async function getFacebookLive(readStudio?: StudioReader, studioReuseMs = REUSE_MS): Promise<FacebookLiveAnswer> {
   let handProblem: { via: 'setting' | 'studio'; problem: string } | undefined
 
   const setting = process.env.RBAC_FACEBOOK_LIVE_URL?.trim()
@@ -165,7 +166,7 @@ export async function getFacebookLive(readStudio?: StudioReader): Promise<Facebo
     handProblem = { via: 'setting', problem }
   }
 
-  const studio = readStudio ? await askStudio(readStudio) : null
+  const studio = readStudio ? await askStudio(readStudio, studioReuseMs) : null
   if (studio) {
     const problem = handSetProblem(studio.url, 'The Facebook live address in the Studio')
     if (!problem) return { live: { href: studio.url, title: studio.title || DEFAULT_TITLE }, via: 'studio' }

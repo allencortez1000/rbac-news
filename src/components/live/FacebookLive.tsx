@@ -1,13 +1,10 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
-import { trackEvent } from '@/lib/analytics'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { cx } from '@/lib/cx'
 import { facebookPlayerSrc, type FacebookLive } from '@/lib/facebook-live'
-import { announceLive, liveStore } from './liveStore'
-
-/** How often an open, visible page asks again. */
-const RECHECK_MS = 120_000
+import type { LiveFound } from './liveStore'
+import { usePolledLive } from './usePolledLive'
 
 /** The Facebook broadcast on now: null when there is none, undefined when the site could not be reached. */
 export async function fetchFacebookLive(): Promise<FacebookLive | null | undefined> {
@@ -21,63 +18,19 @@ export async function fetchFacebookLive(): Promise<FacebookLive | null | undefin
   }
 }
 
+async function askFacebook(): Promise<LiveFound | null | undefined> {
+  const found = await fetchFacebookLive()
+  return found ? { videoId: found.href, title: found.title, source: 'facebook', href: found.href } : found
+}
+
 /**
  * Whether RBAC News is live on Facebook: asked on arrival, again every two minutes while the page
- * is open and visible, and when the visitor comes back to the tab. `paused` stops it (for example
- * while YouTube is live, which comes first, or while the mini player is already playing).
+ * is open and visible, and when the visitor comes back to the tab (see usePolledLive). `paused`
+ * stops it (for example while the mini player is already playing).
  */
 export function useFacebookLive(paused = false): FacebookLive | null {
-  const [live, setLive] = useState<FacebookLive | null>(null)
-  // The broadcast this page is showing, if any.
-  const showing = useRef<string | null>(null)
-
-  useEffect(() => {
-    if (paused) return
-    let cancelled = false
-    let timer = 0
-
-    const show = (found: FacebookLive | null) => {
-      const was = showing.current
-      if ((found?.href ?? null) === was) return
-      if (was) liveStore.stageStopped()
-      showing.current = found?.href ?? null
-      setLive(found)
-      if (found) {
-        liveStore.stageStarted()
-        announceLive({ videoId: found.href, title: found.title, source: 'facebook', href: found.href })
-        trackEvent('live_detected', { source: 'facebook' })
-      } else if (was) {
-        announceLive(false)
-      }
-    }
-    const check = async () => {
-      window.clearTimeout(timer)
-      const found = await fetchFacebookLive()
-      if (cancelled) return
-      // Not reachable: keep what is on screen and ask again later.
-      if (found !== undefined) show(found)
-      timer = window.setTimeout(() => {
-        if (document.visibilityState === 'visible') void check()
-      }, RECHECK_MS)
-    }
-    void check()
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') void check()
-    }
-    document.addEventListener('visibilitychange', onVisible)
-    return () => {
-      cancelled = true
-      window.clearTimeout(timer)
-      document.removeEventListener('visibilitychange', onVisible)
-      if (showing.current) {
-        liveStore.stageStopped()
-        showing.current = null
-        setLive(null)
-      }
-    }
-  }, [paused])
-
-  return live
+  const [found] = usePolledLive(askFacebook, paused)
+  return useMemo(() => (found?.href ? { href: found.href, title: found.title } : null), [found])
 }
 
 /**

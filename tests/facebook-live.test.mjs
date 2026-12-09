@@ -123,6 +123,16 @@ await check('the Studio: its address wins over the token, loses to the site sett
   delete process.env.RBAC_FACEBOOK_LIVE_URL
 })
 
+await check('the admin’s own file is read every time, so a live saved or ended there shows at once', async () => {
+  let saved = { url: 'https://www.facebook.com/rbacnews/videos/777/', title: null }
+  const admin = async () => saved
+  assert.equal((await getFacebookLive(admin, 0)).live?.href, 'https://www.facebook.com/rbacnews/videos/777/')
+  saved = null
+  assert.equal((await getFacebookLive(admin, 0)).via, 'page', 'ended: left to the token at once')
+  saved = { url: 'https://www.facebook.com/rbacnews/videos/778/', title: 'Again' }
+  assert.deepEqual((await getFacebookLive(admin, 0)).live, { href: 'https://www.facebook.com/rbacnews/videos/778/', title: 'Again' })
+})
+
 await check('the Studio: an empty address, a share link or a Studio out of reach leave it to the token', async () => {
   const none = async () => null
   assert.equal((await getFacebookLive(none)).via, 'page')

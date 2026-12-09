@@ -1,0 +1,40 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { requireAdmin } from '@/lib/admin/session'
+import { adminStories, readAdminStore } from '@/lib/admin/store'
+import { storyFormValues } from '@/lib/admin/stories'
+import { getAuthors } from '@/lib/content'
+import { seedArticles } from '@/lib/content/seed'
+import { formatDateTime } from '@/lib/dates'
+import { DeleteStory } from '../DeleteStory'
+import { StoryForm } from '../StoryForm'
+
+export const metadata: Metadata = { title: 'Edit story' }
+
+export default async function EditStoryPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin()
+  const { id } = await params
+  const story = adminStories(seedArticles(), await readAdminStore()).find((s) => s.article._id === decodeURIComponent(id))
+  if (!story) notFound()
+  const authors = await getAuthors()
+  const a = story.article
+  return (
+    <>
+      <Link href="/admin" className="kicker text-ink-soft hover:text-ink">
+        ← Stories
+      </Link>
+      <h1 className="headline mt-3 max-w-[24ch] text-[34px] leading-[1.02] md:text-[44px]">{a.title}</h1>
+      <p className="mt-3 text-[15px] text-ink-soft">
+        {story.savedAt ? `Last saved ${formatDateTime(story.savedAt)} by ${story.savedBy}.` : 'Came with the site; not changed here yet.'}{' '}
+        {story.published && (
+          <a href={`/${a.section}/${a.slug}`} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-ink">
+            See it on the site ↗
+          </a>
+        )}
+      </p>
+      <StoryForm values={storyFormValues(story, authors)} authors={authors.map(({ slug, name }) => ({ slug, name }))} />
+      <DeleteStory id={a._id} title={a.title} builtIn={story.origin !== 'new'} />
+    </>
+  )
+}

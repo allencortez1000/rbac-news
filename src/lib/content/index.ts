@@ -1,6 +1,7 @@
 /**
  * The content API every page and route uses. It reads from Sanity when
- * NEXT_PUBLIC_SANITY_PROJECT_ID is set, and from the built-in sample content otherwise.
+ * NEXT_PUBLIC_SANITY_PROJECT_ID is set, and otherwise from the built-in content with the stories
+ * the newsroom wrote or changed in the admin (/admin).
  * The site is small, so a source returns whole collections and the filtering happens here.
  */
 import { cache } from 'react'
@@ -9,6 +10,7 @@ import { findSlots } from '../schedule'
 import { SECTIONS, type Section } from '../sections'
 import { programSummary, seedArticles, seedAuthors, seedLiveStatus, seedPrograms, seedSite, seedTags } from './seed'
 import type {
+  AdVideo,
   Article,
   ArticleQuery,
   ArticleSummary,
@@ -33,9 +35,20 @@ export interface ContentSource {
   siteSettings(): Promise<SiteSettings>
 }
 
+/** The built-in stories with what the newsroom changed in the admin (src/lib/admin/store.ts) laid over them. */
+async function builtInWithAdminChanges() {
+  const { readAdminStore, siteArticles } = await import('../admin/store')
+  try {
+    return siteArticles(seedArticles(), await readAdminStore())
+  } catch (error) {
+    console.error(`The admin's saved changes could not be read; showing the built-in stories: ${error instanceof Error ? error.message : error}`)
+    return seedArticles()
+  }
+}
+
 const seedSource: ContentSource = {
   async articles() {
-    return seedArticles()
+    return builtInWithAdminChanges()
   },
   async authors() {
     return seedAuthors
@@ -47,7 +60,16 @@ const seedSource: ContentSource = {
     return seedPrograms()
   },
   async liveStatus(programs) {
-    return seedLiveStatus(programs)
+    const status = seedLiveStatus(programs)
+    // A YouTube live set in the admin: the site is live with that video until it is ended there.
+    try {
+      const { readAdminStore } = await import('../admin/store')
+      const youtube = (await readAdminStore()).youtube
+      if (youtube?.url) return { ...status, isLive: true, youtubeUrl: youtube.url, title: youtube.title || status.title }
+    } catch (error) {
+      console.error(`The admin's YouTube live could not be read: ${error instanceof Error ? error.message : error}`)
+    }
+    return status
   },
   async siteSettings() {
     return seedSite
@@ -159,5 +181,16 @@ export async function getOnAir(at: Date = currentTime()): Promise<{ onAir: OnAir
 // ── site ───────────────────────────────────────────────────────────────────
 
 export const getSiteSettings = cache(async (): Promise<SiteSettings> => (await source()).siteSettings())
+
+/** The advertisers' videos for the Advertise page, as the admin orders them (src/lib/admin/store.ts). */
+export const getAdVideos = cache(async (): Promise<AdVideo[]> => {
+  const { readAdminStore, siteAdVideos } = await import('../admin/store')
+  try {
+    return siteAdVideos(await readAdminStore())
+  } catch (error) {
+    console.error(`The advertisers' videos could not be read: ${error instanceof Error ? error.message : error}`)
+    return []
+  }
+})
 
 export type * from './types'

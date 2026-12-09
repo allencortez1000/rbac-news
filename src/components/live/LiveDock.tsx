@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type Poin
 import { trackEvent } from '@/lib/analytics'
 import { FacebookPlayer, fetchFacebookLive } from './FacebookLive'
 import { loadYouTubeApi, type YouTubePlayer } from './LiveStage'
-import { announceLive, LIVE_SEEN_KEY, liveStore, useStagePlaying, type LiveFound } from './liveStore'
+import { announceLive, LIVE_SEEN_KEY, liveStore, onLiveChanged, useStagePlaying, type LiveFound } from './liveStore'
 
 /** The Live page shows the stream full size; the mini player stays away from it. */
 const LIVE_PAGE = '/live'
@@ -240,17 +240,26 @@ function MiniPlayer({ live, onEnded, onClose }: { live: LiveFound; onEnded: () =
     }
   }, [live.videoId, poppedOut, facebook])
 
-  // Facebook's player does not say when a broadcast ends: ask the site every two minutes.
+  // Facebook's player does not say when a broadcast ends: ask the site every two minutes, and at
+  // once when an editor ends or changes the live in the admin in another tab.
   useEffect(() => {
     if (!facebook) return
     let timer = 0
+    let stopped = false
     const check = async () => {
+      window.clearTimeout(timer)
       const found = await fetchFacebookLive()
+      if (stopped) return
       if (found === null || (found && found.href !== facebook)) ended.current()
       else timer = window.setTimeout(check, 120_000)
     }
     timer = window.setTimeout(check, 120_000)
-    return () => window.clearTimeout(timer)
+    const stopListening = onLiveChanged(() => void check())
+    return () => {
+      stopped = true
+      window.clearTimeout(timer)
+      stopListening()
+    }
   }, [facebook])
 
   const popOut = useCallback(async () => {

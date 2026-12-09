@@ -13,6 +13,9 @@ next-env.d.ts
 # Netlify
 .netlify/
 
+# what the newsroom saves in the admin (stories, pictures) until the database is connected
+.data/
+
 # content written by scripts/sanity-import.mjs for the Sanity import
 .sanity-import/
 

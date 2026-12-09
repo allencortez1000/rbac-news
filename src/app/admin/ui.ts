@@ -1,0 +1,10 @@
+/** Class names shared by the admin's forms: the look of the site's inquiry form. */
+export const labelClass = 'kicker block text-ink-soft'
+export const fieldClass =
+  'mt-2 w-full rounded-[2px] border border-field bg-paper-raised px-3.5 text-[16px] text-ink outline-none transition-colors placeholder:text-ink-soft/70 focus-visible:border-ink'
+export const hintClass = 'mt-1.5 text-[13.5px] leading-snug text-ink-soft'
+export const panelClass = 'rounded-[3px] border border-rule bg-paper-raised/60 p-5 md:p-6'
+export const errorClass = 'rounded-[3px] border-l-4 border-rbac-red bg-paper-raised px-4 py-3 text-[15px] text-ink'
+export const noticeClass = 'rounded-[3px] border-l-4 border-ink bg-paper-raised px-4 py-3 text-[15px] text-ink'
+/** A small text button, such as "Sign out". */
+export const quietButtonClass = 'kicker rounded-[2px] px-2.5 py-2 transition-colors'

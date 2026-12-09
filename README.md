@@ -1,8 +1,8 @@
 # RBAC News
 
 News, entertainment, sports and live radio from Rabino Broadcasting and Advertising Corporation
-(RBAC), Zambales. Next.js 15 (App Router), React 19, Tailwind CSS 4, Motion, and Sanity for
-content. Deployed on Netlify.
+(RBAC), Zambales. Next.js 15 (App Router), React 19, Tailwind CSS 4 and Motion, with its own admin
+(`/admin`) for the newsroom. Deployed on Netlify.
 
 This repository is a rebuild of the site that was live at https://rbac-news.netlify.app on
 December 7, 2026. That deploy was made from a computer whose source code is not available, so
@@ -30,7 +30,8 @@ radio programmes of the official site, rbacnews.com (75 articles, 8 programmes).
 | `npm run dev` | Development server |
 | `npm run build` / `npm start` | Production build and server |
 | `npm run typecheck` | TypeScript check |
-| `npm test` | Checks the Sanity schema, queries and import, and the Facebook live check, without a Sanity project or Facebook |
+| `npm test` | Checks the admin's sign-in and saving, the Sanity schema, queries and import, and the Facebook live check, without a Sanity project or Facebook |
+| `npm run admin:password -- "…"` | Prints the hash of a password for the admin's accounts (see Admin) |
 | `npm run sanity:import` | Writes the built-in content for import into Sanity (see Admin) |
 | `node tests/visual/compare.mjs` | Screenshot comparison with the original (see below) |
 
@@ -38,54 +39,78 @@ radio programmes of the official site, rbacnews.com (75 articles, 8 programmes).
 
 `src/lib/content/index.ts` is the only way pages read content. It uses one of two sources:
 
-- **Built-in content** (default): `src/content/seed/*.json`, taken from the official site.
-- **Sanity**, as soon as `NEXT_PUBLIC_SANITY_PROJECT_ID` is set: what the newsroom writes in the
-  admin (below). Its schema is in `src/sanity/`.
+- **Built-in content** (default): `src/content/seed/*.json`, taken from the official site, with
+  the stories the newsroom writes, changes, hides or deletes in the admin (below) laid over it.
+- **Sanity**, as soon as `NEXT_PUBLIC_SANITY_PROJECT_ID` is set: what the newsroom writes in
+  Sanity Studio. Its schema is in `src/sanity/`.
 
-## Admin: posting stories and setting the live
+## Admin: posting stories, setting the live and advertisers' videos
 
-The admin is Sanity Studio, part of the site at **`/admin`** (it opens `/studio`). Editors sign in
-with their Sanity account. In it they can:
+The admin is part of the site, at **`/admin`**. It opens with a sign-in page; until the
+newsroom's database (Supabase) is connected, the accounts are mock data in
+[`src/lib/admin/users.ts`](src/lib/admin/users.ts): one account, **`rbacadmin`**. Its password
+is not in the code, only its hash: ask the site's owner for it. `npm run admin:password -- "new
+password"` prints the hash for a new or changed password, to put in that file. A sign-in lasts
+twelve hours.
 
-- **Post a story**: Articles → the pencil (new). Fill in the headline, section (News,
-  Entertainment, Sports), kicker, summary, picture (with alt text), the text, and the author; then
-  **Publish**. It shows on the site within five minutes, or at once with the webhook below. A
-  publish time in the future keeps it off the site until then; Workflow status *Draft* or *In
-  review* keeps it off even when published. Breaking, "5 things today", The Big Story and
-  documentaries are switches under Placement. A live blog is a story of type Liveblog with timed
-  updates.
-- **Put a Facebook live on the site**: Live status → *Facebook live address*: open the live video
-  on facebook.com, copy the address from the browser bar (`…/videos/1234…/`), paste, **Publish**.
-  New visitors see it within a minute, pages already open within about three. Clear it and Publish
-  when the live ends. With the Page token set (see Live), the site finds a Facebook live by itself
-  and this field is not needed.
-- **Radio programmes and episodes** (an episode takes a YouTube address), the **author**, **tags**,
-  and in Site settings the contact details, social accounts, the home **ticker** and advertising
-  packages.
-- Read **inquiries** and **newsletter sign-ups** sent from the site.
+In it, editors can:
 
-Setting it up, once:
+- **Post a story**: Stories → **New story**. Headline, summary, the text (paragraphs with an
+  empty line between them), section, kicker, author, date and time (Manila), a picture (an upload,
+  up to 4 MB, or its address) with a description, a YouTube video, and the source; then **Save
+  story**. Breaking, The Big Story, "5 things today" and documentaries are switches under
+  Placement.
+- **Change, hide or delete any story**, including the ones that came with the site. Untick
+  **Show on the site** to keep a story but hide it.
+- **Put a live on the site**: Live → under **Facebook** or **YouTube**, paste the live video's
+  address (Facebook: from the browser bar while the video is open, `…/videos/1234…/`; YouTube:
+  `youtube.com/watch?v=…`, `youtube.com/live/…` or `youtu.be/…`) → **Put it on the site**.
+  It shows at once on pages opened from then on and on the site's tabs open in the same browser;
+  pages already open elsewhere show it within about two minutes. Press **End the live** when it
+  ends. Before a YouTube address
+  is saved, YouTube is asked whether the video may be shown on other sites, and the video's own
+  title is used when none is given. Facebook comes first when both are set;
+  `RBAC_FACEBOOK_LIVE_URL`, when set, comes before the admin's Facebook address (the page says so).
+- **Show an advertiser's video**: Advertisers → **Add a video**. The video (MP4 or WebM, up to
+  200 MB; MP4 plays in every browser), the advertiser's name, and if wanted a title, a line of
+  description and a picture shown before it plays; then **Save video**. The upload shows its
+  progress. The videos show on the Advertise page (`/advertise#advertisers`), under "What we
+  do.", in the order of the list (↑ and ↓ move them); that part of the page is hidden while there
+  is none. Untick **Show on the Advertise page** to keep a video but hide it. Deleting a video also
+  deletes its files.
 
-1. Create a free project at [sanity.io/manage](https://www.sanity.io/manage) (dataset
-   `production`, public: published stories are public anyway; sign-ups and inquiries are stored
-   under private IDs and need a token to read).
-2. In the project's **API → CORS origins**, add `http://localhost:3000` (and the port you use
-   locally) and the site's address (`https://rbac-news.netlify.app`, later the real domain), each
-   with **Allow credentials**.
-3. In `.env.local`, set `NEXT_PUBLIC_SANITY_PROJECT_ID` to the project's ID and
-   `NEXT_PUBLIC_SANITY_DATASET=production`.
-4. Copy the site's content into it: `npx sanity login` (in the browser, no token needed), then
-   `node scripts/sanity-import.mjs --import`. It uploads the pictures and keeps documents already
-   there, so it is safe to run again (`--replace` overwrites them).
-5. Run the site, open `/admin`, and check the stories are there.
-6. In Netlify, set the same two variables and redeploy. For updates at once instead of within five
-   minutes: in Sanity, **API → Webhooks**, add `https://<site>/api/revalidate` (POST, on create,
-   update and delete) with a secret, and set that secret as `SANITY_REVALIDATE_SECRET` in Netlify.
-7. Invite the editors under the project's **Members**.
+Where it saves, until the database is connected: a file, `.data/admin.json`, with the uploaded
+pictures and videos in `.data/uploads/` (served at `/uploads/…`), on the computer that runs the site
+(`ADMIN_DATA_DIR` moves the folder). The site shows the built-in stories with those changes laid
+over them, at once. The folder is not in git: back it up if it matters. On Netlify there is no
+disk to keep it on, so the deployed admin can sign in but cannot save, and says so; saving there
+needs the database. The code that reads and writes it is
+[`src/lib/admin/store.ts`](src/lib/admin/store.ts), which is what the database will replace.
 
-`npm test` checks, with no project needed, that the Studio's schema opens without errors, that
-the site's queries read what editors write, and that the import carries every post, programme and
-setting as the site shows it now.
+Set `ADMIN_SESSION_SECRET` (any long random text, see `.env.example`) wherever the site runs:
+without it, sign-ins end when the server restarts, and on Netlify at any time.
+
+`npm test` checks, with no browser, that passwords are kept as hashes and only the right one
+matches, that the sign-in cookie cannot be changed, made up or used after it expires, and that
+the site shows the admin's new, changed, hidden and deleted stories as it should, and that only
+real MP4 and WebM files are kept as advertisers' videos.
+
+### Sanity Studio, instead
+
+The site can also take its content from Sanity, with Sanity Studio at `/studio` as the editors'
+tool: set `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET`. Changes made in
+`/admin` then no longer show on the site. Until a project ID is set, `/studio` leads to `/admin`.
+
+1. Create a project at [sanity.io/manage](https://www.sanity.io/manage) (dataset `production`).
+2. In its **API → CORS origins**, add `http://localhost:3000` and the site's address, each with
+   **Allow credentials**.
+3. Set the two variables in `.env.local` and in Netlify.
+4. Copy the site's content into it: `npx sanity login`, then
+   `node scripts/sanity-import.mjs --import` (`--replace` overwrites documents already there).
+5. For updates at once instead of within five minutes: in Sanity, **API → Webhooks**, add
+   `https://<site>/api/revalidate` (POST, on create, update and delete) with a secret, and set it
+   as `SANITY_REVALIDATE_SECRET`.
+6. Invite the editors under the project's **Members**.
 
 ## Live: Facebook and YouTube
 
@@ -94,7 +119,10 @@ follows the visitor to other pages. **Facebook comes first**: while the RBAC New
 Facebook, that broadcast is shown, even if YouTube is live too.
 
 - **YouTube** needs nothing: the site asks YouTube's player whether the channel is live (public
-  streams that allow embedding only).
+  streams that allow embedding only). For anything else (an unlisted stream, another channel, or
+  to show it at once), an editor pastes the video's address in the admin (Live → YouTube); that
+  wins over the channel check. If YouTube's player then refuses the video or the broadcast ends,
+  the page shows its picture again instead of an error (`src/components/live/YouTubeSetLive.tsx`).
 - **Facebook**: an editor pastes the broadcast's address in the admin (above), or the site finds
   it by itself with the Page's access token. Unlike YouTube, Facebook only answers the Page's own
   app. With `RBAC_FACEBOOK_PAGE_TOKEN` set, the server asks the Graph API for the Page's live
@@ -130,6 +158,8 @@ See [`.env.example`](.env.example). All are optional.
 | Variable | Purpose |
 |---|---|
 | `NEXT_PUBLIC_SITE_URL` | Public address, for canonical URLs, sitemaps and feeds |
+| `ADMIN_SESSION_SECRET` | Signs the admin's sign-in cookie (see Admin) |
+| `ADMIN_DATA_DIR` | Where the admin saves stories, pictures and videos; default `.data` |
 | `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET` | Turn on Sanity as the content source |
 | `SANITY_API_READ_TOKEN` | Drafts in preview mode |
 | `SANITY_API_WRITE_TOKEN` | Store newsletter sign-ups and advertising inquiries in Sanity |
@@ -148,9 +178,9 @@ environment variables in the Netlify project, not in the repository.
 ## Project layout
 
 ```
-src/app/                 routes: (site)/ for pages, api/ for endpoints, studio/ for Sanity
+src/app/                 routes: (site)/ for pages, admin/ for the admin, api/ for endpoints, studio/ for Sanity
 src/components/          site chrome, cards, player, motion, and one folder per page area
-src/lib/                 content API, dates (Asia/Manila), radio schedule, helpers
+src/lib/                 content API, admin (sign-in, accounts, saving), dates (Asia/Manila), radio schedule, helpers
 src/content/seed/        the sample content
 src/sanity/              Sanity schema and Studio configuration
 public/brand/, audio/    logo, icons, social image, demo stream

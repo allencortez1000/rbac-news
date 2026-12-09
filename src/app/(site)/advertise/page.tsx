@@ -5,8 +5,9 @@ import { SectionHeader } from '@/components/ui/SectionHeader'
 import { JsonLd } from '@/components/site/StructuredData'
 import { breadcrumbJsonLd, pageMetadata } from '@/lib/seo'
 import { SERVICES } from '@/components/pages/services'
+import { AdVideos } from '@/components/pages/AdVideos'
 import { Illustration } from '@/components/ui/Illustration'
-import { getSiteSettings } from '@/lib/content'
+import { getAdVideos, getSiteSettings } from '@/lib/content'
 import { cx } from '@/lib/cx'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -15,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AdvertisePage() {
-  const site = await getSiteSettings()
+  const [site, ads] = await Promise.all([getSiteSettings(), getAdVideos()])
   return (
     <div>
       <header className="site-container pb-16 pt-12 md:pb-24 md:pt-20">
@@ -50,6 +51,20 @@ export default async function AdvertisePage() {
           ))}
         </ol>
       </section>
+
+      {ads.length > 0 && (
+      <section id="advertisers" aria-labelledby="advertisers-title" className="site-container scroll-mt-20 py-20 md:py-28">
+        <SectionHeader
+          id="advertisers-title"
+          label="Our advertisers"
+          title="On air with RBAC."
+          intro="Videos from the businesses and brands that advertise with us."
+          href="#inquiry"
+          moreLabel="Advertise with us"
+        />
+        <AdVideos ads={ads} />
+      </section>
+      )}
 
       {site.packages.length > 0 && (
       <section aria-labelledby="packages-title" className="site-container py-20 md:py-28">

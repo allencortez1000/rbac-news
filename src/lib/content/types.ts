@@ -183,6 +183,19 @@ export interface SiteSettings {
   ticker?: { labels: string[]; items: string[] }
 }
 
+/** An advertiser's video, shown on the Advertise page (uploaded in the admin). */
+export interface AdVideo {
+  id: string
+  /** The business or organisation that advertises. */
+  advertiser: string
+  title: string
+  description: string | null
+  /** The video's address (/uploads/<name>.mp4 or .webm). */
+  video: string
+  /** The picture shown before it plays; null: the video's first frame. */
+  poster: string | null
+}
+
 export interface ArticleQuery {
   section?: Section
   tag?: string

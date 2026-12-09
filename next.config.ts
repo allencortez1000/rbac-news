@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
     '/api/og': ['./src/app/api/og/fonts/*.ttf', './public/brand/logo-white.svg'],
   },
   devIndicators: false,
+  // The admin's story form sends its picture with it (up to 4 MB, src/app/admin/actions.ts).
+  experimental: { serverActions: { bodySizeLimit: '5mb' } },
   images: {
     // Story pictures are pre-sized files; Unsplash and the Sanity CDN resize on request.
     loader: 'custom',
@@ -22,8 +24,8 @@ const nextConfig: NextConfig = {
   // keep working when the domain points here.
   async redirects() {
     return [
-      // The newsroom's admin: Sanity Studio.
-      { source: '/admin', destination: '/studio', permanent: false },
+      // The newsroom's admin is /admin. Sanity Studio (/studio) opens only once the site has a Sanity project.
+      ...(process.env.NEXT_PUBLIC_SANITY_PROJECT_ID ? [] : [{ source: '/studio/:path*', destination: '/admin', permanent: false }]),
       ...legacyRedirects.map(({ source, destination }) => ({ source, destination, permanent: true })),
     ]
   },

@@ -32,6 +32,27 @@ export function announceLive(found: LiveFound | false) {
   }
 }
 
+const CHANGED_CHANNEL = 'rbac:live-changed'
+
+/**
+ * Tells this browser's other tabs of the site that an editor saved or ended a live in the admin,
+ * so they ask again at once instead of at their next two-minute check.
+ */
+export function announceLiveChanged() {
+  if (typeof BroadcastChannel === 'undefined') return
+  const channel = new BroadcastChannel(CHANGED_CHANNEL)
+  channel.postMessage('changed')
+  channel.close()
+}
+
+/** Calls `callback` when an editor saves or ends a live in another tab of this browser; returns the way to stop. */
+export function onLiveChanged(callback: () => void): () => void {
+  if (typeof BroadcastChannel === 'undefined') return () => undefined
+  const channel = new BroadcastChannel(CHANGED_CHANNEL)
+  channel.onmessage = () => callback()
+  return () => channel.close()
+}
+
 let stages = 0
 let dock = false
 const listeners = new Set<() => void>()

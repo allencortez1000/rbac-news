@@ -1,0 +1,236 @@
+// Checks the admin's sign-in and what it saves, without a browser or a server: passwords are kept
+// as hashes and only the right one matches; the sign-in cookie cannot be changed, made up or used
+// after it expires; and the site shows the built-in stories with the admin's changes laid over
+// them (edited, hidden, deleted and new stories), without the admin's own fields; a YouTube
+// live set by hand is checked with YouTube first, against a stand-in for YouTube; and the
+// advertisers' videos: only real MP4 and WebM files are kept, they are served in parts, and the
+// Advertise page shows only those set to show, in the admin's order.
+//
+// Usage: node tests/admin.test.mjs   (Node 23.6 or later: it loads the TypeScript source)
+import assert from 'node:assert/strict'
+import http from 'node:http'
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+
+const { hashPassword, verifyPassword, signSession, verifySession } = await import('../src/lib/admin/auth.ts')
+const { ADMIN_USERS, findAdminUser } = await import('../src/lib/admin/users.ts')
+const store = await import('../src/lib/admin/store.ts')
+
+let passed = 0
+const check = async (name, run) => {
+  await run()
+  passed++
+  console.log(`ok   ${name}`)
+}
+
+await check('a password is kept as a hash, and only that password matches it', () => {
+  const hash = hashPassword('correct horse')
+  assert.match(hash, /^scrypt:[\w-]+:[\w-]+$/)
+  assert.ok(!hash.includes('correct horse'))
+  assert.notEqual(hashPassword('correct horse'), hash, 'each hash has its own salt')
+  assert.equal(verifyPassword('correct horse', hash), true)
+  assert.equal(verifyPassword('Correct horse', hash), false)
+  assert.equal(verifyPassword('', hash), false)
+  assert.equal(verifyPassword('correct horse', undefined), false)
+  assert.equal(verifyPassword('correct horse', 'not-a-hash'), false)
+})
+
+await check('the accounts hold hashes, and a username is found whatever its case', () => {
+  assert.ok(ADMIN_USERS.length > 0)
+  for (const user of ADMIN_USERS) assert.match(user.passwordHash, /^scrypt:/)
+  assert.equal(findAdminUser('rbacadmin')?.username, 'rbacadmin')
+  assert.equal(findAdminUser('  RBACAdmin ')?.username, 'rbacadmin')
+  assert.equal(findAdminUser('someone'), undefined)
+})
+
+await check('the sign-in cookie names its user until it expires, and cannot be changed or made up', () => {
+  const now = Date.UTC(2026, 11, 9, 8)
+  const token = signSession('rbacadmin', 'secret', 3600, now)
+  assert.equal(verifySession(token, 'secret', now), 'rbacadmin')
+  assert.equal(verifySession(token, 'secret', now + 3599_000), 'rbacadmin')
+  assert.equal(verifySession(token, 'secret', now + 3600_000), null, 'expired')
+  assert.equal(verifySession(token, 'other secret', now), null, 'signed with another secret')
+  const [, signature] = token.split('.')
+  const forged = Buffer.from(JSON.stringify({ u: 'someone', exp: Math.floor(now / 1000) + 3600 })).toString('base64url')
+  assert.equal(verifySession(`${forged}.${signature}`, 'secret', now), null, 'changed user')
+  for (const junk of [undefined, '', 'abc', 'a.b', `${token}.x`]) assert.equal(verifySession(junk, 'secret', now), null)
+})
+
+const article = (id, extra = {}) => ({
+  _id: id,
+  title: `Story ${id}`,
+  slug: id,
+  section: 'news',
+  kicker: 'News',
+  dek: '',
+  heroImage: { url: '/brand/og-default.png', alt: '' },
+  author: { name: 'RBAC News', slug: 'rbac-news', role: '', initials: 'RN', avatar: null },
+  tags: [],
+  publishedAt: '2026-12-01T00:00:00.000Z',
+  readTime: 1,
+  breaking: false,
+  top5: false,
+  featured: false,
+  documentary: false,
+  type: 'standard',
+  body: [],
+  ...extra,
+})
+const stored = (id, extra = {}) => ({ ...article(id, extra), published: true, savedAt: '2026-12-09T00:00:00.000Z', savedBy: 'rbacadmin', ...extra })
+
+await check('the site shows the built-in stories with the admin’s changes, without hidden or deleted ones', () => {
+  const builtIn = [article('a'), article('b'), article('c'), article('d')]
+  const changes = {
+    articles: {
+      a: stored('a', { title: 'Story a, corrected' }),
+      b: stored('b', { published: false }),
+      n: stored('n', { title: 'Written in the admin' }),
+      h: stored('h', { published: false }),
+    },
+    deleted: ['c'],
+    live: null,
+  }
+  const site = store.siteArticles(builtIn, changes)
+  assert.deepEqual(site.map((a) => a._id).sort(), ['a', 'd', 'n'])
+  assert.equal(site.find((a) => a._id === 'a').title, 'Story a, corrected')
+  for (const a of site) for (const field of ['published', 'savedAt', 'savedBy']) assert.ok(!(field in a), `${field} stays in the admin`)
+
+  const admin = store.adminStories(builtIn, changes)
+  const origin = Object.fromEntries(admin.map((s) => [s.article._id, `${s.origin}${s.published ? '' : ', hidden'}`]))
+  assert.deepEqual(origin, { a: 'changed', b: 'changed, hidden', d: 'built-in', n: 'new', h: 'new, hidden' })
+})
+
+await check('saving keeps every change, also two at once, in .data/admin.json', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'rbac-admin-'))
+  process.env.ADMIN_DATA_DIR = dir
+  try {
+    assert.deepEqual(await store.readAdminStore(), store.emptyStore(), 'nothing saved yet')
+    await Promise.all([
+      store.updateAdminStore((s) => {
+        s.articles.x = stored('x')
+      }),
+      store.updateAdminStore((s) => {
+        s.live = { facebookUrl: 'https://www.facebook.com/rbacnews/videos/1/', facebookTitle: '' }
+      }),
+      store.updateAdminStore((s) => {
+        s.deleted.push('a')
+      }),
+      store.updateAdminStore((s) => {
+        s.youtube = { url: 'https://www.youtube.com/watch?v=abc', title: 'Live' }
+      }),
+    ])
+    const saved = await store.readAdminStore()
+    assert.deepEqual(Object.keys(saved.articles), ['x'])
+    assert.equal(saved.live.facebookUrl, 'https://www.facebook.com/rbacnews/videos/1/')
+    assert.equal(saved.youtube.url, 'https://www.youtube.com/watch?v=abc')
+    assert.deepEqual(saved.deleted, ['a'])
+    assert.deepEqual(JSON.parse(await readFile(path.join(dir, 'admin.json'), 'utf8')), saved)
+    await assert.rejects(store.updateAdminStore(() => {
+      throw new Error('refused')
+    }))
+    await store.updateAdminStore((s) => {
+      s.deleted.push('b')
+    })
+    assert.deepEqual((await store.readAdminStore()).deleted, ['a', 'b'], 'a failed save does not stop the next')
+  } finally {
+    delete process.env.ADMIN_DATA_DIR
+    await rm(dir, { recursive: true, force: true })
+  }
+})
+
+await check('a YouTube live set by hand: YouTube is asked first whether the video may be shown on other sites', async () => {
+  const { checkYouTubeVideo, youtubeWatchUrl } = await import('../src/lib/youtube-live.ts')
+  // A stand-in for YouTube's oEmbed address, which answers as YouTube does.
+  const answers = { public1234: [200, { title: '  RBAC News Live: Balita  ', author_name: 'RBAC News' }], noembed1234: [401, 'Unauthorized'], missing1234: [400, 'Bad Request'], removed1234: [404, 'Not Found'], broken1234: [500, 'oops'] }
+  const asked = []
+  const server = http.createServer((request, response) => {
+    const url = new URL(request.url, 'http://localhost')
+    asked.push(url.pathname)
+    const id = new URL(url.searchParams.get('url')).searchParams.get('v')
+    const [status, body] = answers[id] ?? [404, 'Not Found']
+    response.writeHead(status, { 'content-type': typeof body === 'string' ? 'text/plain' : 'application/json' })
+    response.end(typeof body === 'string' ? body : JSON.stringify(body))
+  })
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const base = `http://127.0.0.1:${server.address().port}`
+  try {
+    assert.deepEqual(await checkYouTubeVideo('public1234', base), { ok: true, title: 'RBAC News Live: Balita' })
+    assert.deepEqual(await checkYouTubeVideo('noembed1234', base), { ok: false, problem: 'not-embeddable' })
+    assert.deepEqual(await checkYouTubeVideo('missing1234', base), { ok: false, problem: 'not-found' })
+    assert.deepEqual(await checkYouTubeVideo('removed1234', base), { ok: false, problem: 'not-found' })
+    assert.deepEqual(await checkYouTubeVideo('broken1234', base), { ok: null }, 'YouTube failing is not the video’s fault')
+    assert.ok(asked.every((p) => p === '/oembed'))
+  } finally {
+    await new Promise((resolve) => server.close(resolve))
+  }
+  assert.deepEqual(await checkYouTubeVideo('x', 'http://127.0.0.1:9'), { ok: null }, 'YouTube out of reach')
+  assert.equal(youtubeWatchUrl('abc_DEF-123'), 'https://www.youtube.com/watch?v=abc_DEF-123')
+})
+
+await check('an advertiser’s video: only a real MP4 or WebM is kept, under a safe name', async () => {
+  const { uploadName, looksLikeVideo, VIDEO_TYPES, SERVED_TYPES } = await import('../src/lib/admin/uploads.ts')
+  assert.equal(uploadName('/uploads/acme-ad-1f2e.mp4'), 'acme-ad-1f2e.mp4')
+  assert.equal(uploadName('/uploads/photo-9a.webp'), 'photo-9a.webp')
+  for (const bad of ['/uploads/../admin.json', '/uploads/a/b.mp4', '/uploads/Acme.mp4', '/uploads/a.exe', 'https://example.com/uploads/a.mp4', '/uploads/', '', null, undefined]) {
+    assert.equal(uploadName(bad), null, String(bad))
+  }
+  const mp4 = Uint8Array.from([0, 0, 0, 0x20, ...Buffer.from('ftypisom')])
+  const webm = Uint8Array.from([0x1a, 0x45, 0xdf, 0xa3, 0x9f, 0x42, 0x86, 0x81])
+  assert.equal(looksLikeVideo(mp4, 'mp4'), true)
+  assert.equal(looksLikeVideo(webm, 'webm'), true)
+  assert.equal(looksLikeVideo(webm, 'mp4'), false, 'a WebM sent as an MP4')
+  assert.equal(looksLikeVideo(mp4, 'webm'), false)
+  assert.equal(looksLikeVideo(Buffer.from('<html><script>'), 'mp4'), false, 'a page sent as a video')
+  assert.equal(looksLikeVideo(mp4.slice(0, 6), 'mp4'), false, 'too short to tell')
+  assert.equal(looksLikeVideo(mp4, 'mov'), false)
+  for (const extension of Object.values(VIDEO_TYPES)) assert.ok(SERVED_TYPES[extension]?.startsWith('video/'))
+})
+
+await check('a video is served in the parts a browser asks for', async () => {
+  const { byteRange } = await import('../src/lib/admin/uploads.ts')
+  assert.deepEqual(byteRange('bytes=0-', 1000), { start: 0, end: 999 })
+  assert.deepEqual(byteRange('bytes=100-199', 1000), { start: 100, end: 199 })
+  assert.deepEqual(byteRange('bytes=900-5000', 1000), { start: 900, end: 999 }, 'cut at the end of the file')
+  assert.deepEqual(byteRange('bytes=-300', 1000), { start: 700, end: 999 }, 'the last 300 bytes')
+  assert.deepEqual(byteRange('bytes=-5000', 1000), { start: 0, end: 999 })
+  assert.equal(byteRange('bytes=1000-', 1000), 'unsatisfiable')
+  assert.equal(byteRange('bytes=500-100', 1000), 'unsatisfiable')
+  assert.equal(byteRange('bytes=0-', 0), 'unsatisfiable', 'an empty file')
+  for (const whole of [null, '', 'bytes=-', 'bytes=0-1,5-9', 'items=0-1', 'bytes=a-b']) assert.equal(byteRange(whole, 1000), null, String(whole))
+})
+
+await check('the Advertise page shows the videos set to show, in the admin’s order, without the admin’s own fields', async () => {
+  const ad = (id, published) => ({ id, advertiser: `Advertiser ${id}`, title: `Ad ${id}`, description: null, video: `/uploads/${id}.mp4`, poster: null, published, savedAt: '2026-12-09T08:00:00.000Z', savedBy: 'rbacadmin' })
+  const ads = store.siteAdVideos({ ...store.emptyStore(), ads: [ad('b', true), ad('a', false), ad('c', true)] })
+  assert.deepEqual(ads.map((a) => a.id), ['b', 'c'])
+  assert.deepEqual(Object.keys(ads[0]).sort(), ['advertiser', 'description', 'id', 'poster', 'title', 'video'])
+  assert.deepEqual(store.siteAdVideos(store.emptyStore()), [])
+
+  const dir = await mkdtemp(path.join(tmpdir(), 'rbac-admin-'))
+  process.env.ADMIN_DATA_DIR = dir
+  try {
+    // A file saved before there were advertisers' videos.
+    await writeFile(path.join(dir, 'admin.json'), JSON.stringify({ articles: {}, deleted: [], live: null }))
+    assert.deepEqual((await store.readAdminStore()).ads, [])
+    await store.updateAdminStore((s) => {
+      s.ads.push(ad('d', true))
+    })
+    assert.deepEqual((await store.readAdminStore()).ads.map((a) => a.id), ['d'])
+
+    // Removing a video's file, and nothing outside the uploads.
+    await mkdir(store.uploadsDir(), { recursive: true })
+    await writeFile(path.join(store.uploadsDir(), 'd-1.mp4'), 'video')
+    await store.removeUpload('d-1.mp4')
+    await assert.rejects(stat(path.join(store.uploadsDir(), 'd-1.mp4')), { code: 'ENOENT' })
+    await store.removeUpload('d-1.mp4')
+    await store.removeUpload(null)
+    await store.removeUpload('../admin.json')
+    await stat(path.join(dir, 'admin.json'))
+  } finally {
+    delete process.env.ADMIN_DATA_DIR
+    await rm(dir, { recursive: true, force: true })
+  }
+})
+
+console.log(`\n${passed} admin checks passed.`)
