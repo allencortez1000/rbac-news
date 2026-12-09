@@ -7,6 +7,7 @@ import { BreakingStrip } from '@/components/site/BreakingStrip'
 import { Preloader } from '@/components/site/Preloader'
 import { SearchOverlayLazy } from '@/components/site/SearchOverlayLazy'
 import { SECTION_LINKS, SiteFooter } from '@/components/site/SiteFooter'
+import { SectionStrip } from '@/components/site/SectionStrip'
 import { SiteHeader } from '@/components/site/SiteHeader'
 import { OrganizationJsonLd } from '@/components/site/StructuredData'
 import { dayShort } from '@/components/shows/format'
@@ -49,7 +50,22 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
         <Preloader />
         <div id="site" className="flex min-h-screen flex-col">
           <BreakingStrip article={breaking} />
-          <SiteHeader megaMenu={megaMenu} isLive={live.isLive} hasShows={programs.length > 0} status={status} />
+          <SiteHeader
+            megaMenu={megaMenu}
+            isLive={live.isLive}
+            hasShows={programs.length > 0}
+            status={status}
+            contact={{ email: site.email, phone: site.phone, socials: site.socials }}
+          />
+          <SectionStrip
+            items={[
+              { label: 'Home', href: '/' },
+              ...sections,
+              { label: 'About', href: '/about' },
+              { label: 'Advertise', href: '/advertise' },
+              { label: 'Contact', href: '/contact' },
+            ]}
+          />
           <main id="main" tabIndex={-1} className="flex-1 outline-none">
             <PageTransition>{children}</PageTransition>
           </main>

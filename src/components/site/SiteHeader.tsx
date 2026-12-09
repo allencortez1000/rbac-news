@@ -11,6 +11,7 @@ import type { ArticleSummary } from '@/lib/content/types'
 import { StoryCard } from '../cards/StoryCard'
 import { EASE } from '../motion/ease'
 import { ArrowIcon } from '../ui/ArrowButton'
+import { SocialIcon, socialLabel } from '../ui/SocialIcon'
 
 const NAV: { label: string; href: string; section?: Section }[] = [
   { label: 'News', href: '/news', section: 'news' },
@@ -24,7 +25,6 @@ const SECONDARY = [
   { label: 'Advertise', href: '/advertise' },
   { label: 'About', href: '/about' },
   { label: 'Contact', href: '/contact' },
-  { label: 'Search', href: '/search' },
 ]
 
 const openSearch = () => window.dispatchEvent(new CustomEvent('rbac:search'))
@@ -36,6 +36,8 @@ interface SiteHeaderProps {
   isLive: boolean
   /** The programme on air or next, by the schedule, for the status pill. */
   status?: HeaderStatus | null
+  /** Email, phone and social accounts, for the phone menu. */
+  contact?: { email: string; phone: string; socials: { platform: string; url: string }[] }
 }
 
 export interface HeaderStatus {
@@ -56,7 +58,7 @@ function SearchGlyph({ size = 20 }: { size?: number }) {
   )
 }
 
-export function SiteHeader({ megaMenu, isLive: liveInCms, hasShows, status }: SiteHeaderProps) {
+export function SiteHeader({ megaMenu, isLive: liveInCms, hasShows, status, contact }: SiteHeaderProps) {
   // Every section is in the menu, as in the classic design; Shows once there are programmes.
   const nav = NAV.filter((item) => item.href !== '/shows' || hasShows)
   // The Live page reports when it finds the YouTube channel on air; the live dot follows it.
@@ -136,7 +138,17 @@ export function SiteHeader({ megaMenu, isLive: liveInCms, hasShows, status }: Si
     if (closeTimer.current) window.clearTimeout(closeTimer.current)
   }, [])
 
-  const markOnly = scrolled && !showFull
+  // On a wide screen the logo shrinks to its mark while scrolling down. On a phone it stays whole:
+  // the bar has room for it, and a lone mark left the middle of the bar empty.
+  const [wide, setWide] = useState(false)
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 1024px)')
+    const update = () => setWide(query.matches)
+    update()
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
+  const markOnly = scrolled && !showFull && wide
 
   return (
     <header ref={headerRef} data-surface="night" className="sticky top-0 z-40 bg-night text-white" onMouseLeave={scheduleClose}>
@@ -147,7 +159,7 @@ export function SiteHeader({ megaMenu, isLive: liveInCms, hasShows, status }: Si
           data-surface="red"
           className={cx(
             'relative flex shrink-0 items-center bg-rbac-red transition-[padding,width] duration-300 ease-editorial',
-            markOnly ? 'w-16 justify-center px-0 md:w-[74px]' : 'px-4 md:px-6',
+            markOnly ? 'w-16 justify-center px-0 md:w-[74px]' : 'px-3.5 min-[380px]:px-4 md:px-6',
           )}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -166,7 +178,7 @@ export function SiteHeader({ megaMenu, isLive: liveInCms, hasShows, status }: Si
             alt="RBAC News"
             width={213}
             height={40}
-            className={cx('h-7 w-auto transition-opacity duration-300 md:h-[40px]', markOnly ? 'pointer-events-none opacity-0' : 'opacity-100', markOnly && 'absolute')}
+            className={cx('h-6 w-auto transition-opacity duration-300 min-[380px]:h-7 md:h-[40px]', markOnly ? 'pointer-events-none opacity-0' : 'opacity-100', markOnly && 'absolute')}
           />
         </Link>
 
@@ -263,7 +275,13 @@ export function SiteHeader({ megaMenu, isLive: liveInCms, hasShows, status }: Si
               </span>
             </Link>
           )}
-          <button type="button" onClick={openSearch} aria-label="Search (Ctrl+K)" className="grid h-11 w-11 place-items-center text-white/85 transition-colors hover:text-white xl:hidden">
+          <Link href="/live" aria-label={isLive ? 'Watch live: on air now' : 'Watch live'} className="flex h-11 items-center lg:hidden">
+            <span className="inline-flex h-9 items-center gap-2 rounded-full border-2 border-rbac-red px-3 text-[14px] font-semibold text-white">
+              {isLive ? <span className="live-dot" style={{ width: 8, height: 8 }} aria-hidden="true" /> : <span className="h-2 w-2 rounded-full bg-rbac-red" aria-hidden="true" />}
+              Live
+            </span>
+          </Link>
+          <button type="button" onClick={openSearch} aria-label="Search (Ctrl+K)" className="grid h-11 w-11 place-items-center text-white/85 transition-colors hover:text-white max-[359px]:hidden xl:hidden">
             <SearchGlyph />
           </button>
           <Link href="/advertise" className="btn-arrow btn-light hidden sm:inline-flex">
@@ -364,13 +382,27 @@ export function SiteHeader({ megaMenu, isLive: liveInCms, hasShows, status }: Si
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/brand/logo-mark-white.svg" alt="RBAC" className="h-7 w-auto" />
               </span>
-              <button type="button" onClick={() => setMenuOpen(false)} aria-label="Close menu" className="mr-3 grid w-11 place-items-center self-center text-white" autoFocus>
+              <button type="button" onClick={() => setMenuOpen(false)} aria-label="Close menu" className="mr-2 grid h-11 w-11 place-items-center self-center text-white" autoFocus>
                 <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                   <path d="M6 6l12 12M18 6L6 18" />
                 </svg>
               </button>
             </div>
             <nav aria-label="Mobile" className="site-container flex-1 overflow-y-auto pb-10 pt-4">
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false)
+                  openSearch()
+                }}
+                className="mb-4 flex h-12 w-full items-center gap-3 rounded-[3px] border border-night-rule bg-night-raised px-4 text-left text-[16px] text-night-soft"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-3.5-3.5" />
+                </svg>
+                Search news, shows and stories
+              </button>
               <ul>
                 {nav.map((item, i) => (
                   <m.li
@@ -396,6 +428,53 @@ export function SiteHeader({ megaMenu, isLive: liveInCms, hasShows, status }: Si
                   </m.li>
                 ))}
               </ul>
+              <div className="mt-8 border-t border-night-rule pt-6">
+                <Link href="/live" className="inline-flex min-h-12 items-center gap-2.5 rounded-full border-[3px] border-rbac-red px-6 text-[16px] font-semibold text-white">
+                  {isLive ? <span className="live-dot" style={{ width: 8, height: 8 }} aria-hidden="true" /> : <span className="h-2 w-2 rounded-full bg-rbac-red" aria-hidden="true" />}
+                  Watch Live!
+                </Link>
+                {status && (
+                  <Link href={status.href} className="mt-4 flex items-center gap-3">
+                    {status.cover && (
+                      <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-[2px] bg-night-raised">
+                        <Image src={status.cover} alt="" fill sizes="40px" className="object-cover" />
+                      </span>
+                    )}
+                    <span className="min-w-0 leading-tight">
+                      <span className="kicker block !text-[10px] text-night-soft">{status.state === 'on' ? `On air · ${status.when}` : `Up next · ${status.when}`}</span>
+                      <span className="block truncate text-[16px] font-medium text-white">{status.title}</span>
+                    </span>
+                  </Link>
+                )}
+              </div>
+              {contact && (
+                <div className="mt-8 border-t border-night-rule pt-6">
+                  <p className="kicker text-night-soft">Contact</p>
+                  <a href={`mailto:${contact.email}`} className="mt-2 flex min-h-11 items-center break-all text-[16px] text-white">
+                    {contact.email}
+                  </a>
+                  <a href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`} className="mono flex min-h-11 items-center text-[16px] text-white">
+                    {contact.phone}
+                  </a>
+                  {contact.socials.length > 0 && (
+                    <ul className="mt-3 flex flex-wrap gap-2" aria-label="RBAC News on social media">
+                      {contact.socials.map((social) => (
+                        <li key={social.url}>
+                          <a
+                            href={social.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={socialLabel(social.platform)}
+                            className="grid h-11 w-11 place-items-center rounded-[3px] bg-night-raised text-white transition-colors hover:bg-rbac-red"
+                          >
+                            <SocialIcon platform={social.platform} size={18} />
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
               <Link href="/advertise" className="btn-arrow btn-light mt-8">
                 <span>Advertise with RBAC</span>
                 <span className="btn-arrow-box">
