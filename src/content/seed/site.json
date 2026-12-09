@@ -69,11 +69,23 @@
  },
  "email": "rbacorp2025@gmail.com",
  "phone": "047-643-0239",
- "address": "Km. 8, Bayanan 2, Calapan City, Oriental Mindoro",
+ "address": "Unit 301 RHBC Corporate Building, Barangay Daang Pare, Orion, Bataan, Philippines 2102",
  "socials": [
   {
    "platform": "youtube",
    "url": "https://www.youtube.com/@rbacnews"
+  },
+  {
+   "platform": "tiktok",
+   "url": "https://www.tiktok.com/@rbacnews"
+  },
+  {
+   "platform": "instagram",
+   "url": "https://www.instagram.com/rbacnews"
+  },
+  {
+   "platform": "x",
+   "url": "https://x.com/rbacnews"
   }
  ],
  "packages": [],

@@ -338,6 +338,7 @@ const between = (text, start, end) => {
   const to = end ? text.indexOf(end, from + start.length) : text.length
   return text.slice(from + start.length, to < 0 ? undefined : to).trim()
 }
+const company = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'content', 'company', 'company.json'), 'utf8'))
 const welcome = between(home.text, 'Welcome to RBAC News', '"').replace(/\s+/g, ' ')
 // Two slips in the official text are put right, and nothing else: "(RBAC),Committed to" at the
 // start of the first paragraph, and the full stop missing from the end of the mission.
@@ -387,9 +388,10 @@ writeJson('site.json', {
   },
   email,
   phone,
-  // Read from the lower third of RBAC's own live broadcasts on YouTube ("Broadcast live at").
-  address: 'Km. 8, Bayanan 2, Calapan City, Oriental Mindoro',
-  socials: [{ platform: 'youtube', url: youtube }],
+  // The head office, from the company profile (src/content/company/company.json).
+  address: company.offices[0].address,
+  // The accounts named in the company profile; Facebook is left out until its address is known.
+  socials: company.socials.filter((s) => s.url).map(({ platform, url }) => ({ platform, url })),
   packages: [],
   audienceStats: [],
 })

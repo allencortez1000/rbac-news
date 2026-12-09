@@ -1,0 +1,102 @@
+{
+ "_note": "From RBAC's company profile (reference/company/company-profile.docx), December 9, 2026. Text is the profile's own; names written in capitals there are set in title case here.",
+ "legalName": "Rabino Broadcasting and Advertising Corporation",
+ "shortName": "RBAC",
+ "brand": "RBAC News",
+ "overview": [
+  "Rabino Broadcasting and Advertising Corporation is a Philippine-based media and advertising company committed to delivering accurate, timely, and community-centered news and public information through digital platforms.",
+  "Operating under the brand RBAC News, the company focuses on local, regional, and national news coverage while integrating modern digital broadcasting strategies to reach wider audiences through social media, online streaming, and digital content distribution.",
+  "RBAC News aims to become one of the leading independent digital media organizations in the Philippines by promoting truth, transparency, and responsible journalism."
+ ],
+ "vision": "To become a trusted and influential digital news platform in the Philippines, empowering communities through truthful reporting and innovative media solutions.",
+ "mission": [
+  "To deliver accurate and timely news.",
+  "To uphold ethical journalism and editorial independence.",
+  "To promote public awareness and community development.",
+  "To provide a strong platform for local voices and issues.",
+  "To support transparency and accountability in governance."
+ ],
+ "services": [
+  {
+   "title": "Digital News Broadcasting",
+   "lead": "Coverage of:",
+   "items": ["Breaking News", "Local Government Updates", "Community Events", "Public Safety Advisories", "Disaster Response Information", "Business and Economic News"]
+  },
+  {
+   "title": "Advertising Services",
+   "items": ["Social Media Marketing", "Digital Campaign Management", "Video Production", "Promotional Content", "Brand Development"]
+  },
+  {
+   "title": "Public Information Services",
+   "items": ["Government announcements", "Public advisories", "Civic education campaigns"]
+  }
+ ],
+ "coverage": {
+  "primary": ["Bataan", "Oriental Mindoro"],
+  "expansion": ["Manila", "Central Luzon", "MIMAROPA", "Nationwide Digital Reach"]
+ },
+ "values": ["Truth", "Integrity", "Fairness", "Accountability", "Public Service", "Innovation"],
+ "organization": [
+  {
+   "department": "Officers",
+   "roles": [
+    { "role": "President / CEO", "people": ["Orven Feliciano Rabino"] },
+    { "role": "Corporate Secretary", "people": ["Karla Rosete Cepeda"] },
+    { "role": "Treasurer", "people": ["Rizalyn Rabino Lat"] }
+   ]
+  },
+  {
+   "department": "News and Editorial Department",
+   "roles": [
+    { "role": "Editorial Head", "people": ["Mariah Karyll Latorza"] },
+    { "role": "News Producers", "people": ["Merry Rose Abante", "Reynaldo Jake Ramirez", "Neil John Ferrer", "Norilyn Cabral", "Junard Acapulco"] },
+    { "role": "Reporters", "people": ["Reynaldo Jake Ramirez", "Neil John Ferrer", "Norilyn Cabral", "Junard Acapulco"] },
+    { "role": "Field Correspondents", "people": ["Babylyn Dela Cruz Saballo"] },
+    { "role": "Video Editors", "people": ["Ryan Kristopher Manongsong Pedro", "Joriel Vestel"] }
+   ]
+  },
+  {
+   "department": "Marketing and Advertising Department",
+   "roles": [
+    { "role": "Sales Team", "people": ["Liza Datinguinoo"] },
+    { "role": "Advertising Team", "people": ["Cherilyn Familara"] },
+    { "role": "Social Media Managers", "people": ["Mariah Karyll Latorza", "Merry Rose Abante", "Ryan Kristopher Manongsong Pedro"] }
+   ]
+  },
+  {
+   "department": "Operations Department",
+   "roles": [
+    { "role": "IT Support", "people": ["Jayson Amar"] },
+    { "role": "Admin Staff", "people": ["Cherilyn Familara"] },
+    { "role": "Compliance Officers", "people": ["Teresita Poquiz"] }
+   ]
+  }
+ ],
+ "registration": {
+  "companyName": "Rabino Broadcasting and Advertising Corporation",
+  "type": "Corporation",
+  "country": "Philippines"
+ },
+ "ethics": "RBAC News follows strict editorial policies, code of ethics, privacy standards, and professional media practices aligned with the standards of the Kapisanan ng mga Brodkaster ng Pilipinas.",
+ "offices": [
+  {
+   "name": "Head Office",
+   "address": "Unit 301 RHBC Corporate Building, Barangay Daang Pare, Orion, Bataan, Philippines 2102",
+   "email": "rbacorp@myyahoo.com",
+   "phone": "047-643-0239"
+  },
+  {
+   "name": "Branch",
+   "address": "RBAC Building, KM. 8 Nautical Hiway, Bayanan 2, Calapan City, Oriental Mindoro, Philippines 5200",
+   "email": "rbacorp2025@gmail.com",
+   "phone": "043-7382106"
+  }
+ ],
+ "socials": [
+  { "platform": "youtube", "handle": "@rbacnews", "url": "https://www.youtube.com/@rbacnews" },
+  { "platform": "tiktok", "handle": "rbacnews", "url": "https://www.tiktok.com/@rbacnews" },
+  { "platform": "instagram", "handle": "@rbacnews", "url": "https://www.instagram.com/rbacnews" },
+  { "platform": "x", "handle": "@rbacnews", "url": "https://x.com/rbacnews" },
+  { "platform": "facebook", "handle": "RBAC News", "url": null }
+ ]
+}

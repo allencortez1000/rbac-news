@@ -16,6 +16,7 @@ const COMPANY_LINKS = [
   { label: 'About RBAC', href: '/about' },
   { label: 'Advertise', href: '/advertise' },
   { label: 'Contact', href: '/contact' },
+  { label: 'Editorial policy', href: '/editorial-policy' },
   { label: 'Search', href: '/search' },
   { label: 'Privacy', href: '/privacy' },
   { label: 'Terms', href: '/terms' },
