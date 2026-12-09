@@ -17,7 +17,7 @@ export const DESKS: Record<Section, { label: string; intro: string; tone: Tone }
     tone: 'light',
   },
   entertainment: { label: 'Entertainment', intro: 'Enjoy shows, movies, and music that brighten your day.', tone: 'dark' },
-  sports: { label: 'Sports desk', intro: 'The latest sports stories from RBAC News.', tone: 'light' },
+  sports: { label: 'Sports desk', intro: 'Bringing you the latest sports news, live updates, and in-depth analysis from around the world.', tone: 'light' },
 }
 
 interface SectionShowcaseProps {

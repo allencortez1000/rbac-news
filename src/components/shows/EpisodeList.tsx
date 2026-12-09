@@ -1,12 +1,13 @@
 'use client'
 
 import { useRef } from 'react'
+import { LiteYouTube } from '@/components/article/LiteYouTube'
 import { PlayButton } from '@/components/player/PlayButton'
 import { usePlayer } from '@/components/player/PlayerProvider'
 import type { Program } from '@/lib/content/types'
 import { formatDate, formatDuration } from '@/lib/dates'
 
-/** A program's episodes, newest first. Every episode plays in the site player. */
+/** A programme's episodes, newest first. Audio plays in the site player; YouTube episodes play in place. */
 export function EpisodeList({ program }: { program: Program }) {
   const player = usePlayer()
   const audios = useRef<Record<string, HTMLAudioElement | null>>({})
@@ -23,7 +24,27 @@ export function EpisodeList({ program }: { program: Program }) {
 
   return (
     <ol className="divide-y divide-rule border-t border-rule">
-      {program.episodes.map((episode) => (
+      {program.episodes.map((episode) =>
+        episode.videoId ? (
+          <li key={episode._key} className="grid grid-cols-1 items-start gap-4 py-5 sm:grid-cols-[280px_1fr]">
+            <LiteYouTube videoId={episode.videoId} title={episode.title} />
+            <div className="min-w-0">
+              <p className="meta text-ink-soft">
+                {formatDate(episode.date)}
+                {episode.duration ? ` · ${Math.max(1, Math.round(episode.duration / 60))} min` : ''}
+              </p>
+              <h3 className="headline mt-1 text-[24px] leading-tight text-ink">{episode.title}</h3>
+              <a
+                href={`https://www.youtube.com/watch?v=${episode.videoId}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="meta mt-3 inline-flex min-h-11 items-center text-ink-soft underline underline-offset-4 hover:text-ink"
+              >
+                Watch on YouTube
+              </a>
+            </div>
+          </li>
+        ) : (
         <li key={episode._key} className="grid grid-cols-[48px_1fr] items-start gap-4 py-5 md:grid-cols-[48px_1fr_auto]">
           <PlayButton
             size="sm"
@@ -56,7 +77,8 @@ export function EpisodeList({ program }: { program: Program }) {
             />
           </div>
         </li>
-      ))}
+        ),
+      )}
     </ol>
   )
 }

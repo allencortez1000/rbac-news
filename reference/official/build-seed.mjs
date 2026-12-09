@@ -189,6 +189,101 @@ function isCutOff(route, last) {
   return CUT_OFF.has(route) || /(re-registratio|naaayo|insurgency at m|senador ka)$/.test(last)
 }
 
+
+// ── RBAC's programmes, from its own YouTube channel ─────────────────────────
+// youtube.json is written by capture-youtube.mjs. YouTube calls every stream "Live Stream" or
+// "HANGOUT SESSION"; the programme and its host are printed in the lower third of each stream,
+// and were read from the thumbnails (reference/official/yt-lower-*.jpg). The two schedules are
+// the ones on the programmes' own promo cards.
+const youtubeVideos = new Map(readJson('youtube.json').map((v) => [v.id, v]))
+const MWF = ['mon', 'wed', 'fri']
+const PROGRAMS = [
+  { slug: 'ratsada-24', title: 'Ratsada 24', host: 'Jake Ramirez', cover: 'CCzfl1aMX10', days: MWF, start: '09:00', end: '10:00',
+    episodes: ['CCzfl1aMX10', 'rE_vQne_BtA'] },
+  { slug: 'hangout-session', title: 'Hangout Session', host: 'DJ Babes', cover: 'm1gbtzak1AE', days: MWF, start: '12:00', end: '13:00', section: 'entertainment', tagline: 'Untold Stories by DJ Babes',
+    episodes: ['m1gbtzak1AE', 'QQKSF73SHSo', '7qaZ9jvohyI', 'abPA3-T8L1Y', 'igGA9pbLMbc', 'Y-ijFyoh8Ao', 'tpOoGI21sCw', 'dp-ODFe1pZk', 'hOdi4unvKFc'] },
+  { slug: 'real-talk', title: 'Real Talk', host: 'Ate Lyn', cover: 'E_1DjnlJsGg', section: 'entertainment', episodes: ['E_1DjnlJsGg'] },
+  { slug: 'balita-ora-mismo', title: 'Balita Ora-Mismo', host: 'Junard Acapulco', cover: '8wHYgNDNwto',
+    episodes: ['8wHYgNDNwto', 'vwZA6EJnMXo', 'YJRwN0ADfoE', 'sXisVGbXwXI', 'IlQ4blDdaHk'] },
+  { slug: 'kabarangay', title: 'Kabarangay', host: 'Tito Porras', cover: '1pC14Vmca7s',
+    episodes: ['RBe596nUfsc', '1pC14Vmca7s', 'zNC9YeAsnMo', '0HT0F44WnO0', 'g2_NS_lxiMA'] },
+  { slug: 'bayan-ikaw-ang-humatol', title: 'Bayan Ikaw ang Humatol', host: 'Jake Ramirez', cover: 'Odbt3e15fts',
+    episodes: ['ZJkNWfzHRCI', 'j0FyWOzm8uU', 'Odbt3e15fts', 'yq7nPcoUs4U', 'wsNtWSev_Qg'] },
+  { slug: 'balita-at-ugnayan', title: 'Balita at Ugnayan', host: 'Lyn Cabral', cover: '7ayJPPJRfpg', episodes: ['7ayJPPJRfpg'] },
+  { slug: 'pcci-ormin-madiskarte-mindoreno', title: 'PCCI ORMIN: Madiskarte Mindoreño', host: 'Junard Acapulco & Sir Manny', cover: 'YbN3o7cv_G0', episodes: ['YbN3o7cv_G0'] },
+]
+const SHOWS = path.join(ROOT, 'public', 'shows')
+fs.mkdirSync(SHOWS, { recursive: true })
+const manilaDay = (iso) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso))
+const longDay = (iso) => new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', month: 'long', day: 'numeric', year: 'numeric' }).format(new Date(iso))
+const DAY_NAMES = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' }
+const clock = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}` }
+
+const programs = []
+for (const show of PROGRAMS) {
+  const coverVideo = youtubeVideos.get(show.cover)
+  const coverBase = path.join(SHOWS, show.slug)
+  if (!fs.existsSync(`${coverBase}.jpg`)) await exportPicture(path.join(HERE, 'images', coverVideo.thumb.file), coverBase)
+  const when = show.days ? `every ${show.days.map((d) => DAY_NAMES[d]).join(', ').replace(/, ([^,]*)$/, ' and $1')}, ${clock(show.start)}–${clock(show.end)}` : null
+  const episodes = show.episodes.map((id) => youtubeVideos.get(id)).filter(Boolean)
+  programs.push({
+    _id: `program-${show.slug}`,
+    title: show.title,
+    slug: show.slug,
+    host: null,
+    hostName: show.host,
+    coverArt: { url: `/shows/${show.slug}.jpg`, alt: `${show.title} with ${show.host} on RBAC News`, crop: '16:9' },
+    description: `${show.title} with ${show.host}${when ? `, ${when}` : ''}, broadcast live on RBAC News from Calapan City, Oriental Mindoro. Past episodes are on the RBAC News YouTube channel.`,
+    schedule: show.days ? show.days.map((day) => ({ day, start: show.start, end: show.end })) : [],
+    streamUrl: '',
+    episodes: episodes.map((v) => ({
+      _key: v.id,
+      title: `${show.title}, ${longDay(v.started ?? v.published)}`,
+      date: manilaDay(v.started ?? v.published),
+      videoId: v.id,
+      duration: v.seconds,
+      audioUrl: null,
+      description: null,
+    })),
+  })
+  // Entertainment programmes are also stories in the Entertainment section, one per episode.
+  if (show.section) {
+    for (const v of episodes) {
+      const day = longDay(v.started ?? v.published)
+      const slug = `${show.slug}-${manilaDay(v.started ?? v.published)}`
+      const base = path.join(STORIES, slug)
+      if (!fs.existsSync(`${base}.jpg`)) await exportPicture(path.join(HERE, 'images', v.thumb.file), base)
+      const meta = await sharp(`${base}.jpg`).metadata()
+      const watch = `https://www.youtube.com/watch?v=${v.id}`
+      const lead = `${show.title} with ${show.host}${show.tagline ? `: ${show.tagline}` : ''}. The full episode, streamed live on ${day} on the RBAC News YouTube channel.`
+      articles.push({
+        _id: `article-${slug}`,
+        title: `${show.title} with ${show.host}, ${day}`,
+        slug,
+        section: show.section,
+        kicker: show.title,
+        dek: lead,
+        heroImage: { url: `/stories/${slug}.jpg`, alt: `${show.title} with ${show.host}, ${day}`, caption: null, credit: 'RBAC News on YouTube', width: meta.width, height: meta.height },
+        author: 'rbac-news',
+        tags: [],
+        publishedAt: v.started ?? v.published,
+        type: 'standard',
+        breaking: false,
+        top5: false,
+        featured: false,
+        documentary: false,
+        sourceUrl: watch,
+        videoSeconds: v.seconds,
+        body: [
+          { _type: 'videoBlock', _key: `${slug.slice(0, 24)}-v`, url: watch, caption: `${show.title} with ${show.host}, ${day}` },
+          { _type: 'block', _key: `${slug.slice(0, 24)}-b00`, style: 'normal', markDefs: [], children: [{ _type: 'span', _key: `${slug.slice(0, 24)}-b00s`, text: lead, marks: [] }] },
+        ],
+      })
+    }
+  }
+}
+articles.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+
 writeJson('articles.json', articles)
 writeJson('redirects.json', [...redirects, { source: '/about-us', destination: '/about' }])
 
@@ -250,7 +345,8 @@ writeJson('site.json', {
   },
   email,
   phone,
-  address: '',
+  // Read from the lower third of RBAC's own live broadcasts on YouTube ("Broadcast live at").
+  address: 'Km. 8, Bayanan 2, Calapan City, Oriental Mindoro',
   socials: [{ platform: 'youtube', url: youtube }],
   packages: [],
   audienceStats: [],
@@ -260,7 +356,7 @@ writeJson('authors.json', [
   { name: 'RBAC News', slug: 'rbac-news', role: 'Newsroom', initials: 'RN', avatar: null, bio: welcome, socials: [{ platform: 'youtube', url: youtube }] },
 ])
 writeJson('tags.json', [])
-writeJson('programs.json', [])
+writeJson('programs.json', programs)
 // The id of the channel the official site links to (youtube.com/@rbacnews), read from that
 // channel's page on December 7, 2026. The Live page needs it to tell when the channel is on air.
 const YOUTUBE_CHANNEL_ID = 'UCA18GtEGGsfW7yxDrEFMsxg'

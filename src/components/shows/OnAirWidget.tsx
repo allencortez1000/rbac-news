@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { PlayButton } from '@/components/player/PlayButton'
+import { ProgramPlay } from './ProgramPlay'
 import { cx } from '@/lib/cx'
 import { formatClock } from '@/lib/dates'
 import { DAY_LABELS } from '@/lib/sections'
@@ -16,7 +16,7 @@ export interface OnAirWidgetProps {
   className?: string
 }
 
-/** The RBAC Radio program on air now, with a play button for the stream. */
+/** The programme on air now (or next), with its play control. */
 export function OnAirWidget({ onAir, next, compact, className }: OnAirWidgetProps) {
   const current = onAir ?? next ?? null
   if (!current) return null
@@ -49,19 +49,7 @@ export function OnAirWidget({ onAir, next, compact, className }: OnAirWidgetProp
             {DAY_LABELS[slot.day].slice(0, 3)} {formatClock(slot.start)}–{formatClock(slot.end)}
           </p>
         </div>
-        <PlayButton
-          size="sm"
-          tone="dark"
-          track={{
-            id: `live:${program.slug}`,
-            title: program.title,
-            subtitle: onAir ? 'Live on RBAC Radio' : 'Latest from RBAC Radio',
-            art: program.coverArt,
-            src: program.streamUrl,
-            kind: 'live',
-            href,
-          }}
-        />
+        <ProgramPlay size="sm" tone="dark" program={program} onAir={Boolean(onAir)} />
       </div>
     </div>
   )

@@ -40,7 +40,9 @@ export default async function HomePage() {
       <LiveHero channelId={live.youtubeChannelId || null} youtubeUrl={live.youtubeUrl} ticker={site.ticker} />
       {stories && <BigStory story={stories.bigStory} cells={stories.cells} />}
       {/* The radio band appears once there is a programme on air or next. */}
-      {(onAir || next) && <LiveBand live={live} onAir={onAir} next={next} thumbnail="/media/on-air.jpg" text={site.promise} />}
+      {(onAir || next) && (
+        <LiveBand live={live} onAir={onAir} next={next} thumbnail={(onAir ?? next)?.program.coverArt?.url ?? '/media/on-air.jpg'} text={site.promise} watchYouTube={false} />
+      )}
       {stories && stories.topFive.length > 0 && <TopFive items={stories.topFive} />}
       {stories?.sections.map((block) => (
         <SectionShowcase key={block.section} {...block} />

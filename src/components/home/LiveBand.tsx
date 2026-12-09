@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import { PlayButton } from '@/components/player/PlayButton'
+import { ProgramPlay } from '@/components/shows/ProgramPlay'
 import { ArrowButton } from '@/components/ui/ArrowButton'
 import { trackEvent } from '@/lib/analytics'
 import { formatClock } from '@/lib/dates'
@@ -23,6 +23,8 @@ interface LiveBandProps {
   thumbnail?: string | null
   /** The company's own line, shown when nothing is streaming. */
   text: string
+  /** Watch the YouTube channel and play the stream here when it is live. Off where the page already does (the home banner). */
+  watchYouTube?: boolean
   /** Refresh the live state from /api/live-status every 10 seconds. */
   poll?: boolean
 }
@@ -48,12 +50,12 @@ function useCountdown(startsAt: string | undefined): string {
 }
 
 /** The home page's night band: the YouTube stream on the left, the radio program on air (or next) on the right. */
-export function LiveBand({ live: initialLive, onAir, next, thumbnail, text, poll = true }: LiveBandProps) {
+export function LiveBand({ live: initialLive, onAir, next, thumbnail, text, watchYouTube = true, poll = true }: LiveBandProps) {
   const sectionRef = useRef<HTMLElement>(null)
   const [live, setLive] = useState(initialLive)
   const countdown = useCountdown(next?.startsAt)
   // Watch the YouTube channel; the stream takes the picture's place while it is live.
-  const { live: detected, holder } = useYouTubeLive(initialLive.youtubeChannelId || null)
+  const { live: detected, holder } = useYouTubeLive(initialLive.youtubeChannelId || null, !watchYouTube)
 
   useEffect(() => {
     if (!poll) return
@@ -134,10 +136,10 @@ export function LiveBand({ live: initialLive, onAir, next, thumbnail, text, poll
               ) : onAir ? (
                 <>
                   <span className="live-dot" style={{ width: 8, height: 8 }} aria-hidden="true" />
-                  {' On air now: RBAC Radio'}
+                  {' On air now on RBAC News'}
                 </>
               ) : (
-                <span className="marker">Up next: RBAC Radio</span>
+                <span className="marker">Up next on RBAC News</span>
               )}
             </p>
             {program ? (
@@ -150,7 +152,7 @@ export function LiveBand({ live: initialLive, onAir, next, thumbnail, text, poll
                     {program.title}
                   </Link>
                 </h3>
-                <p className="mt-2 text-[16px] text-night-soft">with {program.host?.name}</p>
+                {program.host && <p className="mt-2 text-[16px] text-night-soft">with {program.host.name}</p>}
                 {slot && (
                   <p className="meta mt-2 text-night-soft">
                     {DAY_LABELS[slot.day]} / {formatClock(slot.start)}–{formatClock(slot.end)}
@@ -177,21 +179,8 @@ export function LiveBand({ live: initialLive, onAir, next, thumbnail, text, poll
           </div>
           {program && (
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <PlayButton
-                size="lg"
-                tone="dark"
-                track={{
-                  id: `live:${program.slug}`,
-                  title: program.title,
-                  subtitle: onAir ? 'Live on RBAC Radio' : 'Latest from RBAC Radio',
-                  art: program.coverArt,
-                  src: program.streamUrl,
-                  kind: 'live',
-                  href: `/shows/${program.slug}`,
-                }}
-                label={onAir ? `${program.title} live` : program.title}
-              />
-              <p className="text-[16px] font-medium">{onAir ? 'Listen live' : 'Listen to the latest'}</p>
+              <ProgramPlay size="lg" tone="dark" program={program} onAir={Boolean(onAir)} label={onAir ? `${program.title} live` : program.title} />
+              <p className="text-[16px] font-medium">{onAir ? 'Watch live' : 'Watch the latest episodes'}</p>
               <ArrowButton href="/shows" variant="light" className="ml-auto">
                 Full schedule
               </ArrowButton>

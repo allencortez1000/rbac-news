@@ -55,6 +55,7 @@ interface SeedArticle {
   updatedMinutesAgo?: number | null
   dateOnly?: boolean
   sourceUrl?: string | null
+  videoSeconds?: number | null
   type: string
   breaking: boolean
   top5: boolean
@@ -69,11 +70,23 @@ interface SeedProgram {
   title: string
   slug: string
   host: string | null
+  /** A host who is not one of the authors: shown by name only. */
+  hostName?: string
   coverArt: Program['coverArt']
   description: string
   schedule: Program['schedule']
   streamUrl: string
-  episodes: { _key: string; title: string; daysAgo: number; audioUrl?: string | null; duration?: number | null; description?: string | null }[]
+  episodes: {
+    _key: string
+    title: string
+    /** A fixed day (official content), or days before now (demo content). */
+    date?: string
+    daysAgo?: number
+    audioUrl?: string | null
+    duration?: number | null
+    description?: string | null
+    videoId?: string | null
+  }[]
 }
 
 const minutesAgo = (now: Date, minutes: number) => new Date(now.getTime() - minutes * 60000).toISOString()
@@ -117,6 +130,7 @@ export function seedArticles(now: Date = currentTime()): Article[] {
     if (a.updatedMinutesAgo != null) article.updatedAt = minutesAgo(now, a.updatedMinutesAgo)
     if (a.dateOnly) article.dateOnly = true
     if (a.sourceUrl) article.sourceUrl = a.sourceUrl
+    if (a.videoSeconds) article.videoSeconds = a.videoSeconds
     if (a.liveUpdates) {
       article.liveUpdates = a.liveUpdates.map((u) => ({
         _key: u._key,
@@ -135,7 +149,11 @@ export function seedPrograms(now: Date = currentTime()): Program[] {
     _id: p._id,
     title: p.title,
     slug: p.slug,
-    host: p.host ? authorSummary(authorBySlug.get(p.host)!) : null,
+    host: p.host
+      ? authorSummary(authorBySlug.get(p.host)!)
+      : p.hostName
+        ? { name: p.hostName, slug: '', role: 'Host', avatar: null, initials: p.hostName.split(/\s+/).filter((w) => /^[A-Z]/.test(w)).map((w) => w[0]).join('').slice(0, 2) }
+        : null,
     coverArt: p.coverArt,
     description: p.description,
     schedule: p.schedule,
@@ -143,10 +161,11 @@ export function seedPrograms(now: Date = currentTime()): Program[] {
     episodes: p.episodes.map((e) => ({
       _key: e._key,
       title: e.title,
-      date: manilaDate(now, e.daysAgo),
+      date: e.date ?? manilaDate(now, e.daysAgo ?? 0),
       audioUrl: e.audioUrl ?? null,
       duration: e.duration ?? null,
       ...(e.description ? { description: e.description } : {}),
+      ...(e.videoId ? { videoId: e.videoId } : {}),
     })),
   }))
 }

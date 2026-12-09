@@ -28,7 +28,7 @@ export function StoryMeta({ article, tone = 'light', className }: { article: Art
       <span aria-hidden="true">/</span>
       <Timestamp iso={article.publishedAt} />
       <span aria-hidden="true">/</span>
-      <span>{readTimeLabel(article.readTime)}</span>
+      <span>{article.videoSeconds ? `${Math.max(1, Math.round(article.videoSeconds / 60))} min video` : readTimeLabel(article.readTime)}</span>
     </p>
   )
 }

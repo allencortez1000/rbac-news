@@ -75,6 +75,8 @@ export interface ArticleSummary {
   dateOnly?: boolean
   /** Where the newsroom took the story from, if it gave a link. */
   sourceUrl?: string | null
+  /** A video story: the length of the video, in seconds. */
+  videoSeconds?: number | null
 }
 
 export interface LiveUpdate {
@@ -106,6 +108,8 @@ export interface Episode {
   /** Seconds. */
   duration?: number | null
   description?: string | null
+  /** An episode on YouTube rather than an audio file. */
+  videoId?: string | null
 }
 
 export interface ProgramSummary {

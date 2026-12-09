@@ -77,7 +77,7 @@ export default async function LivePage() {
           <section aria-labelledby="schedule-title" className="border-t border-night-rule pt-8">
             <div className="flex items-end justify-between">
               <h2 id="schedule-title" className="headline text-[36px] leading-none md:text-[56px]">
-                This week on RBAC Radio
+                This week on RBAC News
               </h2>
               <Link href="/shows" className="meta text-night-soft hover:text-white">
                 All programs →
@@ -86,7 +86,7 @@ export default async function LivePage() {
             <div className="mt-6">
               <ScheduleTable programs={programs} tone="dark" />
             </div>
-            <p className="meta mt-4 text-night-soft">All times Philippine Standard Time (Asia/Manila).</p>
+            <p className="meta mt-4 text-night-soft">All times Philippine Standard Time (Asia/Manila), as announced by each programme.</p>
           </section>
         </div>
       )}
