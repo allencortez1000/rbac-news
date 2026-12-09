@@ -27,6 +27,19 @@ function sessionSecret(): string {
   return globalForSecret.rbacAdminSecret
 }
 
+/**
+ * False on a production server without ADMIN_SESSION_SECRET. Netlify runs many short-lived copies
+ * of the server, each with its own made-up secret, so a sign-in would end at the next page: the
+ * sign-in page says what to set instead (seen on rbac-news.netlify.app, December 2026).
+ */
+export function sessionConfigured(): boolean {
+  return Boolean(process.env.ADMIN_SESSION_SECRET?.trim()) || process.env.NODE_ENV !== 'production'
+}
+
+/** Said on the sign-in page, and to a sign-in, while sessionConfigured() is false. */
+export const SIGN_IN_NOT_SET_UP =
+  'Sign-in is not set up on this server yet: you would be signed out at the next page. Add ADMIN_SESSION_SECRET (any long random text) to the site’s environment variables (on Netlify: Site configuration → Environment variables), then deploy again.'
+
 /** The signed-in account, or null. */
 export async function currentAdmin(): Promise<AdminUser | null> {
   const username = verifySession((await cookies()).get(COOKIE)?.value, sessionSecret())

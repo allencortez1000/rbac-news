@@ -5,7 +5,7 @@ import { mkdir, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { redirect } from 'next/navigation'
 import { verifyPassword } from '@/lib/admin/auth'
-import { endSession, requireAdmin, startSession } from '@/lib/admin/session'
+import { endSession, requireAdmin, sessionConfigured, startSession } from '@/lib/admin/session'
 import { adminStories, isReadOnlyError, readAdminStore, removeUpload, updateAdminStore, uploadsDir, type StoredAdVideo } from '@/lib/admin/store'
 import { refreshSite, slugify, storyFromForm, type StoryFormError } from '@/lib/admin/stories'
 import { PICTURE_MAX_BYTES, PICTURE_TYPES, uploadName } from '@/lib/admin/uploads'
@@ -37,6 +37,7 @@ export interface SignInState {
 export async function signIn(previous: SignInState, form: FormData): Promise<SignInState> {
   const username = String(form.get('username') ?? '').trim()
   const password = String(form.get('password') ?? '')
+  if (!sessionConfigured()) return { error: 'Sign-in is not set up on this server yet: see the note above.', username, attempt: previous.attempt + 1 }
   const user = findAdminUser(username)
   if (!username || !password || !verifyPassword(password, user?.passwordHash) || !user) {
     // A pause makes guessing passwords slow.

@@ -14,6 +14,15 @@ export const dynamic = 'force-dynamic'
 
 const refuse = (status: number, error: string) => NextResponse.json({ error }, { status })
 
+// Not URL.parse: Netlify runs Node 20, which does not have it.
+function hostOf(address: string): string | null {
+  try {
+    return new URL(address).host
+  } catch {
+    return null
+  }
+}
+
 /**
  * Receives an advertiser's video from the admin, as the request's body (the file itself), and
  * keeps it in .data/uploads. The body is written to disk as it arrives, so a large video does not
@@ -23,7 +32,7 @@ export async function POST(request: Request) {
   if (!(await currentAdmin())) return refuse(401, 'You are signed out: sign in again, then upload the video.')
   // Only the admin's own pages may send here.
   const origin = request.headers.get('origin')
-  if (origin && URL.parse(origin)?.host !== request.headers.get('host')) return refuse(403, 'Refused.')
+  if (origin && hostOf(origin) !== request.headers.get('host')) return refuse(403, 'Refused.')
 
   const extension = VIDEO_TYPES[(request.headers.get('content-type') ?? '').split(';')[0].trim()]
   if (!extension) return refuse(415, 'The video must be an MP4 or WebM file. Save or export it as MP4 first.')
