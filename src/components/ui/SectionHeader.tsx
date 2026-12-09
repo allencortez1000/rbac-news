@@ -14,7 +14,7 @@ export interface SectionHeaderProps {
   label?: string
   /** Lead paragraph in the right-hand column. */
   intro?: ReactNode
-  size?: 'xl' | 'lg' | 'md'
+  size?: 'xl' | 'xl-long' | 'lg' | 'md'
   /** "dark" on night surfaces. */
   tone?: 'light' | 'dark'
   className?: string
@@ -26,6 +26,8 @@ export interface SectionHeaderProps {
 
 const TITLE_SIZES = {
   xl: 'text-[64px] leading-[0.9] md:text-[128px] lg:text-[160px]',
+  /** xl for a long word ("Entertainment."), which would run into the intro at 160px. */
+  'xl-long': 'text-[44px] leading-[0.9] sm:text-[64px] md:text-[96px] lg:text-[120px]',
   lg: 'text-[44px] leading-[0.95] md:text-[72px] lg:text-[88px]',
   md: 'text-[34px] leading-[0.98] md:text-[48px]',
 }

@@ -17,7 +17,7 @@ import { SECTIONS, SECTION_LABELS, isSection, type Section } from '@/lib/section
 const INTROS: Record<Section, string> = {
   news: 'Bringing you news, entertainment, and stories that matter every day.',
   entertainment: 'Enjoy shows, movies, and music that brighten your day.',
-  sports: 'The latest sports stories from RBAC News.',
+  sports: 'Bringing you the latest sports news, live updates, and in-depth analysis from around the world.',
 }
 
 /** The lead story plus one page of the feed. */
@@ -57,7 +57,7 @@ export default async function SectionPage({ params }: SectionPageProps) {
   return (
     <div className="pb-24">
       <div className="site-container pt-12 md:pt-20">
-        <SectionHeader as="h1" size="xl" label={`RBAC ${label}`} title={`${label}.`} intro={INTROS[section]} count={`${total} ${total === 1 ? 'story' : 'stories'}`} />
+        <SectionHeader as="h1" size={label.length > 8 ? 'xl-long' : 'xl'} label={`RBAC ${label}`} title={`${label}.`} intro={INTROS[section]} count={`${total} ${total === 1 ? 'story' : 'stories'}`} />
         <div className="mt-12">
           <HouseAd />
         </div>

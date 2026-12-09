@@ -5,9 +5,9 @@ import { notFound } from 'next/navigation'
 import { Avatar } from '@/components/ui/Avatar'
 import { JsonLd } from '@/components/site/StructuredData'
 import { breadcrumbJsonLd, croppedImageUrl, pageMetadata } from '@/lib/seo'
-import { PlayButton } from '@/components/player/PlayButton'
+import { ProgramPlay } from '@/components/shows/ProgramPlay'
 import { EpisodeList } from '@/components/shows/EpisodeList'
-import { dayRange, liveTrack, mainSlot } from '@/components/shows/format'
+import { dayRange, mainSlot } from '@/components/shows/format'
 import { RadioSeriesJsonLd } from '@/components/shows/RadioSeriesJsonLd'
 import { getOnAir, getProgram, getPrograms } from '@/lib/content'
 import { formatClock } from '@/lib/dates'
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: ShowPageProps): Promise<Metad
   const program = await getProgram((await params).slug)
   if (!program) return {}
   return pageMetadata({
-    title: `${program.title} · RBAC Radio`,
+    title: `${program.title} · RBAC News`,
     description: program.description,
     path: `/shows/${program.slug}`,
     image: program.coverArt?.url ? croppedImageUrl(program.coverArt.url, 1200, 675) : undefined,
@@ -44,30 +44,34 @@ export default async function ShowPage({ params }: ShowPageProps) {
             <Link href="/shows" className="hover:text-white">
               Shows
             </Link>{' '}
-            / RBAC Radio
+            / RBAC News
           </p>
           <div className="mt-6 grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-6">
-            <div className="relative aspect-square overflow-hidden bg-night-raised md:col-span-4">
+            <div className="relative aspect-video self-start overflow-hidden bg-night-raised md:col-span-5">
               {program.coverArt?.url && (
                 <Image src={program.coverArt.url} alt={program.coverArt.alt} fill priority sizes="(min-width: 768px) 400px, 100vw" className="object-cover" />
               )}
             </div>
-            <div className="md:col-span-8 md:pl-6">
+            <div className="md:col-span-7 md:pl-6">
               {live && (
                 <p className="kicker flex items-center gap-2 text-white">
                   <span className="live-dot" style={{ width: 8, height: 8 }} aria-hidden="true" /> On air now
                 </p>
               )}
-              <h1 className="headline mt-2 text-[48px] leading-[0.95] md:text-[88px]">{program.title}</h1>
+              <h1 className="headline mt-2 text-[44px] leading-[0.95] md:text-[72px]">{program.title}</h1>
               <p className="mt-5 max-w-xl text-[17px] text-white/85">{program.description}</p>
               {program.host && (
                 <div className="mt-6 flex items-center gap-3">
                   <Avatar person={program.host} size={40} className="!bg-night-raised !text-white" />
                   <p className="text-[15px]">
                     Hosted by{' '}
-                    <Link href={`/author/${program.host.slug}`} className="underline-draw font-medium">
-                      {program.host.name}
-                    </Link>
+                    {program.host.slug ? (
+                      <Link href={`/author/${program.host.slug}`} className="underline-draw font-medium">
+                        {program.host.name}
+                      </Link>
+                    ) : (
+                      <span className="font-medium">{program.host.name}</span>
+                    )}
                   </p>
                 </div>
               )}
@@ -77,18 +81,20 @@ export default async function ShowPage({ params }: ShowPageProps) {
                 </p>
               )}
               <div className="mt-8 flex items-center gap-4">
-                <PlayButton size="lg" tone="dark" track={liveTrack(program, live)} />
-                <p className="text-[15px] font-medium">{live ? 'Listen live' : 'Listen to the stream'}</p>
+                <ProgramPlay size="lg" tone="dark" program={program} onAir={live} />
+                <p className="text-[15px] font-medium">{program.streamUrl ? (live ? 'Listen live' : 'Listen to the stream') : live ? 'Watch live' : 'Watch the episodes'}</p>
               </div>
             </div>
           </div>
         </div>
       </div>
-      <section aria-labelledby="episodes-title" className="site-container py-12 md:py-16">
+      <section id="episodes" aria-labelledby="episodes-title" className="site-container scroll-mt-24 py-12 md:py-16">
         <h2 id="episodes-title" className="headline text-[36px] leading-none text-ink md:text-[56px]">
           Episodes
         </h2>
-        <p className="meta mt-2 text-ink-soft">{program.episodes.length} available · press play to listen in the site player</p>
+        <p className="meta mt-2 text-ink-soft">
+          {program.episodes.length} available · {program.episodes.some((e) => e.videoId) ? 'press play to watch here' : 'press play to listen in the site player'}
+        </p>
         <div className="mt-6 max-w-3xl">
           <EpisodeList program={program} />
         </div>

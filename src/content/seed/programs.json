@@ -1,1 +1,431 @@
-[]
+[
+ {
+  "_id": "program-ratsada-24",
+  "title": "Ratsada 24",
+  "slug": "ratsada-24",
+  "host": null,
+  "hostName": "Jake Ramirez",
+  "coverArt": {
+   "url": "/shows/ratsada-24.jpg",
+   "alt": "Ratsada 24 with Jake Ramirez on RBAC News",
+   "crop": "16:9"
+  },
+  "description": "Ratsada 24 with Jake Ramirez, every Monday, Wednesday and Friday, 9:00 AM–10:00 AM, broadcast live on RBAC News from Calapan City, Oriental Mindoro. Past episodes are on the RBAC News YouTube channel.",
+  "schedule": [
+   {
+    "day": "mon",
+    "start": "09:00",
+    "end": "10:00"
+   },
+   {
+    "day": "wed",
+    "start": "09:00",
+    "end": "10:00"
+   },
+   {
+    "day": "fri",
+    "start": "09:00",
+    "end": "10:00"
+   }
+  ],
+  "streamUrl": "",
+  "episodes": [
+   {
+    "_key": "CCzfl1aMX10",
+    "title": "Ratsada 24, March 6, 2026",
+    "date": "2026-03-06",
+    "videoId": "CCzfl1aMX10",
+    "duration": 3087,
+    "audioUrl": null,
+    "description": null
+   },
+   {
+    "_key": "rE_vQne_BtA",
+    "title": "Ratsada 24, March 4, 2026",
+    "date": "2026-03-04",
+    "videoId": "rE_vQne_BtA",
+    "duration": 3397,
+    "audioUrl": null,
+    "description": null
+   }
+  ]
+ },
+ {
+  "_id": "program-hangout-session",
+  "title": "Hangout Session",
+  "slug": "hangout-session",
+  "host": null,
+  "hostName": "DJ Babes",
+  "coverArt": {
+   "url": "/shows/hangout-session.jpg",
+   "alt": "Hangout Session with DJ Babes on RBAC News",
+   "crop": "16:9"
+  },
+  "description": "Hangout Session with DJ Babes, every Monday, Wednesday and Friday, 12:00 PM–1:00 PM, broadcast live on RBAC News from Calapan City, Oriental Mindoro. Past episodes are on the RBAC News YouTube channel.",
+  "schedule": [
+   {
+    "day": "mon",
+    "start": "12:00",
+    "end": "13:00"
+   },
+   {
+    "day": "wed",
+    "start": "12:00",
+    "end": "13:00"
+   },
+   {
+    "day": "fri",
+    "start": "12:00",
+    "end": "13:00"
+   }
+  ],
+  "streamUrl": "",
+  "episodes": [
+   {
+    "_key": "m1gbtzak1AE",
+    "title": "Hangout Session, July 15, 2026",
+    "date": "2026-07-15",
+    "videoId": "m1gbtzak1AE",
+    "duration": 3554,
+    "audioUrl": null,
+    "description": null
+   },
+   {
+    "_key": "QQKSF73SHSo",
+    "title": "Hangout Session, July 14, 2026",
+    "date": "2026-07-14",
+    "videoId": "QQKSF73SHSo",
+    "duration": 3183,
+    "audioUrl": null,
+    "description": null
+   },
+   {
+    "_key": "7qaZ9jvohyI",
+    "title": "Hangout Session, July 13, 2026",
+    "date": "2026-07-13",
+    "videoId": "7qaZ9jvohyI",
+    "duration": 2854,
+    "audioUrl": null,
+    "description": null
+   },
+   {
+    "_key": "abPA3-T8L1Y",
+    "title": "Hangout Session, July 11, 2026",
+    "date": "2026-07-11",
+    "videoId": "abPA3-T8L1Y",
+    "duration": 3198,
+    "audioUrl": null,
+    "description": null
+   },
+   {
+    "_key": "igGA9pbLMbc",
+    "title": "Hangout Session, July 10, 2026",
+    "date": "2026-07-10",
+    "videoId": "igGA9pbLMbc",
+    "duration": 3087,
+    "audioUrl": null,
+    "description": null
+   },
+   {
+    "_key": "Y-ijFyoh8Ao",
+    "title": "Hangout Session, July 9, 2026",
+    "date": "2026-07-09",
+    "videoId": "Y-ijFyoh8Ao",
+    "duration": 2930,
+    "audioUrl": null,
+    "description": null
+   },
+   {
+    "_key": "tpOoGI21sCw",
+    "title": "Hangout Session, July 8, 2026",
+    "date": "2026-07-08",
+    "videoId": "tpOoGI21sCw",
+    "duration": 3369,
+    "audioUrl": null,
+    "description": null
+   },
+   {
+    "_key": "dp-ODFe1pZk",
+    "title": "Hangout Session, July 6, 2026",
+    "date": "2026-07-06",
+    "videoId": "dp-ODFe1pZk",
+    "duration": 3298,
+    "audioUrl": null,
+    "description": null
+   },
+   {
+    "_key": "hOdi4unvKFc",
+    "title": "Hangout Session, July 4, 2026",
+    "date": "2026-07-04",
+    "videoId": "hOdi4unvKFc",
+    "duration": 5259,
+    "audioUrl": null,
+    "description": null
+   }
+  ]
+ },
+ {
+  "_id": "program-real-talk",
+  "title": "Real Talk",
+  "slug": "real-talk",
+  "host": null,
+  "hostName": "Ate Lyn",
+  "coverArt": {
+   "url": "/shows/real-talk.jpg",
+   "alt": "Real Talk with Ate Lyn on RBAC News",
+   "crop": "16:9"
+  },
+  "description": "Real Talk with Ate Lyn, broadcast live on RBAC News from Calapan City, Oriental Mindoro. Past episodes are on the RBAC News YouTube channel.",
+  "schedule": [],
+  "streamUrl": "",
+  "episodes": [
+   {
+    "_key": "E_1DjnlJsGg",
+    "title": "Real Talk, July 9, 2026",
+    "date": "2026-07-09",
+    "videoId": "E_1DjnlJsGg",
+    "duration": 3349,
+    "audioUrl": null,
+    "description": null
+   }
+  ]
+ },
+ {
+  "_id": "program-balita-ora-mismo",
+  "title": "Balita Ora-Mismo",
+  "slug": "balita-ora-mismo",
+  "host": null,
+  "hostName": "Junard Acapulco",
+  "coverArt": {
+   "url": "/shows/balita-ora-mismo.jpg",
+   "alt": "Balita Ora-Mismo with Junard Acapulco on RBAC News",
+   "crop": "16:9"
+  },
+  "description": "Balita Ora-Mismo with Junard Acapulco, broadcast live on RBAC News from Calapan City, Oriental Mindoro. Past episodes are on the RBAC News YouTube channel.",
+  "schedule": [],
+  "streamUrl": "",
+  "episodes": [
+   {
+    "_key": "8wHYgNDNwto",
+    "title": "Balita Ora-Mismo, March 7, 2026",
+    "date": "2026-03-07",
+    "videoId": "8wHYgNDNwto",
+    "duration": 2943,
+    "audioUrl": null,
+    "description": null
+   },
+   {
+    "_key": "vwZA6EJnMXo",
+    "title": "Balita Ora-Mismo, March 6, 2026",
+    "date": "2026-03-06",
+    "videoId": "vwZA6EJnMXo",
+    "duration": 2723,
+    "audioUrl": null,
+    "description": null
+   },
+   {
+    "_key": "YJRwN0ADfoE",
+    "title": "Balita Ora-Mismo, March 5, 2026",
+    "date": "2026-03-05",
+    "videoId": "YJRwN0ADfoE",
+    "duration": 2839,
+    "audioUrl": null,
+    "description": null
+   },
+   {
+    "_key": "sXisVGbXwXI",
+    "title": "Balita Ora-Mismo, March 4, 2026",
+    "date": "2026-03-04",
+    "videoId": "sXisVGbXwXI",
+    "duration": 3031,
+    "audioUrl": null,
+    "description": null
+   },
+   {
+    "_key": "IlQ4blDdaHk",
+    "title": "Balita Ora-Mismo, March 3, 2026",
+    "date": "2026-03-03",
+    "videoId": "IlQ4blDdaHk",
+    "duration": 3201,
+    "audioUrl": null,
+    "description": null
+   }
+  ]
+ },
+ {
+  "_id": "program-kabarangay",
+  "title": "Kabarangay",
+  "slug": "kabarangay",
+  "host": null,
+  "hostName": "Tito Porras",
+  "coverArt": {
+   "url": "/shows/kabarangay.jpg",
+   "alt": "Kabarangay with Tito Porras on RBAC News",
+   "crop": "16:9"
+  },
+  "description": "Kabarangay with Tito Porras, broadcast live on RBAC News from Calapan City, Oriental Mindoro. Past episodes are on the RBAC News YouTube channel.",
+  "schedule": [],
+  "streamUrl": "",
+  "episodes": [
+   {
+    "_key": "RBe596nUfsc",
+    "title": "Kabarangay, March 9, 2026",
+    "date": "2026-03-09",
+    "videoId": "RBe596nUfsc",
+    "duration": 2964,
+    "audioUrl": null,
+    "description": null
+   },
+   {
+    "_key": "1pC14Vmca7s",
+    "title": "Kabarangay, March 6, 2026",
+    "date": "2026-03-06",
+    "videoId": "1pC14Vmca7s",
+    "duration": 3170,
+    "audioUrl": null,
+    "description": null
+   },
+   {
+    "_key": "zNC9YeAsnMo",
+    "title": "Kabarangay, March 5, 2026",
+    "date": "2026-03-05",
+    "videoId": "zNC9YeAsnMo",
+    "duration": 3277,
+    "audioUrl": null,
+    "description": null
+   },
+   {
+    "_key": "0HT0F44WnO0",
+    "title": "Kabarangay, March 4, 2026",
+    "date": "2026-03-04",
+    "videoId": "0HT0F44WnO0",
+    "duration": 2864,
+    "audioUrl": null,
+    "description": null
+   },
+   {
+    "_key": "g2_NS_lxiMA",
+    "title": "Kabarangay, March 3, 2026",
+    "date": "2026-03-03",
+    "videoId": "g2_NS_lxiMA",
+    "duration": 3291,
+    "audioUrl": null,
+    "description": null
+   }
+  ]
+ },
+ {
+  "_id": "program-bayan-ikaw-ang-humatol",
+  "title": "Bayan Ikaw ang Humatol",
+  "slug": "bayan-ikaw-ang-humatol",
+  "host": null,
+  "hostName": "Jake Ramirez",
+  "coverArt": {
+   "url": "/shows/bayan-ikaw-ang-humatol.jpg",
+   "alt": "Bayan Ikaw ang Humatol with Jake Ramirez on RBAC News",
+   "crop": "16:9"
+  },
+  "description": "Bayan Ikaw ang Humatol with Jake Ramirez, broadcast live on RBAC News from Calapan City, Oriental Mindoro. Past episodes are on the RBAC News YouTube channel.",
+  "schedule": [],
+  "streamUrl": "",
+  "episodes": [
+   {
+    "_key": "ZJkNWfzHRCI",
+    "title": "Bayan Ikaw ang Humatol, March 7, 2026",
+    "date": "2026-03-07",
+    "videoId": "ZJkNWfzHRCI",
+    "duration": 2040,
+    "audioUrl": null,
+    "description": null
+   },
+   {
+    "_key": "j0FyWOzm8uU",
+    "title": "Bayan Ikaw ang Humatol, March 7, 2026",
+    "date": "2026-03-07",
+    "videoId": "j0FyWOzm8uU",
+    "duration": 1678,
+    "audioUrl": null,
+    "description": null
+   },
+   {
+    "_key": "Odbt3e15fts",
+    "title": "Bayan Ikaw ang Humatol, March 5, 2026",
+    "date": "2026-03-05",
+    "videoId": "Odbt3e15fts",
+    "duration": 3981,
+    "audioUrl": null,
+    "description": null
+   },
+   {
+    "_key": "yq7nPcoUs4U",
+    "title": "Bayan Ikaw ang Humatol, March 3, 2026",
+    "date": "2026-03-03",
+    "videoId": "yq7nPcoUs4U",
+    "duration": 3702,
+    "audioUrl": null,
+    "description": null
+   },
+   {
+    "_key": "wsNtWSev_Qg",
+    "title": "Bayan Ikaw ang Humatol, February 21, 2026",
+    "date": "2026-02-21",
+    "videoId": "wsNtWSev_Qg",
+    "duration": 3552,
+    "audioUrl": null,
+    "description": null
+   }
+  ]
+ },
+ {
+  "_id": "program-balita-at-ugnayan",
+  "title": "Balita at Ugnayan",
+  "slug": "balita-at-ugnayan",
+  "host": null,
+  "hostName": "Lyn Cabral",
+  "coverArt": {
+   "url": "/shows/balita-at-ugnayan.jpg",
+   "alt": "Balita at Ugnayan with Lyn Cabral on RBAC News",
+   "crop": "16:9"
+  },
+  "description": "Balita at Ugnayan with Lyn Cabral, broadcast live on RBAC News from Calapan City, Oriental Mindoro. Past episodes are on the RBAC News YouTube channel.",
+  "schedule": [],
+  "streamUrl": "",
+  "episodes": [
+   {
+    "_key": "7ayJPPJRfpg",
+    "title": "Balita at Ugnayan, March 6, 2026",
+    "date": "2026-03-06",
+    "videoId": "7ayJPPJRfpg",
+    "duration": 3320,
+    "audioUrl": null,
+    "description": null
+   }
+  ]
+ },
+ {
+  "_id": "program-pcci-ormin-madiskarte-mindoreno",
+  "title": "PCCI ORMIN: Madiskarte Mindoreño",
+  "slug": "pcci-ormin-madiskarte-mindoreno",
+  "host": null,
+  "hostName": "Junard Acapulco & Sir Manny",
+  "coverArt": {
+   "url": "/shows/pcci-ormin-madiskarte-mindoreno.jpg",
+   "alt": "PCCI ORMIN: Madiskarte Mindoreño with Junard Acapulco & Sir Manny on RBAC News",
+   "crop": "16:9"
+  },
+  "description": "PCCI ORMIN: Madiskarte Mindoreño with Junard Acapulco & Sir Manny, broadcast live on RBAC News from Calapan City, Oriental Mindoro. Past episodes are on the RBAC News YouTube channel.",
+  "schedule": [],
+  "streamUrl": "",
+  "episodes": [
+   {
+    "_key": "YbN3o7cv_G0",
+    "title": "PCCI ORMIN: Madiskarte Mindoreño, March 6, 2026",
+    "date": "2026-03-06",
+    "videoId": "YbN3o7cv_G0",
+    "duration": 3525,
+    "audioUrl": null,
+    "description": null
+   }
+  ]
+ }
+]

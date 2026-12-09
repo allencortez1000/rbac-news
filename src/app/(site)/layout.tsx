@@ -16,10 +16,7 @@ export const revalidate = 300
 
 export default async function SiteLayout({ children }: { children: ReactNode }) {
   const [breaking, megaMenu, live, site, programs] = await Promise.all([getBreakingArticle(), getMegaMenu(), getLiveStatus(), getSiteSettings(), getProgramSummaries()])
-  const sections = SECTION_LINKS.filter((link) => {
-    const key = link.href.slice(1) as keyof typeof megaMenu
-    return key in megaMenu ? megaMenu[key].length > 0 : link.href !== '/shows' || programs.length > 0
-  })
+  const sections = SECTION_LINKS.filter((link) => link.href !== '/shows' || programs.length > 0)
   return (
     <MotionProvider>
       <PlayerProvider>

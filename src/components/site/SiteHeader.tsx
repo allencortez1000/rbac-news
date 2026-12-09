@@ -36,8 +36,8 @@ interface SiteHeaderProps {
 }
 
 export function SiteHeader({ megaMenu, isLive: liveInCms, hasShows }: SiteHeaderProps) {
-  // A section is in the navigation only once it has stories.
-  const nav = NAV.filter((item) => (item.section ? (megaMenu[item.section]?.length ?? 0) > 0 : item.href !== '/shows' || hasShows))
+  // Every section is in the menu, as in the classic design; Shows once there are programmes.
+  const nav = NAV.filter((item) => item.href !== '/shows' || hasShows)
   // The Live page reports when it finds the YouTube channel on air; the live dot follows it.
   const [detected, setDetected] = useState(false)
   useEffect(() => {
@@ -268,6 +268,11 @@ export function SiteHeader({ megaMenu, isLive: liveInCms, hasShows }: SiteHeader
                 </Link>
               </div>
               <ul className="col-span-9 grid grid-cols-3">
+                {!megaMenu[openSection]?.length && (
+                  <li className="col-span-3 flex items-center px-6 py-8">
+                    <p className="text-[17px] text-night-soft">No {SECTION_LABELS[openSection].toLowerCase()} stories yet. They appear here as soon as they are published.</p>
+                  </li>
+                )}
                 {megaMenu[openSection]?.slice(0, 3).map((article, i) => (
                   <m.li
                     key={article._id}

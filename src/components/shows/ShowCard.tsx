@@ -1,16 +1,16 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { Reveal } from '@/components/motion/Reveal'
-import { PlayButton } from '@/components/player/PlayButton'
+import { ProgramPlay } from './ProgramPlay'
 import type { ProgramSummary } from '@/lib/content/types'
-import { liveTrack, scheduleLabel } from './format'
+import { scheduleLabel } from './format'
 
-/** A program in the /shows grid: square cover, time slot, title, host and a play button. */
+/** A programme in the /shows grid: cover, time slot, title, host and its play control. */
 export function ShowCard({ program, index, onAir }: { program: ProgramSummary; index: number; onAir: boolean }) {
   return (
     <Reveal as="li" index={index} className="group relative">
       <Link href={`/shows/${program.slug}`} className="block">
-        <div className="media-zoom relative aspect-square overflow-hidden bg-night-raised">
+        <div className="media-zoom relative aspect-video overflow-hidden bg-night-raised">
           {program.coverArt?.url && (
             <Image
               src={program.coverArt.url}
@@ -27,14 +27,14 @@ export function ShowCard({ program, index, onAir }: { program: ProgramSummary; i
             </span>
           )}
         </div>
-        <p className="meta mt-4 text-night-soft">{scheduleLabel(program.schedule)}</p>
+        <p className="meta mt-4 text-night-soft">{scheduleLabel(program.schedule) || 'On YouTube'}</p>
         <h2 className="headline mt-1 text-[32px] leading-[1.02]">
           <span className="underline-draw">{program.title}</span>
         </h2>
         {program.host && <p className="mt-1 text-[15px] text-night-soft">with {program.host.name}</p>}
       </Link>
       <div className="mt-4">
-        <PlayButton size="sm" tone="dark" track={liveTrack(program, onAir)} />
+        <ProgramPlay size="sm" tone="dark" program={program} onAir={onAir} />
       </div>
     </Reveal>
   )

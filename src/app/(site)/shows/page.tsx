@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const programs = byAiringOrder(await getProgramSummaries())
   return pageMetadata({
     title: 'Shows',
-    description: `RBAC Radio programs: ${joinList(programs.map((p) => p.title))}. Schedule and episodes.`,
+    description: `RBAC News programmes: ${joinList(programs.map((p) => p.title))}. Schedule and episodes.`,
     path: '/shows',
   })
 }
@@ -49,6 +49,7 @@ export default async function ShowsPage() {
             <ShowCard key={program._id} program={program} index={index} onAir={program.slug === onAirSlug} />
           ))}
         </ul>
+        {ordered.some((p) => p.schedule.length > 0) && (
         <section aria-labelledby="shows-schedule" className="mt-20 border-t border-night-rule pt-8">
           <h2 id="shows-schedule" className="headline text-[36px] leading-none md:text-[56px]">
             Weekly schedule
@@ -56,8 +57,9 @@ export default async function ShowsPage() {
           <div className="mt-6">
             <ScheduleTable programs={ordered} tone="dark" />
           </div>
-          <p className="meta mt-4 text-night-soft">All times Philippine Standard Time (Asia/Manila). Sundays are off air.</p>
+          <p className="meta mt-4 text-night-soft">All times Philippine Standard Time (Asia/Manila), as announced by each programme. Programmes not listed here have no published schedule.</p>
         </section>
+        )}
       </div>
       {ordered.map((program) => (
         <RadioSeriesJsonLd key={program._id} program={program} />
