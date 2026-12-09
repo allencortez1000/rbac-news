@@ -1,5 +1,493 @@
 [
  {
+  "_id": "article-tnt-inunahan-ang-ginebra-sa-game-1-ng-pba-governors-cup-semifinals",
+  "title": "TNT, inunahan ang Ginebra, 96-90, sa Game 1 ng PBA Governors' Cup semifinals",
+  "slug": "tnt-inunahan-ang-ginebra-sa-game-1-ng-pba-governors-cup-semifinals",
+  "section": "sports",
+  "kicker": "Basketball",
+  "dek": "Labinlimang three-pointers ang ipinasok ng TNT laban sa walo ng Barangay Ginebra. \"It seemed like the Iran game all over again,\" ani coach Tim Cone.",
+  "heroImage": {
+   "url": "https://images.unsplash.com/photo-1504450758481-7338eba7524a",
+   "alt": "Isang punong basketball arena na naiilawan habang may laro",
+   "caption": "Larawang pang-ilustrasyon.",
+   "credit": "Unsplash",
+   "crop": "16:9"
+  },
+  "author": "rbac-news",
+  "tags": [],
+  "publishedAt": "2026-12-05T05:47:00.000Z",
+  "type": "standard",
+  "breaking": false,
+  "top5": false,
+  "featured": false,
+  "documentary": false,
+  "sourceUrl": "https://www.gmanetwork.com/news/sports/basketball/1011752/pba-iran-all-over-again-says-cone-as-barangay-ginebra-falls-to-hot-shooting-tnt/story/",
+  "body": [
+   {
+    "_type": "block",
+    "_key": "tnt-inunahan-ang-ginebra-b00",
+    "style": "normal",
+    "markDefs": [],
+    "children": [
+     {
+      "_type": "span",
+      "_key": "tnt-inunahan-ang-ginebra-b00s",
+      "text": "Nakauna ang TNT sa best-of-seven semifinals ng PBA Governors' Cup matapos talunin ang Barangay Ginebra, 96-90, sa Game 1, ayon sa ulat ng GMA News.",
+      "marks": []
+     }
+    ]
+   },
+   {
+    "_type": "block",
+    "_key": "tnt-inunahan-ang-ginebra-b01",
+    "style": "normal",
+    "markDefs": [],
+    "children": [
+     {
+      "_type": "span",
+      "_key": "tnt-inunahan-ang-ginebra-b01s",
+      "text": "Labinlima ang naipasok na three-pointers ng TNT, kumpara sa walo ng Ginebra. Inihambing ito ni Ginebra head coach Tim Cone sa pagkatalo ng Gilas Pilipinas sa Iran sa FIBA World Cup Asian Qualifiers: \"Dare I say, it seemed like the Iran game all over again.\"",
+      "marks": []
+     }
+    ]
+   },
+   {
+    "_type": "block",
+    "_key": "tnt-inunahan-ang-ginebra-b02",
+    "style": "normal",
+    "markDefs": [],
+    "children": [
+     {
+      "_type": "span",
+      "_key": "tnt-inunahan-ang-ginebra-b02s",
+      "text": "Ayon kay Cone, ilang araw lang ang naging paghahanda ng Ginebra matapos ang FIBA window: \"We only had a couple days of real, true game planning, and they've been planning for three weeks.\"",
+      "marks": []
+     }
+    ]
+   },
+   {
+    "_type": "block",
+    "_key": "tnt-inunahan-ang-ginebra-b03",
+    "style": "normal",
+    "markDefs": [],
+    "children": [
+     {
+      "_type": "span",
+      "_key": "tnt-inunahan-ang-ginebra-b03s",
+      "text": "Gaganapin ang Game 2 ng serye sa Linggo.",
+      "marks": []
+     }
+    ]
+   },
+   {
+    "_type": "block",
+    "_key": "tnt-inunahan-ang-ginebra-src",
+    "style": "normal",
+    "markDefs": [
+     {
+      "_type": "link",
+      "_key": "tnt-inunahan-ang-ginebra-l0",
+      "href": "https://www.gmanetwork.com/news/sports/basketball/1011752/pba-iran-all-over-again-says-cone-as-barangay-ginebra-falls-to-hot-shooting-tnt/story/"
+     }
+    ],
+    "children": [
+     {
+      "_type": "span",
+      "_key": "tnt-inunahan-ang-ginebra-s0",
+      "text": "Pinagmulan: ",
+      "marks": []
+     },
+     {
+      "_type": "span",
+      "_key": "tnt-inunahan-ang-ginebra-n0",
+      "text": "GMA News",
+      "marks": [
+       "tnt-inunahan-ang-ginebra-l0"
+      ]
+     },
+     {
+      "_type": "span",
+      "_key": "tnt-inunahan-ang-ginebra-s9",
+      "text": ". Ang larawan ay pang-ilustrasyon lamang.",
+      "marks": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "_id": "article-gilas-pilipinas-yumuko-sa-iran-sa-fiba-world-cup-asian-qualifiers",
+  "title": "Gilas Pilipinas, yumuko sa Iran, 72-85, sa FIBA World Cup Asian Qualifiers",
+  "slug": "gilas-pilipinas-yumuko-sa-iran-sa-fiba-world-cup-asian-qualifiers",
+  "section": "sports",
+  "kicker": "Basketball",
+  "dek": "Labinlimang three-pointers ang naipasok ng Iran laban sa lima ng Pilipinas. Bumaba ang Gilas sa ika-40 puwesto sa mundo.",
+  "heroImage": {
+   "url": "https://images.unsplash.com/photo-1608245449230-4ac19066d2d0",
+   "alt": "Isang basketball player na papa-dunk sa ring",
+   "caption": "Larawang pang-ilustrasyon.",
+   "credit": "Unsplash",
+   "crop": "16:9"
+  },
+  "author": "rbac-news",
+  "tags": [],
+  "publishedAt": "2026-12-04T10:00:00.000Z",
+  "type": "standard",
+  "breaking": false,
+  "top5": false,
+  "featured": false,
+  "documentary": false,
+  "sourceUrl": "https://www.gmanetwork.com/news/sports/basketball/1011752/pba-iran-all-over-again-says-cone-as-barangay-ginebra-falls-to-hot-shooting-tnt/story/",
+  "body": [
+   {
+    "_type": "block",
+    "_key": "gilas-pilipinas-yumuko-s-b00",
+    "style": "normal",
+    "markDefs": [],
+    "children": [
+     {
+      "_type": "span",
+      "_key": "gilas-pilipinas-yumuko-s-b00s",
+      "text": "Natalo ang Gilas Pilipinas sa Iran, 72-85, sa ikalimang window ng FIBA Basketball World Cup Asian Qualifiers, ayon sa mga ulat ng GMA News at Daily Tribune.",
+      "marks": []
+     }
+    ]
+   },
+   {
+    "_type": "block",
+    "_key": "gilas-pilipinas-yumuko-s-b01",
+    "style": "normal",
+    "markDefs": [],
+    "children": [
+     {
+      "_type": "span",
+      "_key": "gilas-pilipinas-yumuko-s-b01s",
+      "text": "Labinlima ang naipasok na three-pointers ng Iran sa laro, habang lima lamang ang sa Pilipinas, ayon sa GMA News.",
+      "marks": []
+     }
+    ]
+   },
+   {
+    "_type": "block",
+    "_key": "gilas-pilipinas-yumuko-s-b02",
+    "style": "normal",
+    "markDefs": [],
+    "children": [
+     {
+      "_type": "span",
+      "_key": "gilas-pilipinas-yumuko-s-b02s",
+      "text": "Ayon sa Daily Tribune, nasa ika-40 puwesto na ngayon ang Pilipinas sa mundo at ika-7 sa Asya, at nasa labas pa ng mga puwestong pasok sa 2027 FIBA Basketball World Cup sa kanilang grupo. Ang pinakamataas na naabot ng bansa ay ika-28 sa mundo noong Oktubre 2015.",
+      "marks": []
+     }
+    ]
+   },
+   {
+    "_type": "block",
+    "_key": "gilas-pilipinas-yumuko-s-src",
+    "style": "normal",
+    "markDefs": [
+     {
+      "_type": "link",
+      "_key": "gilas-pilipinas-yumuko-s-l0",
+      "href": "https://www.gmanetwork.com/news/sports/basketball/1011752/pba-iran-all-over-again-says-cone-as-barangay-ginebra-falls-to-hot-shooting-tnt/story/"
+     },
+     {
+      "_type": "link",
+      "_key": "gilas-pilipinas-yumuko-s-l1",
+      "href": "https://tribune.net.ph/2026/12/08/gilas-falcons-and-cedars"
+     }
+    ],
+    "children": [
+     {
+      "_type": "span",
+      "_key": "gilas-pilipinas-yumuko-s-s0",
+      "text": "Pinagmulan: ",
+      "marks": []
+     },
+     {
+      "_type": "span",
+      "_key": "gilas-pilipinas-yumuko-s-n0",
+      "text": "GMA News",
+      "marks": [
+       "gilas-pilipinas-yumuko-s-l0"
+      ]
+     },
+     {
+      "_type": "span",
+      "_key": "gilas-pilipinas-yumuko-s-c1",
+      "text": ", ",
+      "marks": []
+     },
+     {
+      "_type": "span",
+      "_key": "gilas-pilipinas-yumuko-s-n1",
+      "text": "Daily Tribune",
+      "marks": [
+       "gilas-pilipinas-yumuko-s-l1"
+      ]
+     },
+     {
+      "_type": "span",
+      "_key": "gilas-pilipinas-yumuko-s-s9",
+      "text": ". Ang larawan ay pang-ilustrasyon lamang.",
+      "marks": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "_id": "article-abra-winalis-ang-quezon-kampeon-ulit-ng-mpbl-2026",
+  "title": "Abra, winalis ang Quezon para muling magkampeon sa MPBL; Dave Ildefonso, Finals MVP",
+  "slug": "abra-winalis-ang-quezon-kampeon-ulit-ng-mpbl-2026",
+  "section": "sports",
+  "kicker": "Basketball",
+  "dek": "Winalis ng Abra Solid North Weavers ang Quezon Huskers sa 2026 MPBL National Finals at napanatili ang kanilang korona.",
+  "heroImage": {
+   "url": "https://images.unsplash.com/photo-1546519638-68e109498ffc",
+   "alt": "Isang bola ng basketball na pumapasok sa ring, laban sa asul na langit",
+   "caption": "Larawang pang-ilustrasyon.",
+   "credit": "Unsplash",
+   "crop": "16:9"
+  },
+  "author": "rbac-news",
+  "tags": [],
+  "publishedAt": "2026-12-03T06:00:00.000Z",
+  "type": "standard",
+  "breaking": false,
+  "top5": false,
+  "featured": false,
+  "documentary": false,
+  "sourceUrl": "https://tribune.net.ph/2026/12/03/abra-sweeps-quezon-retains-mpbl-crown",
+  "body": [
+   {
+    "_type": "block",
+    "_key": "abra-winalis-ang-quezon--b00",
+    "style": "normal",
+    "markDefs": [],
+    "children": [
+     {
+      "_type": "span",
+      "_key": "abra-winalis-ang-quezon--b00s",
+      "text": "Napanatili ng Abra Solid North Weavers ang kanilang titulo sa Maharlika Pilipinas Basketball League (MPBL) matapos walisin ang Quezon Huskers sa 2026 National Finals. Tinapos ng Abra ang serye sa 80-76 na panalo noong Miyerkules sa Lucena City, ayon sa ulat ng Daily Tribune at Philstar.",
+      "marks": []
+     }
+    ]
+   },
+   {
+    "_type": "block",
+    "_key": "abra-winalis-ang-quezon--b01",
+    "style": "normal",
+    "markDefs": [],
+    "children": [
+     {
+      "_type": "span",
+      "_key": "abra-winalis-ang-quezon--b01s",
+      "text": "Nanalo rin ang Weavers sa unang tatlong laro: 72-59 at 79-65 sa Bangued, at 80-79 sa Lucena.",
+      "marks": []
+     }
+    ]
+   },
+   {
+    "_type": "block",
+    "_key": "abra-winalis-ang-quezon--b02",
+    "style": "normal",
+    "markDefs": [],
+    "children": [
+     {
+      "_type": "span",
+      "_key": "abra-winalis-ang-quezon--b02s",
+      "text": "Hinirang na Finals MVP si Dave Ildefonso, na nagtala ng 10 puntos, anim na assists at dalawang rebounds sa huling laro. Nanguna naman sa scoring si DJ Fenner na may 14 puntos, habang tig-12 puntos ang naiambag nina Encho Serrano at JD Cagulangan.",
+      "marks": []
+     }
+    ]
+   },
+   {
+    "_type": "block",
+    "_key": "abra-winalis-ang-quezon--b03",
+    "style": "normal",
+    "markDefs": [],
+    "children": [
+     {
+      "_type": "span",
+      "_key": "abra-winalis-ang-quezon--b03s",
+      "text": "Iginawad ni MPBL commissioner Emmer Oreta ang championship trophy sa Weavers, at si chief executive officer Joe Ramos ang nag-abot ng Finals MVP trophy kay Ildefonso. Winalis din ng Abra ang Quezon, 3-0, sa 2025 National Finals.",
+      "marks": []
+     }
+    ]
+   },
+   {
+    "_type": "block",
+    "_key": "abra-winalis-ang-quezon--src",
+    "style": "normal",
+    "markDefs": [
+     {
+      "_type": "link",
+      "_key": "abra-winalis-ang-quezon--l0",
+      "href": "https://tribune.net.ph/2026/12/03/abra-sweeps-quezon-retains-mpbl-crown"
+     },
+     {
+      "_type": "link",
+      "_key": "abra-winalis-ang-quezon--l1",
+      "href": "https://www.philstar.com/metro/2026/12/04/2574451/weavers-retain-mpbl-national-crown"
+     }
+    ],
+    "children": [
+     {
+      "_type": "span",
+      "_key": "abra-winalis-ang-quezon--s0",
+      "text": "Pinagmulan: ",
+      "marks": []
+     },
+     {
+      "_type": "span",
+      "_key": "abra-winalis-ang-quezon--n0",
+      "text": "Daily Tribune",
+      "marks": [
+       "abra-winalis-ang-quezon--l0"
+      ]
+     },
+     {
+      "_type": "span",
+      "_key": "abra-winalis-ang-quezon--c1",
+      "text": ", ",
+      "marks": []
+     },
+     {
+      "_type": "span",
+      "_key": "abra-winalis-ang-quezon--n1",
+      "text": "Philstar",
+      "marks": [
+       "abra-winalis-ang-quezon--l1"
+      ]
+     },
+     {
+      "_type": "span",
+      "_key": "abra-winalis-ang-quezon--s9",
+      "text": ". Ang larawan ay pang-ilustrasyon lamang.",
+      "marks": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "_id": "article-pgom-76th-founding-anniversary-sports-competition-binuksan-na",
+  "title": "PGOM 76th Founding Anniversary Sports Competition, binuksan na",
+  "slug": "pgom-76th-founding-anniversary-sports-competition-binuksan-na",
+  "section": "sports",
+  "kicker": "Oriental Mindoro",
+  "dek": "Labindalawang koponan mula sa mga tanggapan ng pamahalaang panlalawigan ang maglalaban-laban bilang bahagi ng ika-76 na anibersaryo ng Oriental Mindoro.",
+  "heroImage": {
+   "url": "https://images.unsplash.com/photo-1552674605-db6ffd4facb5",
+   "alt": "Mga anino ng mga tumatakbo laban sa liwanag ng umaga",
+   "caption": "Larawang pang-ilustrasyon.",
+   "credit": "Unsplash",
+   "crop": "16:9"
+  },
+  "author": "rbac-news",
+  "tags": [],
+  "publishedAt": "2026-10-13T04:00:00.000Z",
+  "type": "standard",
+  "breaking": false,
+  "top5": false,
+  "featured": false,
+  "documentary": false,
+  "sourceUrl": "https://ormindoro.gov.ph/2026/10/13/pgom-76th-fac-sports-competition-nagbukas-na/",
+  "body": [
+   {
+    "_type": "block",
+    "_key": "pgom-76th-founding-anniv-b00",
+    "style": "normal",
+    "markDefs": [],
+    "children": [
+     {
+      "_type": "span",
+      "_key": "pgom-76th-founding-anniv-b00s",
+      "text": "Pormal nang binuksan sa Bulwagang Panlalawigan sa Lungsod ng Calapan ang Sports Competition ng Pamahalaang Panlalawigan ng Oriental Mindoro (PGOM), bahagi ng pagdiriwang ng ika-76 na Founding Anniversary ng lalawigan, ayon sa ulat ng pamahalaang panlalawigan.",
+      "marks": []
+     }
+    ]
+   },
+   {
+    "_type": "block",
+    "_key": "pgom-76th-founding-anniv-b01",
+    "style": "normal",
+    "markDefs": [],
+    "children": [
+     {
+      "_type": "span",
+      "_key": "pgom-76th-founding-anniv-b01s",
+      "text": "Nagsimula ang programa sa parada ng mga kalahok na tanggapan at departamento. Nagbigay ng pambungad na pananalita si Atty. Earl Ligorio R. Turano II, na nagpaalala sa mga kalahok tungkol sa sportsmanship at patas na laban. Pinangunahan naman ni Vice Governor Jojo S. Perez Jr. ang pormal na pagbubukas at ang panunumpa ng mga atleta.",
+      "marks": []
+     }
+    ]
+   },
+   {
+    "_type": "block",
+    "_key": "pgom-76th-founding-anniv-b02",
+    "style": "normal",
+    "markDefs": [],
+    "children": [
+     {
+      "_type": "span",
+      "_key": "pgom-76th-founding-anniv-b02s",
+      "text": "Ayon kay Perez, layunin ng palaro na itaguyod ang kalusugan at kapakanan ng mga empleyado at palakasin ang pagkakaisa ng pamilya ng pamahalaang panlalawigan sa pamamagitan ng sports.",
+      "marks": []
+     }
+    ]
+   },
+   {
+    "_type": "block",
+    "_key": "pgom-76th-founding-anniv-b03",
+    "style": "normal",
+    "markDefs": [],
+    "children": [
+     {
+      "_type": "span",
+      "_key": "pgom-76th-founding-anniv-b03s",
+      "text": "Labindalawang koponan ang kalahok: Team OMCDH, Team OMPH, Team ProVet, Team PGSO/CSU, Team PSWDO/OPA/Assessor, Team PDRRMO, Team PAGO, Team Engineering, Team GSMAC, Team PADMO, Team SP at Team GO. Inorganisa ito ng Governor's Office, Special Concerns Division sa pamumuno ni GO-SCD Chief Junielo Alcuran.",
+      "marks": []
+     }
+    ]
+   },
+   {
+    "_type": "block",
+    "_key": "pgom-76th-founding-anniv-src",
+    "style": "normal",
+    "markDefs": [
+     {
+      "_type": "link",
+      "_key": "pgom-76th-founding-anniv-l0",
+      "href": "https://ormindoro.gov.ph/2026/10/13/pgom-76th-fac-sports-competition-nagbukas-na/"
+     }
+    ],
+    "children": [
+     {
+      "_type": "span",
+      "_key": "pgom-76th-founding-anniv-s0",
+      "text": "Pinagmulan: ",
+      "marks": []
+     },
+     {
+      "_type": "span",
+      "_key": "pgom-76th-founding-anniv-n0",
+      "text": "Pamahalaang Panlalawigan ng Oriental Mindoro",
+      "marks": [
+       "pgom-76th-founding-anniv-l0"
+      ]
+     },
+     {
+      "_type": "span",
+      "_key": "pgom-76th-founding-anniv-s9",
+      "text": ". Ang larawan ay pang-ilustrasyon lamang.",
+      "marks": []
+     }
+    ]
+   }
+  ]
+ },
+ {
   "_id": "article-ph-sends-first-fresh-carabao-mango-shipment-to-canada-expands-global",
   "title": "PH sends first fresh Carabao Mango shipment to Canada, expands global market reach",
   "slug": "ph-sends-first-fresh-carabao-mango-shipment-to-canada-expands-global",
@@ -994,6 +1482,243 @@
   ]
  },
  {
+  "_id": "article-oriental-mindoro-target-maging-sports-hub-archery-range-at-football-pitch-sa-naujan",
+  "title": "Oriental Mindoro, target maging sports hub ng rehiyon; archery range at football pitch, itatayo sa Naujan",
+  "slug": "oriental-mindoro-target-maging-sports-hub-archery-range-at-football-pitch-sa-naujan",
+  "section": "sports",
+  "kicker": "Oriental Mindoro",
+  "dek": "Sa unang Oriental Mindoro Sports and Youth Summit, inihayag ang suporta ng Philippine Sports Commission sa mga bagong pasilidad sa Oriental Mindoro Sports Complex.",
+  "heroImage": {
+   "url": "https://images.unsplash.com/photo-1582087705940-40b0f7966947",
+   "alt": "Isang manlalaro ng football na mahusay na nagdi-dribble ng bola",
+   "caption": "Larawang pang-ilustrasyon.",
+   "credit": "Unsplash",
+   "crop": "16:9"
+  },
+  "author": "rbac-news",
+  "tags": [],
+  "publishedAt": "2026-08-28T03:08:00.000Z",
+  "type": "standard",
+  "breaking": false,
+  "top5": false,
+  "featured": false,
+  "documentary": false,
+  "sourceUrl": "https://www.philstar.com/sports/2026/08/28/2552413/oriental-mindoro-charts-bold-course-sports-youth-development-psc",
+  "body": [
+   {
+    "_type": "block",
+    "_key": "oriental-mindoro-target--b00",
+    "style": "normal",
+    "markDefs": [],
+    "children": [
+     {
+      "_type": "span",
+      "_key": "oriental-mindoro-target--b00s",
+      "text": "Isinagawa noong Agosto 27, 2026 sa Lungsod ng Calapan ang kauna-unahang Oriental Mindoro Sports and Youth Summit, na dinaluhan ng mga kinatawan ng lokal na pamahalaan, sports officials, mga pangulo ng SK Federation, teacher-coaches ng DepEd, mga kolehiyo at unibersidad, sports associations, mga atleta at coaches, ayon sa pamahalaang panlalawigan.",
+      "marks": []
+     }
+    ]
+   },
+   {
+    "_type": "block",
+    "_key": "oriental-mindoro-target--b01",
+    "style": "normal",
+    "markDefs": [],
+    "children": [
+     {
+      "_type": "span",
+      "_key": "oriental-mindoro-target--b01s",
+      "text": "Sa tulong ng Philippine Sports Commission (PSC) at World Archery Philippines, magkakaroon ng archery training at competitions sa isang ektaryang pasilidad sa loob ng Oriental Mindoro Sports Complex sa Naujan, ayon sa ulat ng Philstar. Itatayo rin ang isang football pitch sa gitna ng track and field oval sa tulong ng Philippine Football Federation at FIFA.",
+      "marks": []
+     }
+    ]
+   },
+   {
+    "_type": "block",
+    "_key": "oriental-mindoro-target--b02",
+    "style": "normal",
+    "markDefs": [],
+    "children": [
+     {
+      "_type": "span",
+      "_key": "oriental-mindoro-target--b02s",
+      "text": "\"Grassroots programs must be the foundation, but they cannot remain the ceiling,\" ani PSC Chairman Patrick Gregorio. Ayon naman kay Gob. Humerlito \"Bonz\" Dolor, 3,300 student athletes ng lalawigan ang nag-uwi ng 348 medalya sa MIMAROPA Regional Athletic Association meet ngayong 2026, mula sa 64 noong 2024 at 207 noong 2025, at 112 ang nakapasok sa Palarong Pambansa.",
+      "marks": []
+     }
+    ]
+   },
+   {
+    "_type": "block",
+    "_key": "oriental-mindoro-target--b03",
+    "style": "normal",
+    "markDefs": [],
+    "children": [
+     {
+      "_type": "span",
+      "_key": "oriental-mindoro-target--b03s",
+      "text": "\"Sports is a vehicle that makes people's lives worth living. Everybody wins, nobody loses,\" dagdag ni Dolor. Nag-turnover din ang PSC ng mga kagamitan para sa table tennis, badminton, basketball, volleyball at football.",
+      "marks": []
+     }
+    ]
+   },
+   {
+    "_type": "block",
+    "_key": "oriental-mindoro-target--src",
+    "style": "normal",
+    "markDefs": [
+     {
+      "_type": "link",
+      "_key": "oriental-mindoro-target--l0",
+      "href": "https://www.philstar.com/sports/2026/08/28/2552413/oriental-mindoro-charts-bold-course-sports-youth-development-psc"
+     },
+     {
+      "_type": "link",
+      "_key": "oriental-mindoro-target--l1",
+      "href": "https://ormindoro.gov.ph/2026/08/28/oriental-mindoro-sports-and-youth-summit-matagumpay-na-naisagawa/"
+     }
+    ],
+    "children": [
+     {
+      "_type": "span",
+      "_key": "oriental-mindoro-target--s0",
+      "text": "Pinagmulan: ",
+      "marks": []
+     },
+     {
+      "_type": "span",
+      "_key": "oriental-mindoro-target--n0",
+      "text": "Philstar",
+      "marks": [
+       "oriental-mindoro-target--l0"
+      ]
+     },
+     {
+      "_type": "span",
+      "_key": "oriental-mindoro-target--c1",
+      "text": ", ",
+      "marks": []
+     },
+     {
+      "_type": "span",
+      "_key": "oriental-mindoro-target--n1",
+      "text": "Pamahalaang Panlalawigan ng Oriental Mindoro",
+      "marks": [
+       "oriental-mindoro-target--l1"
+      ]
+     },
+     {
+      "_type": "span",
+      "_key": "oriental-mindoro-target--s9",
+      "text": ". Ang larawan ay pang-ilustrasyon lamang.",
+      "marks": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "_id": "article-mindoro-tamaraws-dinurog-ang-negros-120-74-sa-mpbl",
+  "title": "Mindoro Tamaraws, dinurog ang Negros, 120-74, sa MPBL",
+  "slug": "mindoro-tamaraws-dinurog-ang-negros-120-74-sa-mpbl",
+  "section": "sports",
+  "kicker": "Basketball",
+  "dek": "Pitong Tamaraws ang umiskor ng double figures; si Joshua Flores ang best player sa 19 puntos at 11 rebounds.",
+  "heroImage": {
+   "url": "https://images.unsplash.com/photo-1518063319789-7217e6706b04",
+   "alt": "Isang basketball ring na tanaw mula sa ilalim",
+   "caption": "Larawang pang-ilustrasyon.",
+   "credit": "Unsplash",
+   "crop": "16:9"
+  },
+  "author": "rbac-news",
+  "tags": [],
+  "publishedAt": "2026-08-25T15:28:00.000Z",
+  "type": "standard",
+  "breaking": false,
+  "top5": false,
+  "featured": false,
+  "documentary": false,
+  "sourceUrl": "https://tribune.net.ph/2026/08/25/mindoro-zambo-trounce-foes",
+  "body": [
+   {
+    "_type": "block",
+    "_key": "mindoro-tamaraws-dinurog-b00",
+    "style": "normal",
+    "markDefs": [],
+    "children": [
+     {
+      "_type": "span",
+      "_key": "mindoro-tamaraws-dinurog-b00s",
+      "text": "Hindi binitawan ng Mindoro Tamaraws ang kalamangan mula umpisa hanggang dulo para tambakan ang Negros Hacienderos, 120-74, sa SportsPlus Maharlika Pilipinas Basketball League (MPBL) 2026 Season sa Orion Sports Complex sa Bataan, ayon sa ulat ng Daily Tribune. Umabot pa sa 109-58 ang kalamangan ng Mindoro.",
+      "marks": []
+     }
+    ]
+   },
+   {
+    "_type": "block",
+    "_key": "mindoro-tamaraws-dinurog-b01",
+    "style": "normal",
+    "markDefs": [],
+    "children": [
+     {
+      "_type": "span",
+      "_key": "mindoro-tamaraws-dinurog-b01s",
+      "text": "Pito sa mga Tamaraws ang umiskor ng double figures. Nanguna si Joshua Flores na may 19 puntos at 11 rebounds at hinirang na SportsPlus best player. Sumunod sina RJ Ramirez (17 puntos, 7 assists), Bambam Gamalinda (14 puntos, 10 rebounds), JC Recto (12 puntos, 11 rebounds), Jayjay Caspe (12 puntos), Joshua Ramirez (10 puntos) at Marion Magat (10 puntos, 5 rebounds).",
+      "marks": []
+     }
+    ]
+   },
+   {
+    "_type": "block",
+    "_key": "mindoro-tamaraws-dinurog-b02",
+    "style": "normal",
+    "markDefs": [],
+    "children": [
+     {
+      "_type": "span",
+      "_key": "mindoro-tamaraws-dinurog-b02s",
+      "text": "Ito ang ika-12 panalo ng Mindoro laban sa 10 talo sa elimination round ng 26-team na torneo. Tiyak na ang puwesto ng koponan sa play-in, at may pagkakataon pa itong habulin ang Rizal Xentromall Golden Coolers (14-7) para sa ikaanim na puwesto sa South division.",
+      "marks": []
+     }
+    ]
+   },
+   {
+    "_type": "block",
+    "_key": "mindoro-tamaraws-dinurog-src",
+    "style": "normal",
+    "markDefs": [
+     {
+      "_type": "link",
+      "_key": "mindoro-tamaraws-dinurog-l0",
+      "href": "https://tribune.net.ph/2026/08/25/mindoro-zambo-trounce-foes"
+     }
+    ],
+    "children": [
+     {
+      "_type": "span",
+      "_key": "mindoro-tamaraws-dinurog-s0",
+      "text": "Pinagmulan: ",
+      "marks": []
+     },
+     {
+      "_type": "span",
+      "_key": "mindoro-tamaraws-dinurog-n0",
+      "text": "Daily Tribune",
+      "marks": [
+       "mindoro-tamaraws-dinurog-l0"
+      ]
+     },
+     {
+      "_type": "span",
+      "_key": "mindoro-tamaraws-dinurog-s9",
+      "text": ". Ang larawan ay pang-ilustrasyon lamang.",
+      "marks": []
+     }
+    ]
+   }
+  ]
+ },
+ {
   "_id": "article-hangout-session-2026-07-15",
   "title": "Hangout Session with DJ Babes, July 15, 2026",
   "slug": "hangout-session-2026-07-15",
@@ -1467,6 +2192,108 @@
       "_type": "span",
       "_key": "hangout-session-2026-07--b00s",
       "text": "Hangout Session with DJ Babes: Untold Stories by DJ Babes. The full episode, streamed live on July 4, 2026 on the RBAC News YouTube channel.",
+      "marks": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "_id": "article-mimaropa-kinilalang-best-in-saludo-sa-palarong-pambansa-2026",
+  "title": "MIMAROPA, kinilalang Best in Saludo sa Palarong Pambansa 2026",
+  "slug": "mimaropa-kinilalang-best-in-saludo-sa-palarong-pambansa-2026",
+  "section": "sports",
+  "kicker": "Palarong Pambansa",
+  "dek": "Pinangunahan ng mga kinatawan ng mga Schools Division ng Oriental Mindoro, Calapan City, Occidental Mindoro at Marinduque ang delegasyon ng rehiyon.",
+  "heroImage": {
+   "url": "https://images.unsplash.com/photo-1461896836934-ffe607ba8211",
+   "alt": "Isang sprinter na nakahanda sa starting blocks ng track",
+   "caption": "Larawang pang-ilustrasyon.",
+   "credit": "Unsplash",
+   "crop": "16:9"
+  },
+  "author": "rbac-news",
+  "tags": [],
+  "publishedAt": "2026-06-05T04:00:00.000Z",
+  "type": "standard",
+  "breaking": false,
+  "top5": false,
+  "featured": false,
+  "documentary": false,
+  "sourceUrl": "https://ormindoro.gov.ph/2026/06/05/mimaropa-kinilala-bilang-best-in-saludo-sa-palarong-pambansa-2026/",
+  "body": [
+   {
+    "_type": "block",
+    "_key": "mimaropa-kinilalang-best-b00",
+    "style": "normal",
+    "markDefs": [],
+    "children": [
+     {
+      "_type": "span",
+      "_key": "mimaropa-kinilalang-best-b00s",
+      "text": "Kinilala ang MIMAROPA Region bilang \"Best in Saludo\" sa Palarong Pambansa 2026 sa Agusan del Sur, ayon sa ulat ng Pamahalaang Panlalawigan ng Oriental Mindoro.",
+      "marks": []
+     }
+    ]
+   },
+   {
+    "_type": "block",
+    "_key": "mimaropa-kinilalang-best-b01",
+    "style": "normal",
+    "markDefs": [],
+    "children": [
+     {
+      "_type": "span",
+      "_key": "mimaropa-kinilalang-best-b01s",
+      "text": "Pinangunahan ang delegasyon nina Arvin M. De Castro ng SDO Oriental Mindoro; Ma. Editha A. Comia, Mykel Angelo Matchimura at Nelson Jr. D. Ong ng SDO Calapan City; Alvin Masangkay ng SDO Occidental Mindoro; at Dianne Jardeleza ng SDO Marinduque. Ginabayan sila ni Dr. Eddy A. Dalisay, Division Sports Officer ng SDO Oriental Mindoro.",
+      "marks": []
+     }
+    ]
+   },
+   {
+    "_type": "block",
+    "_key": "mimaropa-kinilalang-best-b02",
+    "style": "normal",
+    "markDefs": [],
+    "children": [
+     {
+      "_type": "span",
+      "_key": "mimaropa-kinilalang-best-b02s",
+      "text": "\"This recognition is not just an award,\" ayon sa pahayag ng pamahalaang panlalawigan, kundi patunay ng pagtutulungan, pamumuno at pagkakaisa ng rehiyon.",
+      "marks": []
+     }
+    ]
+   },
+   {
+    "_type": "block",
+    "_key": "mimaropa-kinilalang-best-src",
+    "style": "normal",
+    "markDefs": [
+     {
+      "_type": "link",
+      "_key": "mimaropa-kinilalang-best-l0",
+      "href": "https://ormindoro.gov.ph/2026/06/05/mimaropa-kinilala-bilang-best-in-saludo-sa-palarong-pambansa-2026/"
+     }
+    ],
+    "children": [
+     {
+      "_type": "span",
+      "_key": "mimaropa-kinilalang-best-s0",
+      "text": "Pinagmulan: ",
+      "marks": []
+     },
+     {
+      "_type": "span",
+      "_key": "mimaropa-kinilalang-best-n0",
+      "text": "Pamahalaang Panlalawigan ng Oriental Mindoro",
+      "marks": [
+       "mimaropa-kinilalang-best-l0"
+      ]
+     },
+     {
+      "_type": "span",
+      "_key": "mimaropa-kinilalang-best-s9",
+      "text": ". Ang larawan ay pang-ilustrasyon lamang.",
       "marks": []
      }
     ]

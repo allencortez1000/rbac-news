@@ -282,6 +282,48 @@ for (const show of PROGRAMS) {
     }
   }
 }
+
+// ── Sports, written by hand from other outlets' reports ─────────────────────
+// The official site has no sports stories. reference/curated/sports.json holds short summaries of
+// real reports, each with its sources, which are listed as links at the end of the story.
+const curated = JSON.parse(fs.readFileSync(path.join(HERE, '..', 'curated', 'sports.json'), 'utf8'))
+for (const story of curated.stories) {
+  const key = story.slug.slice(0, 24)
+  const paragraph = (text, i) => ({ _type: 'block', _key: `${key}-b${String(i).padStart(2, '0')}`, style: 'normal', markDefs: [], children: [{ _type: 'span', _key: `${key}-b${String(i).padStart(2, '0')}s`, text, marks: [] }] })
+  const sourcesBlock = {
+    _type: 'block',
+    _key: `${key}-src`,
+    style: 'normal',
+    markDefs: story.sources.map((source, i) => ({ _type: 'link', _key: `${key}-l${i}`, href: source.url })),
+    children: [
+      { _type: 'span', _key: `${key}-s0`, text: 'Pinagmulan: ', marks: [] },
+      ...story.sources.flatMap((source, i) => [
+        ...(i ? [{ _type: 'span', _key: `${key}-c${i}`, text: ', ', marks: [] }] : []),
+        { _type: 'span', _key: `${key}-n${i}`, text: source.name, marks: [`${key}-l${i}`] },
+      ]),
+      { _type: 'span', _key: `${key}-s9`, text: '. Ang larawan ay pang-ilustrasyon lamang.', marks: [] },
+    ],
+  }
+  articles.push({
+    _id: `article-${story.slug}`,
+    title: story.title,
+    slug: story.slug,
+    section: 'sports',
+    kicker: story.kicker,
+    dek: story.dek,
+    heroImage: { url: story.image.url, alt: story.image.alt, caption: 'Larawang pang-ilustrasyon.', credit: 'Unsplash', crop: '16:9' },
+    author: 'rbac-news',
+    tags: [],
+    publishedAt: new Date(story.publishedAt).toISOString(),
+    type: 'standard',
+    breaking: false,
+    top5: false,
+    featured: false,
+    documentary: false,
+    sourceUrl: story.sources[0].url,
+    body: [...story.body.map(paragraph), sourcesBlock],
+  })
+}
 articles.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
 
 writeJson('articles.json', articles)
