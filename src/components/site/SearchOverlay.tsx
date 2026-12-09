@@ -70,7 +70,7 @@ export function SearchOverlay({ initialOpen = false }: { initialOpen?: boolean }
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2, ease: EASE }}
-          className="fixed inset-0 z-[60] bg-night/60 p-4 backdrop-blur-[2px] md:p-10"
+          className="fixed inset-0 z-[60] bg-night/70 p-4 pt-[8vh] backdrop-blur-[3px] md:p-10 md:pt-[10vh]"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) setOpen(false)
           }}
@@ -79,10 +79,11 @@ export function SearchOverlay({ initialOpen = false }: { initialOpen?: boolean }
             initial={{ y: 12, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 0.3, ease: EASE }}
-            className="mx-auto max-h-[85vh] w-full max-w-2xl overflow-hidden bg-paper-raised shadow-2xl"
+            className="mx-auto max-h-[80vh] w-full max-w-2xl overflow-hidden rounded-[4px] bg-paper-raised shadow-[0_32px_80px_-24px_rgba(0,0,0,0.6)]"
           >
-            <div className="flex items-center gap-3 border-b border-rule px-4">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="text-ink-soft">
+            {/* The whole row shows focus: a red rule under it and a red glyph. The input itself draws no outline. */}
+            <div className="group flex items-center gap-3 border-b-2 border-rule px-5 transition-colors focus-within:border-rbac-red">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="shrink-0 text-ink-soft transition-colors group-focus-within:text-rbac-red">
                 <circle cx="11" cy="11" r="7" />
                 <path d="M20 20l-3.5-3.5" />
               </svg>
@@ -112,7 +113,7 @@ export function SearchOverlay({ initialOpen = false }: { initialOpen?: boolean }
                     }
                   }
                 }}
-                placeholder="Search headlines, deks and tags"
+                placeholder="Search news, shows and stories"
                 aria-label="Search"
                 aria-controls="search-results"
                 aria-activedescendant={flat[active] ? `sr-${flat[active].id}` : undefined}
@@ -120,10 +121,15 @@ export function SearchOverlay({ initialOpen = false }: { initialOpen?: boolean }
                 aria-expanded="true"
                 aria-autocomplete="list"
                 autoComplete="off"
-                className="h-14 w-full bg-transparent text-[17px] text-ink outline-none placeholder:text-ink-soft"
+                className="h-16 min-w-0 flex-1 bg-transparent text-[19px] tracking-[-0.01em] text-ink !outline-none placeholder:text-field [&::-webkit-search-cancel-button]:hidden"
               />
-              <button type="button" onClick={() => setOpen(false)} className="meta grid h-11 shrink-0 place-items-center px-2 text-ink-soft hover:text-ink" aria-label="Close search">
-                Esc
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="grid h-11 shrink-0 place-items-center px-1 text-ink-soft hover:text-ink"
+                aria-label="Close search"
+              >
+                <kbd className="mono rounded-[2px] border border-rule bg-paper px-1.5 py-0.5 text-[11px] uppercase tracking-[0.08em]">Esc</kbd>
               </button>
             </div>
             <div id="search-results" role="listbox" aria-label="Results" className="max-h-[65vh] overflow-y-auto px-2 py-2">
@@ -144,7 +150,7 @@ export function SearchOverlay({ initialOpen = false }: { initialOpen?: boolean }
                             onMouseEnter={() => setActive(i)}
                             className={cx('block px-3 py-2.5 transition-colors', selected ? 'bg-paper' : 'hover:bg-paper')}
                           >
-                            <span className="meta text-ink-soft">{item.kicker}</span>
+                            {item.kicker.toLowerCase() !== SECTION_LABELS[group.section].toLowerCase() && <span className="meta text-ink-soft">{item.kicker}</span>}
                             <span className="headline mt-0.5 block text-[20px] leading-tight text-ink">{item.title}</span>
                             <span className="mt-0.5 hidden text-[14px] text-ink-soft md:block">{item.dek}</span>
                           </Link>

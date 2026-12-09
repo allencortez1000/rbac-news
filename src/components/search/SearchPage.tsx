@@ -28,7 +28,7 @@ export function SearchPage() {
       <h1 className="headline text-[44px] leading-[0.95] text-ink md:text-[88px]">Search</h1>
       <form role="search" onSubmit={(e) => e.preventDefault()} className="mt-8 max-w-2xl">
         <label htmlFor="search-q" className="kicker text-ink-soft">
-          Headlines, deks and tags
+          Search news, shows and stories
         </label>
         <input
           id="search-q"
@@ -36,8 +36,8 @@ export function SearchPage() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           autoFocus
-          placeholder="Try “storm”, “basketball” or “Subic”"
-          className="mt-2 h-14 w-full border-b border-ink bg-transparent text-[22px] text-ink outline-none placeholder:text-ink-soft/70 focus-visible:border-rbac-red"
+          placeholder="Try “Mindoro”, “DepEd” or “MPBL”"
+          className="mt-2 h-14 w-full border-b-2 border-ink bg-transparent text-[22px] text-ink !outline-none placeholder:text-ink-soft/70 focus-visible:border-rbac-red"
         />
       </form>
       <p className="meta mt-3 text-ink-soft" aria-live="polite">

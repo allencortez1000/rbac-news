@@ -12,7 +12,7 @@ interface LoaderArgs {
 const LOCAL_WIDTHS = [480, 800, 1280, 1920]
 
 export default function imageLoader({ src, width, quality }: LoaderArgs): string {
-  if ((src.startsWith('/stories/') || src.startsWith('/media/')) && src.endsWith('.jpg')) {
+  if ((src.startsWith('/stories/') || src.startsWith('/media/') || src.startsWith('/shows/')) && src.endsWith('.jpg')) {
     const fit = LOCAL_WIDTHS.find((w) => width <= w)
     return `${src.slice(0, -4)}-${fit ?? 1920}.webp`
   }

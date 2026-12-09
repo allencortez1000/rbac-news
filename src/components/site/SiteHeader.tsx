@@ -1,6 +1,7 @@
 'use client'
 
 import { AnimatePresence, m } from 'motion/react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -33,9 +34,29 @@ interface SiteHeaderProps {
   /** Shows is linked only once there are programmes. */
   hasShows: boolean
   isLive: boolean
+  /** The programme on air or next, by the schedule, for the status pill. */
+  status?: HeaderStatus | null
 }
 
-export function SiteHeader({ megaMenu, isLive: liveInCms, hasShows }: SiteHeaderProps) {
+export interface HeaderStatus {
+  state: 'on' | 'next'
+  title: string
+  href: string
+  cover: string | null
+  /** "12:00 PM–1:00 PM" while on air, "Mon 9:00 AM" when next. */
+  when: string
+}
+
+function SearchGlyph({ size = 20 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20l-3.5-3.5" />
+    </svg>
+  )
+}
+
+export function SiteHeader({ megaMenu, isLive: liveInCms, hasShows, status }: SiteHeaderProps) {
   // Every section is in the menu, as in the classic design; Shows once there are programmes.
   const nav = NAV.filter((item) => item.href !== '/shows' || hasShows)
   // The Live page reports when it finds the YouTube channel on air; the live dot follows it.
@@ -204,12 +225,46 @@ export function SiteHeader({ megaMenu, isLive: liveInCms, hasShows }: SiteHeader
           </ul>
         </nav>
 
-        <div className="ml-auto flex items-center gap-1.5 pr-3 md:gap-3 md:pr-5">
-          <button type="button" onClick={openSearch} aria-label="Search (Ctrl+K)" className="grid h-11 w-11 place-items-center text-white/85 transition-colors hover:text-white">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" />
-              <path d="M20 20l-3.5-3.5" />
-            </svg>
+        {/* The middle of the bar: a visible search field on wide screens. */}
+        <div className="hidden min-w-0 flex-1 items-center justify-center px-6 xl:flex">
+          <button
+            type="button"
+            onClick={openSearch}
+            className="flex h-11 w-full max-w-[520px] items-center gap-3 rounded-[3px] border border-night-rule bg-night-raised px-4 text-left text-[15px] text-night-soft transition-colors hover:border-night-field hover:text-white"
+          >
+            <SearchGlyph size={18} />
+            <span className="min-w-0 flex-1 truncate">Search news, shows and stories</span>
+            <kbd className="mono shrink-0 rounded-[2px] border border-night-rule px-1.5 py-0.5 text-[11px] text-night-soft">Ctrl K</kbd>
+          </button>
+        </div>
+
+        <div className="ml-auto flex items-center gap-1.5 pr-3 md:gap-3 md:pr-5 xl:ml-0">
+          {/* What is on air, or next; LIVE NOW while the YouTube channel is live. */}
+          {(detected || status) && (
+            <Link
+              href={detected ? '/live' : status!.href}
+              className="group hidden h-11 max-w-[300px] items-center gap-3 rounded-[3px] bg-night-raised py-1.5 pl-1.5 pr-3.5 transition-colors hover:bg-night-rule 2xl:flex"
+            >
+              {!detected && status?.cover ? (
+                <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-[2px] bg-night">
+                  <Image src={status.cover} alt="" fill sizes="32px" className="object-cover" />
+                </span>
+              ) : (
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[2px] bg-rbac-red">
+                  <span className="live-dot !bg-white" style={{ width: 8, height: 8 }} aria-hidden="true" />
+                </span>
+              )}
+              <span className="min-w-0 leading-tight">
+                <span className="kicker flex items-center gap-1.5 !text-[10px] text-night-soft">
+                  {detected || status?.state === 'on' ? <span className="live-dot" style={{ width: 6, height: 6 }} aria-hidden="true" /> : null}
+                  {detected ? 'Live now on YouTube' : status?.state === 'on' ? `On air · ${status.when}` : `Up next · ${status?.when}`}
+                </span>
+                <span className="block truncate text-[14px] font-medium text-white group-hover:underline">{detected ? 'RBAC News Live' : status?.title}</span>
+              </span>
+            </Link>
+          )}
+          <button type="button" onClick={openSearch} aria-label="Search (Ctrl+K)" className="grid h-11 w-11 place-items-center text-white/85 transition-colors hover:text-white xl:hidden">
+            <SearchGlyph />
           </button>
           <Link href="/advertise" className="btn-arrow btn-light hidden sm:inline-flex">
             <span>Advertise</span>
