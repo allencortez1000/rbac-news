@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { cx } from '@/lib/cx'
 import { SECTION_LABELS, type Section } from '@/lib/sections'
 import type { ArticleSummary } from '@/lib/content/types'
+import type { LiveFound } from '../live/liveStore'
 import { StoryCard } from '../cards/StoryCard'
 import { EASE } from '../motion/ease'
 import { ArrowIcon } from '../ui/ArrowButton'
@@ -61,14 +62,17 @@ function SearchGlyph({ size = 20 }: { size?: number }) {
 export function SiteHeader({ megaMenu, isLive: liveInCms, hasShows, status, contact }: SiteHeaderProps) {
   // Every section is in the menu, as in the classic design; Shows once there are programmes.
   const nav = NAV.filter((item) => item.href !== '/shows' || hasShows)
-  // The Live page reports when it finds the YouTube channel on air; the live dot follows it.
-  const [detected, setDetected] = useState(false)
+  // The home banner and the Live page report when they find RBAC live, on Facebook or YouTube; the live dot follows it.
+  const [detected, setDetected] = useState<'facebook' | 'youtube' | null>(null)
   useEffect(() => {
-    const onLive = (event: Event) => setDetected(Boolean((event as CustomEvent<boolean>).detail))
+    const onLive = (event: Event) => {
+      const detail = (event as CustomEvent<LiveFound | false>).detail
+      setDetected(detail ? (detail.source === 'facebook' ? 'facebook' : 'youtube') : null)
+    }
     window.addEventListener('rbac:live', onLive)
     return () => window.removeEventListener('rbac:live', onLive)
   }, [])
-  const isLive = liveInCms || detected
+  const isLive = liveInCms || Boolean(detected)
   const pathname = usePathname()
   const [scrolled, setScrolled] = useState(false)
   const [showFull, setShowFull] = useState(true)
@@ -269,7 +273,7 @@ export function SiteHeader({ megaMenu, isLive: liveInCms, hasShows, status, cont
               <span className="min-w-0 leading-tight">
                 <span className="kicker flex items-center gap-1.5 !text-[10px] text-night-soft">
                   {detected || status?.state === 'on' ? <span className="live-dot" style={{ width: 6, height: 6 }} aria-hidden="true" /> : null}
-                  {detected ? 'Live now on YouTube' : status?.state === 'on' ? `On air · ${status.when}` : `Up next · ${status?.when}`}
+                  {detected ? `Live now on ${detected === 'facebook' ? 'Facebook' : 'YouTube'}` : status?.state === 'on' ? `On air · ${status.when}` : `Up next · ${status?.when}`}
                 </span>
                 <span className="block truncate text-[14px] font-medium text-white group-hover:underline">{detected ? 'RBAC News Live' : status?.title}</span>
               </span>

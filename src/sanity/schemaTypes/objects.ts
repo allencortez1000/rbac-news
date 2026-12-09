@@ -9,8 +9,9 @@ export const heroImage = defineType({
     defineField({ name: 'alt', type: 'string', title: 'Alt text', validation: (rule) => rule.required().error('Alt text is required.') }),
     defineField({ name: 'caption', type: 'string' }),
     defineField({ name: 'credit', type: 'string' }),
+    // Not "crop": Sanity keeps that name for the image's own crop, and refuses the field.
     defineField({
-      name: 'crop',
+      name: 'aspect',
       type: 'string',
       title: 'Crop',
       options: { list: ['3:2', '16:9', '4:5'] },

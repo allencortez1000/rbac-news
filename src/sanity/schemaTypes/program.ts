@@ -1,4 +1,5 @@
 import { defineArrayMember, defineField, defineType } from 'sanity'
+import { youtubeId } from '../../components/article/youtube'
 import { DAY_KEYS, DAY_LABELS } from '../../lib/sections'
 
 const HH_MM = /^\d{2}:\d{2}$/
@@ -10,7 +11,8 @@ export const program = defineType({
   fields: [
     defineField({ name: 'title', type: 'string', validation: (rule) => rule.required() }),
     defineField({ name: 'slug', type: 'slug', options: { source: 'title' }, validation: (rule) => rule.required() }),
-    defineField({ name: 'host', type: 'reference', to: [{ type: 'author' }], validation: (rule) => rule.required() }),
+    defineField({ name: 'host', type: 'reference', to: [{ type: 'author' }], description: 'The host’s author profile, if they have one.' }),
+    defineField({ name: 'hostName', type: 'string', title: 'Host name', description: 'The host’s name, when they have no author profile.' }),
     defineField({
       name: 'coverArt',
       type: 'image',
@@ -59,6 +61,16 @@ export const program = defineType({
           fields: [
             defineField({ name: 'title', type: 'string', validation: (rule) => rule.required() }),
             defineField({ name: 'date', type: 'date', validation: (rule) => rule.required() }),
+            defineField({
+              name: 'videoId',
+              type: 'string',
+              title: 'YouTube video',
+              description: 'The episode on YouTube: its address (youtube.com/watch?v=…) or its id.',
+              validation: (rule) =>
+                rule.custom((value?: string) =>
+                  !value?.trim() || /^[A-Za-z0-9_-]{11}$/.test(value.trim()) || youtubeId(value.trim()) ? true : 'Paste the video’s YouTube address or its 11-character id.',
+                ),
+            }),
             defineField({ name: 'audioFile', type: 'file', options: { accept: 'audio/*' } }),
             defineField({ name: 'audioUrl', type: 'url', title: 'or audio URL', validation: (rule) => rule.uri({ allowRelative: true }) }),
             defineField({ name: 'duration', type: 'number', description: 'Seconds' }),
@@ -69,5 +81,8 @@ export const program = defineType({
       ],
     }),
   ],
-  preview: { select: { title: 'title', subtitle: 'host.name', media: 'coverArt' } },
+  preview: {
+    select: { title: 'title', host: 'host.name', hostName: 'hostName', media: 'coverArt' },
+    prepare: ({ title, host, hostName, media }) => ({ title, subtitle: host || hostName, media }),
+  },
 })

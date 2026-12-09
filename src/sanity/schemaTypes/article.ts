@@ -13,7 +13,13 @@ export const article = defineType({
     { name: 'seo', title: 'SEO' },
   ],
   fields: [
-    defineField({ name: 'title', type: 'string', validation: (rule) => rule.required().max(120), group: 'content' }),
+    defineField({
+      name: 'title',
+      type: 'string',
+      // A long headline is allowed (some of the official site's are), but cards cut it short.
+      validation: (rule) => [rule.required(), rule.max(120).warning('Over 120 characters: cards will cut it short.')],
+      group: 'content',
+    }),
     defineField({
       name: 'slug',
       type: 'slug',
@@ -40,7 +46,7 @@ export const article = defineType({
       type: 'text',
       rows: 2,
       description: 'One-sentence summary shown under the headline and on cards.',
-      validation: (rule) => rule.required().max(220),
+      validation: (rule) => [rule.required(), rule.max(220).warning('Over 220 characters: cards will cut it short.')],
       group: 'content',
     }),
     defineField({ name: 'heroImage', type: 'heroImage', group: 'content' }),
@@ -59,12 +65,32 @@ export const article = defineType({
         ],
         layout: 'radio',
       },
-      initialValue: 'draft',
+      // A new story goes on the site when Publish is pressed. Draft or In review keeps a published
+      // story off the site (it still shows in preview).
+      initialValue: 'published',
+      description: 'Published: on the site once you press Publish. Draft or In review: kept off the site, even after Publish.',
       validation: (rule) => rule.required(),
       group: 'meta',
     }),
-    defineField({ name: 'publishedAt', type: 'datetime', validation: (rule) => rule.required(), group: 'meta' }),
+    defineField({
+      name: 'publishedAt',
+      type: 'datetime',
+      description: 'A time in the future keeps the story off the site until then.',
+      initialValue: () => new Date().toISOString(),
+      validation: (rule) => rule.required(),
+      group: 'meta',
+    }),
     defineField({ name: 'updatedAt', type: 'datetime', group: 'meta' }),
+    defineField({
+      name: 'dateOnly',
+      type: 'boolean',
+      title: 'Date only',
+      description: 'Show the date without a time, when the time of the story is not known.',
+      initialValue: false,
+      group: 'meta',
+    }),
+    defineField({ name: 'sourceUrl', type: 'url', title: 'Source', description: 'Where the story was taken from, if it gave a link.', group: 'meta' }),
+    defineField({ name: 'videoSeconds', type: 'number', title: 'Video length (seconds)', description: 'For a video story.', group: 'meta' }),
     defineField({
       name: 'type',
       type: 'string',

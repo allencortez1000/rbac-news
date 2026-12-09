@@ -21,7 +21,11 @@ const nextConfig: NextConfig = {
   // Addresses of the posts on the official site (rbacnews.com), so its links and search results
   // keep working when the domain points here.
   async redirects() {
-    return legacyRedirects.map(({ source, destination }) => ({ source, destination, permanent: true }))
+    return [
+      // The newsroom's admin: Sanity Studio.
+      { source: '/admin', destination: '/studio', permanent: false },
+      ...legacyRedirects.map(({ source, destination }) => ({ source, destination, permanent: true })),
+    ]
   },
 }
 

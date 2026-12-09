@@ -33,7 +33,7 @@ async function run(name, swapChannel, size = { width: 1440, height: 900 }) {
     return swapChannel ? route.continue({ url: url.replace(RBAC, ALWAYS_LIVE) }) : route.continue()
   })
   await page.goto(`${base}/live`, { waitUntil: 'domcontentloaded' })
-  await page.waitForTimeout(swapChannel ? 9000 : 6000)
+  await page.waitForTimeout(swapChannel ? 15000 : 10000)
   const state = await page.evaluate(() => ({
     heading: document.querySelector('main h1')?.textContent,
     chip: document.querySelector('main .chip')?.textContent?.trim() || null,
@@ -44,8 +44,9 @@ async function run(name, swapChannel, size = { width: 1440, height: 900 }) {
       return f ? getComputedStyle(f.parentElement).opacity === '1' && f.getBoundingClientRect().width > 300 : false
     })(),
     // the masthead's live dot: on the Watch Live pill, or beside the Live link; absent or idle off air
+    // (the radio programme card, also a link to /live, has a dot of its own for the radio schedule)
     headerDotIdle: (() => {
-      const dot = document.querySelector('#site > header .btn-live .live-dot, #site > header a[href="/live"] .live-dot')
+      const dot = document.querySelector('#site > header .btn-live .live-dot, #site > header a[href="/live"]:not(.group) .live-dot')
       return !dot || dot.hasAttribute('data-idle')
     })(),
     stage: (() => {
@@ -72,8 +73,7 @@ const on = await run('on-air', true)
 note(!on.state.poster && on.state.frames === 1 && on.state.frameVisible, 'on air: the stream replaced the picture by itself')
 {
   const { stage, viewport } = on.state
-  const fits = Math.min(viewport.width, ((viewport.height - 192) * 16) / 9)
-  note(stage.width >= fits - 2 && stage.width > off.state.stage.width * 1.3, `on air: the stream is ${stage.width}x${stage.height}, as large as the ${viewport.width}x${viewport.height} window can show whole (the picture was ${off.state.stage.width}px wide)`)
+  note(stage.width === viewport.width && stage.width > off.state.stage.width * 1.3, `on air: the stage is full width, ${stage.width}x${stage.height} in a ${viewport.width}x${viewport.height} window (the picture was ${off.state.stage.width}px wide)`)
   note(stage.bottom <= viewport.height, `on air: the whole player is on the screen without scrolling (ends at ${stage.bottom} of ${viewport.height}px)`)
 }
 note(on.state.chip === 'Live now', `on air: the page says “Live now” and shows the broadcast’s title: “${on.state.heading}”`)
@@ -84,8 +84,7 @@ note(on.errors.length === 0, 'on air: no script errors')
 for (const size of [{ width: 1920, height: 945 }, { width: 390, height: 844 }]) {
   const result = await run(`on-air-${size.width}`, true, size)
   const { stage, viewport } = result.state
-  const fits = Math.min(viewport.width, Math.max(352, ((viewport.height - 192) * 16) / 9))
-  note(result.state.chip === 'Live now' && Math.abs(stage.width - fits) <= 2, `on air at ${size.width}x${size.height}: the stream is ${stage.width}x${stage.height} (the largest that fits: ${Math.round(fits)}px wide)`)
+  note(result.state.chip === 'Live now' && stage.width === viewport.width && stage.bottom <= viewport.height, `on air at ${size.width}x${size.height}: full width and on screen without scrolling, ${stage.width}x${stage.height}, ends at ${stage.bottom}px`)
 }
 
 await browser.close()

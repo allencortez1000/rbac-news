@@ -25,11 +25,17 @@ const ARTICLE = `{
   section,
   "kicker": coalesce(kicker, ""),
   "dek": coalesce(dek, ""),
-  "heroImage": heroImage{ "url": asset->url, "alt": coalesce(alt, ""), caption, credit, crop, hotspot },
+  "heroImage": heroImage{
+    "url": asset->url, "alt": coalesce(alt, ""), caption, credit, "crop": coalesce(aspect, "16:9"), hotspot,
+    "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height
+  },
   "author": author->${AUTHOR},
   "tags": coalesce(tags[]->{ name, "slug": slug.current }, []),
   publishedAt,
   updatedAt,
+  "dateOnly": coalesce(dateOnly, false),
+  sourceUrl,
+  videoSeconds,
   "type": coalesce(type, "standard"),
   "breaking": coalesce(breaking, false),
   "top5": coalesce(top5, false),
@@ -60,20 +66,25 @@ export const PROGRAMS = `*[_type == "program" && defined(slug.current)] {
   title,
   "slug": slug.current,
   "host": host->${AUTHOR},
+  hostName,
   "coverArt": coverArt{ "url": asset->url, "alt": coalesce(alt, ""), hotspot },
   "description": coalesce(description, ""),
   "schedule": coalesce(schedule[]{ day, start, end }, []),
   "streamUrl": coalesce(streamUrl, ""),
-  "episodes": coalesce(episodes[]{ _key, title, date, "audioUrl": coalesce(audioFile.asset->url, audioUrl), duration, description }, [])
+  "episodes": coalesce(episodes[]{ _key, title, date, videoId, "audioUrl": coalesce(audioFile.asset->url, audioUrl), duration, description }, [])
 }`
 
 export const LIVE_STATUS = `*[_type == "liveStatus"][0]{
   isLive, youtubeUrl, youtubeChannelId, title, "nextProgram": nextProgram->slug.current, lastStreamUrl
 }`
 
+// The Facebook live address an editor set by hand in the Studio, read fresh for /api/live/facebook.
+export const FACEBOOK_LIVE = `*[_type == "liveStatus"][0]{ facebookUrl, facebookTitle }`
+
 export const SITE_SETTINGS = `*[_type == "siteSettings"][0]{
   siteName, tagline, description, email, phone, address,
   "socials": socials[]{ platform, url },
+  "ticker": select(defined(ticker) => ticker{ "labels": coalesce(labels, []), "items": coalesce(items, []) }, null),
   "packages": packages[]{ name, "price": coalesce(price, ""), "audience": coalesce(audience, ""), "includes": coalesce(includes, []), "highlight": coalesce(highlight, false) },
   "audienceStats": audienceStats[]{ label, value, note }
 }`

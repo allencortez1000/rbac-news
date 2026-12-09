@@ -6,6 +6,8 @@ import { LiteYouTube } from '@/components/article/LiteYouTube'
 import { ArrowIcon } from '@/components/ui/ArrowButton'
 import { trackEvent } from '@/lib/analytics'
 import { cx } from '@/lib/cx'
+import { FacebookPlayer, useFacebookLive } from './FacebookLive'
+import { announceLive, liveStore, type LiveFound } from './liveStore'
 
 /** The little of YouTube's IFrame Player API this component uses. */
 interface YouTubeVideoData {
@@ -14,17 +16,29 @@ interface YouTubeVideoData {
   isPlayable?: boolean
   isLive?: boolean
 }
-interface YouTubePlayer {
+export interface YouTubePlayer {
   getVideoData(): YouTubeVideoData | undefined
+  getPlayerState(): number
+  playVideo(): void
   pauseVideo(): void
+  mute(): void
   destroy(): void
 }
 interface YouTubeApi {
   Player: new (
-    element: HTMLIFrameElement,
-    options: { events: { onReady?: () => void; onError?: () => void; onStateChange?: (event: { data: number }) => void } },
+    element: HTMLElement,
+    options: {
+      videoId?: string
+      host?: string
+      width?: string | number
+      height?: string | number
+      playerVars?: Record<string, string | number>
+      events: { onReady?: () => void; onError?: () => void; onStateChange?: (event: { data: number }) => void }
+    },
   ) => YouTubePlayer
 }
+
+export { LIVE_SEEN_KEY, type LiveFound } from './liveStore'
 declare global {
   interface Window {
     YT?: YouTubeApi
@@ -35,7 +49,7 @@ declare global {
 let apiLoading: Promise<void> | null = null
 
 /** Loads YouTube's player API once, the first time a page needs it. */
-function loadYouTubeApi(): Promise<void> {
+export function loadYouTubeApi(): Promise<void> {
   if (window.YT?.Player) return Promise.resolve()
   if (!apiLoading) {
     apiLoading = new Promise((resolve) => {
@@ -58,6 +72,8 @@ const RECHECK_MS = 120_000
 /** How long to wait for the player to say that what it loaded is a live broadcast. */
 const CONFIRM_MS = 8_000
 const POSTER = '/media/on-air.jpg'
+/** The on-air stage: 16:9 at the screen's width, but never taller than the screen below the masthead and title. */
+const STAGE_HEIGHT = 'max(12rem, min(56.25vw, calc(100svh - 9.5rem)))'
 const POSTER_ALT = 'The RBAC News studio microphone under the words “Uncovering truth. Delivering stories.”'
 
 interface LiveStageProps {
@@ -76,8 +92,8 @@ interface LiveStageProps {
 /**
  * The top of the Live page. Off air, it is the station's picture with a link to YouTube. The
  * moment the channel goes live on YouTube, the stream appears here by itself, muted and at
- * theatre size: it fills the band, as large as the window can show whole. When the broadcast
- * ends, the picture comes back.
+ * like YouTube's theatre mode: a black stage edge to edge, as tall as the screen allows, so the
+ * whole player is in view without scrolling. When the broadcast ends, the picture comes back.
  *
  * It finds out by asking YouTube's own player: an invisible embed of the channel's live stream
  * either reports a broadcast that is playing live, or an error when the channel is off air. It
@@ -88,7 +104,8 @@ interface LiveStageProps {
  * Watches a YouTube channel and reports when it is live. Put `holder` on an element with a size:
  * the player is built inside it, unseen until it reports a live broadcast, and then it is the
  * stream itself (muted). Off air it is removed again and the check repeats every two minutes.
- * `paused` turns the check off (for example when the CMS already says the channel is live).
+ * `paused` turns the check off (for example when the CMS already says the channel is live, or
+ * while the mini player in the corner is already playing the stream).
  */
 export function useYouTubeLive(channelId: string | null, paused = false) {
   const forced = paused
@@ -125,8 +142,9 @@ export function useYouTubeLive(channelId: string | null, paused = false) {
       removePlayer()
       if (isLive.current) {
         isLive.current = false
+        liveStore.stageStopped()
         setLive(null)
-        window.dispatchEvent(new CustomEvent('rbac:live', { detail: false }))
+        announceLive(false)
       }
       later(() => {
         if (document.visibilityState === 'visible') probe()
@@ -158,12 +176,14 @@ export function useYouTubeLive(channelId: string | null, paused = false) {
               if (data?.isLive) {
                 clearTimers()
                 isLive.current = true
+                liveStore.stageStarted()
                 frame.tabIndex = 0
                 frame.removeAttribute('aria-hidden')
                 if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) current.pauseVideo()
-                setLive({ title: data.title?.trim() || 'RBAC News Live' })
-                window.dispatchEvent(new CustomEvent('rbac:live', { detail: true }))
-                trackEvent('live_detected', {})
+                const found: LiveFound = { videoId: data.video_id ?? '', title: data.title?.trim() || 'RBAC News Live', source: 'youtube' }
+                setLive({ title: found.title })
+                announceLive(found)
+                trackEvent('live_detected', { source: 'youtube' })
               } else if (Date.now() - started > CONFIRM_MS) {
                 offAir()
               } else {
@@ -199,6 +219,11 @@ export function useYouTubeLive(channelId: string | null, paused = false) {
       document.removeEventListener('visibilitychange', onVisible)
       clearTimers()
       removePlayer()
+      if (isLive.current) {
+        // Stopped while showing the stream (the page closed, or another player took over): back to the picture.
+        liveStore.stageStopped()
+        setLive(null)
+      }
       isLive.current = false
     }
   }, [channelId, forced, probe, removePlayer])
@@ -206,15 +231,19 @@ export function useYouTubeLive(channelId: string | null, paused = false) {
 }
 
 export function LiveStage({ channelId, youtubeUrl, text, forced, aside }: LiveStageProps) {
-  const { live, holder } = useYouTubeLive(channelId, Boolean(forced))
+  // Facebook comes first: while RBAC is live there, YouTube is not checked.
+  const facebookLive = useFacebookLive(Boolean(forced))
+  const facebook = forced ? null : facebookLive
+  const { live, holder } = useYouTubeLive(channelId, Boolean(forced) || Boolean(facebook))
 
-  const onAir = Boolean(live || forced)
-  const title = live?.title ?? forced?.title ?? 'RBAC News Live'
-  const outbound = () => trackEvent('outbound_live', { state: onAir ? 'live' : 'offline' })
+  const onAir = Boolean(live || forced || facebook)
+  const title = forced?.title ?? facebook?.title ?? live?.title ?? 'RBAC News Live'
+  const outbound = () => trackEvent('outbound_live', { state: onAir ? 'live' : 'offline', source: facebook ? 'facebook' : 'youtube' })
 
   // One tree for both states, so the player is never rebuilt when the page switches: only the
-  // classes change. Off air the picture sits in a centred column. On air the stream takes the
-  // whole band: as wide as the window allows while its full height still fits on the screen.
+  // classes change. Off air the picture sits in a centred column. On air the stage is full width
+  // and no taller than the screen below the masthead, so nothing has to be scrolled (asked for by
+  // the owner, December 9, 2026). On a wide screen YouTube centres the video on black.
   return (
     <div className={onAir ? 'py-4 lg:py-5' : 'py-8 lg:py-12'}>
       <div className="site-container">
@@ -231,7 +260,7 @@ export function LiveStage({ channelId, youtubeUrl, text, forced, aside }: LiveSt
           {!onAir && <p className="kicker text-night-soft">RBAC News on YouTube</p>}
         </div>
         <p className="sr-only" aria-live="polite">
-          {live ? 'RBAC News is live now. The stream has started muted.' : ''}
+          {facebook ? 'RBAC News is live now on Facebook.' : live ? 'RBAC News is live now. The stream has started muted.' : ''}
         </p>
       </div>
 
@@ -239,15 +268,24 @@ export function LiveStage({ channelId, youtubeUrl, text, forced, aside }: LiveSt
         <div
           data-live-stage={onAir ? 'on-air' : 'off-air'}
           className={onAir ? 'mx-auto w-full' : 'mx-auto w-full lg:w-2/3'}
-          style={onAir ? { maxWidth: 'max(22rem, calc((100svh - 12rem) * 16 / 9))' } : undefined}
         >
           {forced ? (
-            <LiteYouTube videoId={forced.videoId} channelId={channelId} title={forced.title} autoplay poster={forced.videoId ? undefined : POSTER} />
+            <div className="relative w-full bg-black" style={{ height: STAGE_HEIGHT }}>
+              <LiteYouTube
+                videoId={forced.videoId}
+                channelId={channelId}
+                title={forced.title}
+                autoplay
+                poster={forced.videoId ? undefined : POSTER}
+                className="!absolute inset-0 h-full !aspect-auto"
+              />
+            </div>
           ) : (
-            <div className="relative aspect-video overflow-hidden bg-night-raised">
+            <div className={cx('relative overflow-hidden', onAir ? 'w-full bg-black' : 'aspect-video bg-night-raised')} style={onAir ? { height: STAGE_HEIGHT } : undefined}>
               {/* The player lives here. Until it reports a live broadcast it stays under the picture, unseen. */}
               <div ref={holder} className={cx('absolute inset-0', !live && 'pointer-events-none opacity-0')} />
-              {!live && (
+              {facebook && <FacebookPlayer key={facebook.href} href={facebook.href} title={facebook.title} />}
+              {!live && !facebook && (
                 <a href={youtubeUrl} target="_blank" rel="noopener noreferrer" aria-label="Watch RBAC News live on YouTube" onClick={outbound} className="group absolute inset-0 block">
                   <span className="media-zoom absolute inset-0 block">
                     <Image src={POSTER} alt={POSTER_ALT} fill priority sizes="(min-width: 1024px) 860px, 100vw" className="object-cover" />
@@ -268,9 +306,15 @@ export function LiveStage({ channelId, youtubeUrl, text, forced, aside }: LiveSt
       <div className="site-container">
         <div className={cx('mt-5 grid grid-cols-1 gap-x-8 gap-y-8 lg:grid-cols-12', !onAir && !aside && 'mx-auto lg:w-2/3 lg:!grid-cols-1')}>
           <div className={cx('flex flex-wrap items-center justify-between gap-x-6 gap-y-4', aside ? 'lg:col-span-7 lg:items-start' : 'lg:col-span-12')}>
-            <p className="lead-text max-w-xl text-night-soft">{live ? 'Live from RBAC News. The stream starts muted: use the player’s volume control to hear it.' : text}</p>
-            <a href={youtubeUrl} target="_blank" rel="noopener noreferrer" className="btn-live" data-tone="dark" onClick={outbound}>
-              {onAir ? 'Watch on YouTube' : 'Open our YouTube channel'}
+            <p className="lead-text max-w-xl text-night-soft">
+              {facebook
+                ? 'Live from RBAC News on Facebook. If it does not start by itself, press play.'
+                : live
+                  ? 'Live from RBAC News. The stream starts muted: use the player’s volume control to hear it.'
+                  : text}
+            </p>
+            <a href={facebook ? facebook.href : youtubeUrl} target="_blank" rel="noopener noreferrer" className="btn-live" data-tone="dark" onClick={outbound}>
+              {facebook ? 'Watch on Facebook' : onAir ? 'Watch on YouTube' : 'Open our YouTube channel'}
               <ArrowIcon size={15} />
             </a>
           </div>

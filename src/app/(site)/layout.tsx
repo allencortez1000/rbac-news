@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { MotionProvider } from '@/components/motion/MotionProvider'
 import { PageTransition } from '@/components/motion/PageTransition'
 import { PlayerProvider } from '@/components/player/PlayerProvider'
+import { LiveDock } from '@/components/live/LiveDock'
 import { RadioPlayer } from '@/components/player/RadioPlayer'
 import { BreakingStrip } from '@/components/site/BreakingStrip'
 import { Preloader } from '@/components/site/Preloader'
@@ -72,6 +73,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
           <SiteFooter site={site} sections={sections} />
         </div>
         <RadioPlayer />
+        <LiveDock />
         <SearchOverlayLazy />
         <OrganizationJsonLd site={site} />
       </PlayerProvider>

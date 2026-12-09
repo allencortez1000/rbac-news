@@ -8,12 +8,13 @@
  */
 import { draftMode } from 'next/headers'
 import { createClient } from 'next-sanity'
+import { youtubeId } from '@/components/article/youtube'
 import { apiVersion, dataset, projectId } from '@/sanity/env'
 import type { ContentSource } from './index'
-import { ARTICLES, AUTHORS, LIVE_STATUS, PROGRAMS, SITE_SETTINGS, TAGS } from './sanity-queries'
+import { ARTICLES, AUTHORS, FACEBOOK_LIVE, LIVE_STATUS, PROGRAMS, SITE_SETTINGS, TAGS } from './sanity-queries'
 import { programSummary, seedSite } from './seed'
 import { readingMinutes } from './text'
-import type { Article, Author, AuthorSummary, BodyBlock, ImageRef, LiveStatus, LiveUpdate, Program, SiteSettings, Tag } from './types'
+import type { Article, Author, AuthorSummary, BodyBlock, Episode, ImageRef, LiveStatus, LiveUpdate, Program, SiteSettings, Tag } from './types'
 
 const client = createClient({ projectId, dataset, apiVersion, useCdn: true, perspective: 'published' })
 
@@ -61,15 +62,18 @@ function sortUpdates(updates: LiveUpdate[]): LiveUpdate[] {
   return [...updates].sort((a, b) => (Boolean(a.pinned) !== Boolean(b.pinned) ? (a.pinned ? -1 : 1) : b.time.localeCompare(a.time)))
 }
 
-interface RawArticle extends Omit<Article, 'author' | 'readTime' | 'heroImage' | 'updatedAt' | 'liveUpdates'> {
+interface RawArticle extends Omit<Article, 'author' | 'readTime' | 'heroImage' | 'updatedAt' | 'liveUpdates' | 'dateOnly' | 'sourceUrl' | 'videoSeconds'> {
   author: RawAuthor | null
   heroImage: ImageRef | null
   updatedAt: string | null
   liveUpdates: (Omit<LiveUpdate, 'pinned'> & { pinned: boolean | null })[] | null
+  dateOnly: boolean
+  sourceUrl: string | null
+  videoSeconds: number | null
 }
 
 function shapeArticle(raw: RawArticle): Article {
-  const { author, heroImage, updatedAt, liveUpdates, ...rest } = raw
+  const { author, heroImage, updatedAt, liveUpdates, dateOnly, sourceUrl, videoSeconds, ...rest } = raw
   const article: Article = {
     ...rest,
     type: rest.type === 'liveblog' ? 'liveblog' : 'standard',
@@ -78,6 +82,10 @@ function shapeArticle(raw: RawArticle): Article {
     readTime: readingMinutes(rest.body as BodyBlock[]),
   }
   if (updatedAt) article.updatedAt = updatedAt
+  // Set only when there is something, as the built-in content has them.
+  if (dateOnly) article.dateOnly = true
+  if (sourceUrl) article.sourceUrl = sourceUrl
+  if (videoSeconds) article.videoSeconds = videoSeconds
   if (liveUpdates?.length) {
     article.liveUpdates = sortUpdates(
       liveUpdates.filter((u) => u.time).map(({ pinned, ...u }) => ({ ...u, title: u.title ?? '', ...(pinned ? { pinned: true } : {}) })),
@@ -86,9 +94,23 @@ function shapeArticle(raw: RawArticle): Article {
   return article
 }
 
-interface RawProgram extends Omit<Program, 'host' | 'coverArt'> {
+interface RawProgram extends Omit<Program, 'host' | 'coverArt' | 'episodes'> {
   host: RawAuthor | null
+  hostName: string | null
   coverArt: ImageRef | null
+  episodes: (Omit<Episode, 'videoId'> & { videoId: string | null })[]
+}
+
+/** A host with no author profile, shown by name. */
+function namedHost(name: string): AuthorSummary {
+  return { name, slug: '', role: 'Host', initials: initials(name), avatar: null }
+}
+
+/** The Studio takes an episode's YouTube address or its id; the site wants the id. */
+function episodeVideoId(value: string | null): string | null {
+  const text = value?.trim()
+  if (!text) return null
+  return /^[A-Za-z0-9_-]{11}$/.test(text) ? text : youtubeId(text)
 }
 
 const firstStart = (program: Program) => program.schedule.reduce((earliest, slot) => (slot.start < earliest ? slot.start : earliest), '99:99')
@@ -112,10 +134,14 @@ export const sanitySource: ContentSource = {
   },
 
   async programs() {
-    const programs = (await query<RawProgram[]>(PROGRAMS)).map<Program>((p) => ({
+    const programs = (await query<RawProgram[]>(PROGRAMS)).map<Program>(({ hostName, episodes, ...p }) => ({
       ...p,
-      host: p.host?.name ? shapeAuthor(p.host) : null,
-      coverArt: p.coverArt?.url ? { ...p.coverArt, crop: '1:1' } : emptyImage,
+      host: p.host?.name ? shapeAuthor(p.host) : hostName?.trim() ? namedHost(hostName.trim()) : null,
+      coverArt: p.coverArt?.url ? { ...p.coverArt, crop: '16:9' } : emptyImage,
+      episodes: episodes.map(({ videoId, ...episode }) => {
+        const id = episodeVideoId(videoId)
+        return id ? { ...episode, videoId: id } : episode
+      }),
     }))
     // Airing order: the program with the earliest slot first.
     return programs.sort((a, b) => firstStart(a).localeCompare(firstStart(b)))
@@ -149,4 +175,18 @@ export const sanitySource: ContentSource = {
     const filled = Object.fromEntries(Object.entries(raw).filter(([, value]) => value !== null && value !== undefined && value !== ''))
     return { ...seedSite, ...filled } as SiteSettings
   },
+}
+
+/**
+ * The Facebook live address an editor set in the Studio's Live status, or null. Read fresh (not
+ * from the CDN or the page cache) so the site follows within the 30 seconds /api/live/facebook is
+ * cached for.
+ */
+export async function studioFacebookLive(): Promise<{ url: string; title: string | null } | null> {
+  const token = process.env.SANITY_API_READ_TOKEN
+  const raw = await client
+    .withConfig({ useCdn: false, ...(token ? { token } : {}) })
+    .fetch<{ facebookUrl: string | null; facebookTitle: string | null } | null>(FACEBOOK_LIVE, {}, { cache: 'no-store' })
+  const url = raw?.facebookUrl?.trim()
+  return url ? { url, title: raw?.facebookTitle?.trim() || null } : null
 }

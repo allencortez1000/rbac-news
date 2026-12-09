@@ -20,7 +20,7 @@ const block = (key, text, extra = {}) => ({ _type: 'block', _key: key, style: 'n
 const image = (ref) => ({ _type: 'image', asset: { _type: 'reference', _ref: ref }, hotspot: { x: 0.25, y: 0.5 } })
 
 const dataset = [
-  { _id: 'image-hero', _type: 'sanity.imageAsset', url: 'https://cdn.sanity.io/images/p/production/hero.jpg' },
+  { _id: 'image-hero', _type: 'sanity.imageAsset', url: 'https://cdn.sanity.io/images/p/production/hero.jpg', metadata: { dimensions: { width: 1920, height: 1080 } } },
   { _id: 'image-body', _type: 'sanity.imageAsset', url: 'https://cdn.sanity.io/images/p/production/body.jpg' },
   { _id: 'image-face', _type: 'sanity.imageAsset', url: 'https://cdn.sanity.io/images/p/production/face.jpg' },
   { _id: 'file-audio', _type: 'sanity.fileAsset', url: 'https://cdn.sanity.io/files/p/production/clip.mp3' },
@@ -34,10 +34,11 @@ const dataset = [
   { _id: 'tag-1', _type: 'tag', _createdAt: ago(600), name: 'Weather', slug: { current: 'weather' } },
   {
     _id: 'article-1', _type: 'article', title: 'Signal No. 2 raised', slug: { current: 'signal-no-2' }, section: 'news', kicker: 'Weather', dek: 'Classes are suspended.',
-    heroImage: { ...image('image-hero'), alt: 'Storm clouds', caption: 'Clouds build.', credit: 'RBAC', crop: '16:9' },
+    heroImage: { ...image('image-hero'), _type: 'heroImage', alt: 'Storm clouds', caption: 'Clouds build.', credit: 'RBAC', aspect: '16:9' },
     author: { _type: 'reference', _ref: 'author-1' },
     tags: [{ _key: 't1', _type: 'reference', _ref: 'tag-1' }, { _key: 't2', _type: 'reference', _ref: 'tag-2' }],
     status: 'published', publishedAt: ago(2), updatedAt: ago(1), type: 'liveblog', breaking: true, top5: true,
+    dateOnly: true, sourceUrl: 'https://www.facebook.com/rbacnews/posts/1', videoSeconds: 95,
     body: [
       block('b1', 'The weather bureau raised the signal.'),
       { _type: 'imageBlock', _key: 'b2', image: image('image-body'), alt: 'A wet street', caption: 'Flooding.', credit: 'RBAC', crop: '3:2' },
@@ -65,11 +66,19 @@ const dataset = [
     ],
   },
   { _id: 'program-1', _type: 'program', title: 'Umagang Balita', slug: { current: 'umagang-balita' } },
-  { _id: 'liveStatus', _type: 'liveStatus', isLive: true, youtubeUrl: 'https://www.youtube.com/watch?v=live123', title: 'RBAC News Live', nextProgram: { _type: 'reference', _ref: 'program-2' } },
+  {
+    _id: 'program-3', _type: 'program', title: 'Ratsada 24', slug: { current: 'ratsada-24' }, hostName: 'Jake Ramirez',
+    episodes: [{ _key: 'v1', title: 'On YouTube', date: '2026-03-06', videoId: 'https://www.youtube.com/watch?v=CCzfl1aMX10', duration: 3087 }],
+  },
+  {
+    _id: 'liveStatus', _type: 'liveStatus', isLive: true, youtubeUrl: 'https://www.youtube.com/watch?v=live123', title: 'RBAC News Live', nextProgram: { _type: 'reference', _ref: 'program-2' },
+    facebookUrl: 'https://www.facebook.com/rbacnews/videos/123/', facebookTitle: 'Balita ngayon',
+  },
   {
     _id: 'siteSettings', _type: 'siteSettings', siteName: 'RBAC News', tagline: 'Stories that matter.', email: 'news@example.com',
     packages: [{ _key: 'p1', name: 'Starter', audience: 'Local businesses', includes: ['10 radio spots'] }, { _key: 'p2', name: 'Growth', price: '₱25,000', highlight: true }],
     audienceStats: [{ _key: 'a1', label: 'Monthly listeners', value: '12,400' }],
+    ticker: { labels: ['BREAKING'], items: ['Line one', 'Line two'] },
   },
 ]
 
@@ -106,7 +115,10 @@ await test('article: fields, references and assets are resolved', async () => {
   const [article] = await run(queries.ARTICLES)
   assert.equal(article._id, 'article-1')
   assert.equal(article.section, 'news')
-  assert.deepEqual(article.heroImage, { url: 'https://cdn.sanity.io/images/p/production/hero.jpg', alt: 'Storm clouds', caption: 'Clouds build.', credit: 'RBAC', crop: '16:9', hotspot: { x: 0.25, y: 0.5 } })
+  assert.deepEqual(article.heroImage, {
+    url: 'https://cdn.sanity.io/images/p/production/hero.jpg', alt: 'Storm clouds', caption: 'Clouds build.', credit: 'RBAC', crop: '16:9', hotspot: { x: 0.25, y: 0.5 }, width: 1920, height: 1080,
+  })
+  assert.deepEqual([article.dateOnly, article.sourceUrl, article.videoSeconds], [true, 'https://www.facebook.com/rbacnews/posts/1', 95])
   assert.deepEqual(article.author, { name: 'Marisol Dagohoy', slug: 'marisol-dagohoy', role: 'Senior Correspondent', avatar: { url: 'https://cdn.sanity.io/images/p/production/face.jpg', alt: 'Portrait of Marisol', hotspot: { x: 0.25, y: 0.5 } } })
   assert.deepEqual(article.tags, [{ name: 'Weather', slug: 'weather' }, { name: 'Zambales', slug: 'zambales' }])
   assert.equal(article.type, 'liveblog')
@@ -139,8 +151,8 @@ await test('article live updates: time, title, body, pinned', async () => {
 await test('article with only the required fields: safe defaults', async () => {
   const article = (await run(queries.ARTICLES))[1]
   assert.deepEqual(
-    { kicker: article.kicker, dek: article.dek, tags: article.tags, body: article.body, type: article.type, breaking: article.breaking, author: article.author, heroImage: article.heroImage, liveUpdates: article.liveUpdates },
-    { kicker: '', dek: '', tags: [], body: [], type: 'standard', breaking: false, author: null, heroImage: null, liveUpdates: null },
+    { kicker: article.kicker, dek: article.dek, tags: article.tags, body: article.body, type: article.type, breaking: article.breaking, author: article.author, heroImage: article.heroImage, liveUpdates: article.liveUpdates, dateOnly: article.dateOnly, sourceUrl: article.sourceUrl, videoSeconds: article.videoSeconds },
+    { kicker: '', dek: '', tags: [], body: [], type: 'standard', breaking: false, author: null, heroImage: null, liveUpdates: null, dateOnly: false, sourceUrl: null, videoSeconds: null },
   )
 })
 
@@ -163,6 +175,9 @@ await test('programs: host, cover art, schedule and episode audio', async () => 
   assert.equal(hits.coverArt.url, 'https://cdn.sanity.io/images/p/production/body.jpg')
   assert.deepEqual(hits.schedule, [{ day: 'mon', start: '13:00', end: '16:00' }])
   assert.deepEqual(hits.episodes.map((e) => e.audioUrl), ['https://cdn.sanity.io/files/p/production/clip.mp3', 'https://example.com/e2.mp3'])
+  const ratsada = programs.find((p) => p.slug === 'ratsada-24')
+  assert.deepEqual([ratsada.host, ratsada.hostName], [null, 'Jake Ramirez'])
+  assert.equal(ratsada.episodes[0].videoId, 'https://www.youtube.com/watch?v=CCzfl1aMX10')
   const bare = programs.find((p) => p.slug === 'umagang-balita')
   assert.deepEqual({ host: bare.host, coverArt: bare.coverArt, schedule: bare.schedule, episodes: bare.episodes, streamUrl: bare.streamUrl, description: bare.description }, { host: null, coverArt: null, schedule: [], episodes: [], streamUrl: '', description: '' })
 })
@@ -170,6 +185,10 @@ await test('programs: host, cover art, schedule and episode audio', async () => 
 await test('live status: flags and the next program as a slug', async () => {
   const live = await run(queries.LIVE_STATUS)
   assert.deepEqual(live, { isLive: true, youtubeUrl: 'https://www.youtube.com/watch?v=live123', youtubeChannelId: null, title: 'RBAC News Live', nextProgram: 'tanghali-hits', lastStreamUrl: null })
+})
+
+await test('Facebook live: the address and title an editor set', async () => {
+  assert.deepEqual(await run(queries.FACEBOOK_LIVE), { facebookUrl: 'https://www.facebook.com/rbacnews/videos/123/', facebookTitle: 'Balita ngayon' })
 })
 
 await test('site settings: packages and audience figures', async () => {
@@ -181,6 +200,7 @@ await test('site settings: packages and audience figures', async () => {
     { name: 'Growth', price: '₱25,000', audience: '', includes: [], highlight: true },
   ])
   assert.deepEqual(site.audienceStats, [{ label: 'Monthly listeners', value: '12,400', note: null }])
+  assert.deepEqual(site.ticker, { labels: ['BREAKING'], items: ['Line one', 'Line two'] })
 })
 
 console.log(`${passed} passed${process.exitCode ? ', some failed' : ''}`)

@@ -13,6 +13,9 @@ next-env.d.ts
 # Netlify
 .netlify/
 
+# content written by scripts/sanity-import.mjs for the Sanity import
+.sanity-import/
+
 # the compiled deploy this repo was rebuilt from (reference only)
 deploy-*/
 

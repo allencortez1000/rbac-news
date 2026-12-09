@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test:visual": "node tests/visual/compare.mjs",
     "test:visual:report": "node tests/visual/compare.mjs --json=tests/visual/__diff__/results.json && node tests/visual/report.mjs",
-    "test": "node tests/sanity-queries.test.mjs"
+    "test": "node tests/sanity-queries.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/sanity-schema.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/sanity-import.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/facebook-live.test.mjs",
+    "sanity:import": "node scripts/sanity-import.mjs"
   },
   "dependencies": {
     "@portabletext/react": "6.2.0",
