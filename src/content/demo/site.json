@@ -1,0 +1,97 @@
+{
+  "siteName": "RBAC News",
+  "legalName": "Rabino Broadcasting and Advertising Corporation",
+  "foundingDate": "2025-02-24",
+  "tagline": "Bringing you news, entertainment, and stories that matter every day.",
+  "description": "The latest stories, live stream and radio programs from Rabino Broadcasting and Advertising Corporation. Bringing you news, entertainment, and stories that matter every day.",
+  "email": "rbacorp2025@gmail.com",
+  "phone": "047-643-0239",
+  "address": "Zambales, Philippines",
+  "socials": [
+    {
+      "platform": "facebook",
+      "url": "https://facebook.com/rbacnews"
+    },
+    {
+      "platform": "instagram",
+      "url": "https://instagram.com/rbacnews"
+    },
+    {
+      "platform": "tiktok",
+      "url": "https://tiktok.com/@rbacnews"
+    },
+    {
+      "platform": "x",
+      "url": "https://x.com/rbacnews"
+    },
+    {
+      "platform": "linkedin",
+      "url": "https://linkedin.com/company/rbacnews"
+    },
+    {
+      "platform": "youtube",
+      "url": "https://youtube.com/@rbacnews/live"
+    }
+  ],
+  "packages": [
+    {
+      "name": "Starter",
+      "price": "On request",
+      "audience": "Local businesses",
+      "includes": [
+        "10 radio spots per week (30 s)",
+        "1 sponsored social post",
+        "Logo on the Shows page"
+      ],
+      "highlight": false
+    },
+    {
+      "name": "Growth",
+      "price": "On request",
+      "audience": "Regional brands & agencies",
+      "includes": [
+        "30 radio spots per week (30 s)",
+        "Program segment sponsorship",
+        "Homepage house-ad slot (1 week)",
+        "2 sponsored articles",
+        "Monthly performance report"
+      ],
+      "highlight": true
+    },
+    {
+      "name": "Campaign",
+      "price": "On request",
+      "audience": "Corporate & government information campaigns",
+      "includes": [
+        "Custom radio and digital schedule",
+        "PR and media support",
+        "Documentary or explainer production",
+        "Live-stream segment",
+        "Dedicated account manager"
+      ],
+      "highlight": false
+    }
+  ],
+  "audienceStats": [
+    {
+      "label": "Monthly listeners",
+      "value": "12,400",
+      "note": "Placeholder figure, update in Site settings"
+    },
+    {
+      "label": "Monthly page views",
+      "value": "48,000",
+      "note": "Placeholder figure, update in Site settings"
+    },
+    {
+      "label": "Social followers",
+      "value": "31,000",
+      "note": "Placeholder figure, update in Site settings"
+    },
+    {
+      "label": "Live-stream peak viewers",
+      "value": "2,100",
+      "note": "Placeholder figure, update in Site settings"
+    }
+  ]
+}

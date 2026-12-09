@@ -1,0 +1,506 @@
+[
+ {
+  "route": "/",
+  "slug": "home",
+  "status": 200,
+  "title": "home | rbacnews",
+  "words": 233,
+  "images": 15
+ },
+ {
+  "route": "/news",
+  "slug": "news",
+  "status": 200,
+  "title": "News | rbacnews",
+  "words": 129,
+  "images": 8
+ },
+ {
+  "route": "/news-update",
+  "slug": "news-update",
+  "status": 200,
+  "title": "News Update | rbacnews",
+  "words": 90,
+  "images": 4
+ },
+ {
+  "route": "/about-us",
+  "slug": "about-us",
+  "status": 200,
+  "title": "About Us | rbacnews",
+  "words": 186,
+  "images": 4
+ },
+ {
+  "route": "/entertainment",
+  "slug": "entertainment",
+  "status": 200,
+  "title": "Entertainment | rbacnews",
+  "words": 582,
+  "images": 6
+ },
+ {
+  "route": "/sports",
+  "slug": "sports",
+  "status": 200,
+  "title": "Iskala Sports News and Updates | rbacnews",
+  "words": 614,
+  "images": 20
+ },
+ {
+  "route": "/-httpssenategovphmedianews-releasehontiveros-seeks-senate-probe-on-possible-preferential-treatment-to-rice-imports-by-controversial-planters-p",
+  "slug": "httpssenategovphmedianews-releasehontiveros-seeks-senate-pro-12dc6634",
+  "status": 200,
+  "title": "Imbestigasyon sa mabilis na pagtaas ng rice importation ng Planters Product Inc. at papel ng mga ahensya sa proseso nito, iminungkahi n Sen. Risa Hontiveros | rbacnews",
+  "words": 186,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwfacebookcomphotofbid1463399222496212andsetpcb1463399675829500",
+  "slug": "httpswwwfacebookcomphotofbid1463399222496212andsetpcb1463399675829500",
+  "status": 200,
+  "title": "DSWD boosts livelihood in Orion with ₱20K aid for small entrepreneurs | rbacnews",
+  "words": 134,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwfacebookcomphotofbid1506116931552181andseta602294451934438",
+  "slug": "httpswwwfacebookcomphotofbid1506116931552181andseta602294451934438",
+  "status": 200,
+  "title": "SEC Director arestado sa umano’y extortion; isinailalim sa Preventive Suspension habang may imbestigasyon | rbacnews",
+  "words": 74,
+  "images": 4
+ },
+ {
+  "route": "/-httpswwwfacebookcomhouseofrepsphvideos1492500165608571",
+  "slug": "httpswwwfacebookcomhouseofrepsphvideos1492500165608571",
+  "status": 200,
+  "title": "House Committee on Justice Chair Luistro, itinangging tumanggap ng anumang pera kaugnay ng impeachment proceedings laban kay VP Sara | rbacnews",
+  "words": 211,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwfacebookcomwatchliverefwatchpermalinkandv2267198837435289",
+  "slug": "httpswwwfacebookcomwatchliverefwatchpermalinkandv2267198837435289",
+  "status": 200,
+  "title": "Leadership of Senate President Pro Tempore Win Gatchalian, recognized by the palace | rbacnews",
+  "words": 78,
+  "images": 4
+ },
+ {
+  "route": "/panukalang-batas-para-sa-mga-piece-rate-workers-isinusulong-ni-sen-raffy-tulfo",
+  "slug": "panukalang-batas-para-sa-mga-piece-rate-workers-isinusulong--eb9601f0",
+  "status": 200,
+  "title": "Panukalang batas para sa mga piece-rate workers, isinusulong ni Sen. Raffy Tulfo | rbacnews",
+  "words": 155,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwfacebookcomphotofbid1542935637190807andsetpcb1542935733857464",
+  "slug": "httpswwwfacebookcomphotofbid1542935637190807andsetpcb1542935733857464",
+  "status": 200,
+  "title": "Nearly 3,900 Bataan residents to gain temporary jobs under DOLE TUPAD Program | rbacnews",
+  "words": 150,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwdagovphphilippine-mangoes-off-to-toronto-canada-boost-marcos-export-market-expansionfbclidiwy2xjawspzehlehrua2flbqixmabicmlketfhm1pk",
+  "slug": "httpswwwdagovphphilippine-mangoes-off-to-toronto-canada-boos-196988da",
+  "status": 200,
+  "title": "PH sends first fresh Carabao Mango shipment to Canada, expands global market reach | rbacnews",
+  "words": 199,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwdagovphda-eyes-higher-nfa-buying-price-to-keep-farmers-plantingfbclidiwy2xjawsmqpjlehrua2flbqixmabicmlketfrvty3tjvkmddlbg5kt0phc3j0y",
+  "slug": "httpswwwdagovphda-eyes-higher-nfa-buying-price-to-keep-farme-d88f87c8",
+  "status": 200,
+  "title": "NFA itatakda ang mas mataas na buying price ng palay sa ₱22–₱27; layong palakasin ang kita ng mga magsasaka sa anihan | rbacnews",
+  "words": 132,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwfacebookcompermalinkphpstoryfbidpfbid02hqnhrrwqcltourrj8h16wdkncrjo2luc9t4uzszwcffsqcr1bhjrys1wlbcf2qz5landid100093680003467",
+  "slug": "httpswwwfacebookcompermalinkphpstoryfbidpfbid02hqnhrrwqcltou-f871f8ca",
+  "status": 200,
+  "title": "Philippine bid advances: Sablayan pushes UNESCO biosphere reserve designation at Paraguay session | rbacnews",
+  "words": 135,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwfacebookcomphotofbid1297180015889607andseta180844794189807",
+  "slug": "httpswwwfacebookcomphotofbid1297180015889607andseta180844794189807",
+  "status": 200,
+  "title": "Zamboanga RTC, hinatulan ang dalawang opisyal ng Silverion Livestock Trading Corporation sa kasong money laundering kaugnay ng ilegal investment solicitation | rbacnews",
+  "words": 171,
+  "images": 4
+ },
+ {
+  "route": "/httpfacebookcomdepartmentofeducationphpostspfbid02kafaxwyt6g5p4tr3o8ormxuhay7tsqxk3nstvezivswm29yrrqudreezzjhdqs7al",
+  "slug": "httpfacebookcomdepartmentofeducationphpostspfbid02kafaxwyt6g-2d405d00",
+  "status": 200,
+  "title": "DepEd: Teachers not required to shoulder costs for Brigada Eskwela; Govt funds to support school prep | rbacnews",
+  "words": 147,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwfacebookcomcaaphilippinespostspfbid02dkt5fbyfzb94b7ddgkn4jts9llchwfhwynnbsngk7zphhdknhim6qpoz8eensxzdl",
+  "slug": "httpswwwfacebookcomcaaphilippinespostspfbid02dkt5fbyfzb94b7d-19b97964",
+  "status": 200,
+  "title": "Panibagong OFW lounge, binuksan ng CAAP sa Zamboanga International Airport | rbacnews",
+  "words": 137,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwfacebookcomreel1816046176108420-",
+  "slug": "httpswwwfacebookcomreel1816046176108420",
+  "status": 200,
+  "title": "VP Sara, nakiisa sa ipinagdiwang na Araw ng Kagitingan sa Veterans Memorial Monument sa Davao City | rbacnews",
+  "words": 128,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwonenewspharticlesdoh-no-pinoy-infected-with-hantavirusfbclidiwy2xjawrosp9lehrua2flbqixmabicmlketfyaulyr3hmudhxcjmwumlyc3j0ywzhchbfawq",
+  "slug": "httpswwwonenewspharticlesdoh-no-pinoy-infected-with-hantavir-ef399ef8",
+  "status": 200,
+  "title": "38 Filipino crew na lulan ng MV Hondius, negatibo sa hantavirus – DOH | rbacnews",
+  "words": 136,
+  "images": 4
+ },
+ {
+  "route": "/httpsabogadocomphsc-carandang-ruling-shields-ombudsman-remulla-from-future-interference-says-wilfredo-garridofbclidiwy2xjawrnk85lehrua2flbqix",
+  "slug": "httpsabogadocomphsc-carandang-ruling-shields-ombudsman-remul-d1e339c1",
+  "status": 200,
+  "title": "SC ruling pinagtibay: Pangulo, walang kapangyarihang magtanggal ng Deputy Ombudsman, independensya ng ahensya, iginigiit | rbacnews",
+  "words": 206,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwdepedgovph20260508project-ligtas-ng-deped-inilunsad-ng-deped-para-sa-proteksyon-ng-mag-aaral-at-pamilya-laban-sa-sakunafbclidiwy2",
+  "slug": "httpswwwdepedgovph20260508project-ligtas-ng-deped-inilunsad--8b29dced",
+  "status": 200,
+  "title": "DepEd inilunsad ang Project LIGTAS+ para sa real-time monitoring ng mga paaralan tuwing may kalamidad | rbacnews",
+  "words": 150,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwfacebookcomportsauthorityphpostspfbid0fzjjr47eszzcdpvffsufxq79qzqjejleh2mghtbgm9wnjmiwdw97htkglhtw2wygl",
+  "slug": "httpswwwfacebookcomportsauthorityphpostspfbid0fzjjr47eszzcdp-55e6f762",
+  "status": 200,
+  "title": "1.PPA, nagbabala sa publiko kaugnay ng paggamit ng pangalan at logo ng ahensya sa online scam | rbacnews",
+  "words": 142,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwfacebookcomphotofbid122173773470717702andseta122106395066717702",
+  "slug": "httpswwwfacebookcomphotofbid122173773470717702andseta1221063-45e7ddf8",
+  "status": 200,
+  "title": "Pansamantalang Pagsasara ng mga Kalsada sa Puerto Galera sa Mayo 10, Ipatutupad para sa 1st Half Marathon Coastal Challenge | rbacnews",
+  "words": 132,
+  "images": 4
+ },
+ {
+  "route": "/peso60-b-pondo-ibinalik-sa-philhealth-para-sa-mas-pinalawak-na-serbisyong-pangkalusugan-pbbm",
+  "slug": "peso60-b-pondo-ibinalik-sa-philhealth-para-sa-mas-pinalawak--c9133680",
+  "status": 200,
+  "title": "₱60-B Pondo Ibinalik sa PhilHealth para sa Mas Pinalawak na Serbisyong Pangkalusugan — PBBM | rbacnews",
+  "words": 173,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwfacebookcomdotrphpostspfbid025crjdvnhvyrhv5kiydq28x8obve4nqjmhporvbw7qw3lza1whc64hfy54w5udtqql",
+  "slug": "httpswwwfacebookcomdotrphpostspfbid025crjdvnhvyrhv5kiydq28x8-a7720b86",
+  "status": 200,
+  "title": "Bagong PTB Port sa Lucena Quezon, malapit ng buksan sa publiko | rbacnews",
+  "words": 111,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwfacebookcomphotofbid1412000864277396andseta456526546491504",
+  "slug": "httpswwwfacebookcomphotofbid1412000864277396andseta456526546491504",
+  "status": 200,
+  "title": "Apat na Empleyado ng LTO San Jose District Office, Suspendido sa Isyu ng Umanong Korapsyon sa Occidental Mindoro | rbacnews",
+  "words": 138,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwfacebookcomrobinpadillaofficialpostspfbid0envslbv8mxb5yvvhqi2fnewps6adryjyj1uuhptjwfrttemffqzrkxq2utuqxhutl",
+  "slug": "httpswwwfacebookcomrobinpadillaofficialpostspfbid0envslbv8mx-6321de28",
+  "status": 200,
+  "title": "“TO BE FRANK, I AM NOT ON ANY SIDE BUT GOD’S SIDE” Robin Padilla, Iginiit ang Papel ng Minority Bloc Matapos Kuwestyunin ni Leila de Lima ang Pananaw sa Oposisyon | rbacnews",
+  "words": 246,
+  "images": 4
+ },
+ {
+  "route": "/gatchalian-urges-sss-gsis-to-extend-loans-for-members-to-acquire-e-vehicles-win-gatchalian-",
+  "slug": "gatchalian-urges-sss-gsis-to-extend-loans-for-members-to-acq-e955247e",
+  "status": 200,
+  "title": "Sen. Gatchalian, hinihimok ang SSS at GSIS na mabigay ng loan services sa mga miyembro para sa pagbili ng EVs | rbacnews",
+  "words": 150,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwfacebookcomphotofbid122200977620531052andseta122100269822531052",
+  "slug": "httpswwwfacebookcomphotofbid122200977620531052andseta1221002-a62a8cb0",
+  "status": 200,
+  "title": "Negros Occidental solon moves to declare Sen. Alan Cayetano persona non grata in 1st district LGUs | rbacnews",
+  "words": 119,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwfacebookcomphotofbid1419293093571636andseta226668519500772",
+  "slug": "httpswwwfacebookcomphotofbid1419293093571636andseta226668519500772",
+  "status": 200,
+  "title": "Soy sauce manufacturing facility sa San Fernando Pampanga, sinuspinde ng mga awtoridad | rbacnews",
+  "words": 167,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwfacebookcomphotofbid1297694905802650andseta412743590964457",
+  "slug": "httpswwwfacebookcomphotofbid1297694905802650andseta412743590964457",
+  "status": 200,
+  "title": "Sangguniang Panlungsod ng Calapan, nais suriin ang pasahe sa RORO at ibang shipping lines kasunod ng ilang rollback sa presyo ng krudo | rbacnews",
+  "words": 117,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwfacebookcomphilippinestarpostspfbid0htiqnjyprgogz4cykdxcra2zkkp3h7vworaexecgdzhchktcfvgysxo49xv3sv3el",
+  "slug": "httpswwwfacebookcomphilippinestarpostspfbid0htiqnjyprgogz4cy-8e1fd7d8",
+  "status": 200,
+  "title": "Quezon City RTC, ibinasura ang petisyon ni Mans Carpio na ipatigil ang impeachment proceedings laban sa asawang si VP Sara | rbacnews",
+  "words": 150,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwfacebookcomphotofbid1443117331332551andseta295125726131723",
+  "slug": "httpswwwfacebookcomphotofbid1443117331332551andseta295125726131723",
+  "status": 200,
+  "title": "COMELEC nagplaplano ng Special Elections sa Dasmariñas, Cavite sa Agosto 2026 matapos ang pagkakabakante ng pwesto ni Kiko Barzaga | rbacnews",
+  "words": 108,
+  "images": 4
+ },
+ {
+  "route": "/httpsabogadocomphvictims-dont-want-kaufman-exit-to-delay-duterte-trial-says-kristina-contifbclidiwy2xjawrrbx1lehrua2flbqixmqbzcnrjbmfwcf9pzba",
+  "slug": "httpsabogadocomphvictims-dont-want-kaufman-exit-to-delay-dut-291d75c2",
+  "status": 200,
+  "title": "Nicholas Kaufman, nagbitiw na bilang lead counsel ni dating Pang. Rodrigo Duterte | rbacnews",
+  "words": 166,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwfacebookcompcogovphvideos2267198837435289",
+  "slug": "httpswwwfacebookcompcogovphvideos2267198837435289",
+  "status": 200,
+  "title": "Anti-Political Dynasty Act, isinusulong ng administrasyon | rbacnews",
+  "words": 150,
+  "images": 4
+ },
+ {
+  "route": "/rollback-sa-presyo-ng-petrolyo-asahan-sa-susunod-na-linggo",
+  "slug": "rollback-sa-presyo-ng-petrolyo-asahan-sa-susunod-na-linggo",
+  "status": 200,
+  "title": "Rollback sa presyo ng petrolyo, asahan sa susunod na linggo | rbacnews",
+  "words": 94,
+  "images": 4
+ },
+ {
+  "route": "/senate-president-pro-tempore-sen-sher-gatchalian-ipinahayag-na-kaya-niyang-gawin-ang-mandato-ng-senate-president",
+  "slug": "senate-president-pro-tempore-sen-sher-gatchalian-ipinahayag--cdf5550b",
+  "status": 200,
+  "title": "Senate President Pro Tempore Sen. Sher Gatchalian ipinahayag na kaya niyang gawin ang mandato ng Senate President | rbacnews",
+  "words": 218,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwfacebookcomsharep1egu7xiddn-",
+  "slug": "httpswwwfacebookcomsharep1egu7xiddn",
+  "status": 200,
+  "title": "Pitong Pinoy Seafarers Sugatan sa Drone Attack sa Strait of Hormuz | rbacnews",
+  "words": 187,
+  "images": 4
+ },
+ {
+  "route": "/-httpsagriculturecomph20200103from-waste-to-wealth-developing-new-products-from-onion-leavesfbclidiwy2xjawrrftzlehrua2flbqixmabicmlketfxtx",
+  "slug": "httpsagriculturecomph20200103from-waste-to-wealth-developing-1d0eca28",
+  "status": 200,
+  "title": "DA, Pinag-aaralan ang Paggamit ng Onion Leaves upang mapakinabangan ang agicultural waste at mapataas ang kita ng mga magsasaka | rbacnews",
+  "words": 188,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwfacebookcomphotofbid1419002560261304andseta641397344688500",
+  "slug": "httpswwwfacebookcomphotofbid1419002560261304andseta641397344688500",
+  "status": 200,
+  "title": "Labi ng mga nasawi sa tinaguriang “Negros 19”, isinailalim sa autopsy ayon sa kahilingan ng pamilya ng mga biktima | rbacnews",
+  "words": 223,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwfacebookcomattytonyromanpostspfbid0egvyvumeyr5bz7fn2gvtugnybmpmlxnvrdshg4euwehkvbhfogu6akgqtancycutl",
+  "slug": "httpswwwfacebookcomattytonyromanpostspfbid0egvyvumeyr5bz7fn2-31bf63b3",
+  "status": 200,
+  "title": "DepEd, BPSU, lumagda sa isang MOA para sa scholarship program ng 50 non-teaching personnel mula sa SDO Bataan | rbacnews",
+  "words": 129,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwfacebookcomphotofbid1305521705104059andseta158126333176941",
+  "slug": "httpswwwfacebookcomphotofbid1305521705104059andseta158126333176941",
+  "status": 200,
+  "title": "Philippine Army, Itinangging May Pananakot sa Presensya ng mga Sundalo sa PUP Ragay Campus | rbacnews",
+  "words": 233,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwbbccomnewsarticlesc5yemxly0p0ofbclidiwy2xjawro6b5lehrua2flbqixmqbzcnrjbmfwcf9pzbaymjiwmzkxnzg4mjawodkyaaeev6zdhuxltcr6ktdwk4ycelcpja",
+  "slug": "httpswwwbbccomnewsarticlesc5yemxly0p0ofbclidiwy2xjawro6b5leh-e83ddf67",
+  "status": 200,
+  "title": "Isang UK national ang nasakote matapos mapatunayang bumili ng mga larawan, video at streams ng pang-aabuso sa mga batang babae sa Pilipinas | rbacnews",
+  "words": 176,
+  "images": 4
+ },
+ {
+  "route": "/-httpspcogovphnewsreleasespresident-marcos-appoints-dita-angara-mathay-as-secretary-of-the-department-of-tourism",
+  "slug": "httpspcogovphnewsreleasespresident-marcos-appoints-dita-anga-cd52bf5e",
+  "status": 200,
+  "title": "Dita Angara-Mathay, itinalaga bilang bagong Kalihim ng Department of Tourism | rbacnews",
+  "words": 83,
+  "images": 5
+ },
+ {
+  "route": "/httpswwwfacebookcomphotofbid1304841085079954andseta197604819136925",
+  "slug": "httpswwwfacebookcomphotofbid1304841085079954andseta197604819136925",
+  "status": 200,
+  "title": "Deadline para sa re-registration ng HOA na dating naka rehistro sa SEC o Home Insurance Guarantee Corporation (HICG) naka takda sa Hunyo 18, 2026 – DHSUD | rbacnews",
+  "words": 114,
+  "images": 4
+ },
+ {
+  "route": "/-httpsbusinessinquirernet588965philippine-govt-debt-hits-record-high-p18-49t-in-march",
+  "slug": "httpsbusinessinquirernet588965philippine-govt-debt-hits-reco-e3bebf4b",
+  "status": 200,
+  "title": "Kabuuang utang ng pamahalaan ng PIlipinas, umabot ng P18.49 trilyon – Bureau of Treasury | rbacnews",
+  "words": 137,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwfacebookcombncphlpostspfbid0dwgdcta7kz7qwwlhdpgfvwdytgnkqwqhh2e2mecayrzwd5fz1ac2hgpnhmfziguol",
+  "slug": "httpswwwfacebookcombncphlpostspfbid0dwgdcta7kz7qwwlhdpgfvwdy-2693a3c2",
+  "status": 200,
+  "title": "Mga Kongresista ng Batangas, Nagkaisa sa Pagkondena sa Alegasyon ni Rep. Leandro Leviste laban kay na Exec. Sec. Recto at Gov. Vilma Santos | rbacnews",
+  "words": 174,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwfacebookcomphotofbid977901504629550andseta116716844081358",
+  "slug": "httpswwwfacebookcomphotofbid977901504629550andseta116716844081358",
+  "status": 200,
+  "title": "Dalawang State Witness sa Napoles PDAF Cases, Kumontra sa Alegasyon ni Baligod sa umano’y “Selective Prosecution” sa pork barrel scam | rbacnews",
+  "words": 205,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwfacebookcomphotofbid1386979560127702andseta448435530648781",
+  "slug": "httpswwwfacebookcomphotofbid1386979560127702andseta448435530648781",
+  "status": 200,
+  "title": "Suplay ng kuryente sa Oriental Mindoro, Naibalik na sa normal | rbacnews",
+  "words": 119,
+  "images": 4
+ },
+ {
+  "route": "/reports-on-salaries-and-allowances-or-commission-on-audit-",
+  "slug": "reports-on-salaries-and-allowances-or-commission-on-audit",
+  "status": 200,
+  "title": "DOST Sec. Solidum, dating Justice Sec. Remulla, nanguna sa may pinakamataas na kabuuang kompensasyon sa inilabas na Report on Salaries and Allowances ng COA | rbacnews",
+  "words": 168,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwpnagovpharticles1274576",
+  "slug": "httpswwwpnagovpharticles1274576",
+  "status": 200,
+  "title": "BSP: Foreign reserves ng Pilipinas nananatiling sapat sa kabila ng bahagyang pagbaba noong Abril | rbacnews",
+  "words": 219,
+  "images": 4
+ },
+ {
+  "route": "/httpspsagovphstatisticsfisheries-situationerfbclidiwy2xjawrqgs1lehrua2flbqixmabicmlketfocejynlprzez0owvuew5qc3j0ywzhchbfawqqmjiymdm5mtc4odiwm",
+  "slug": "httpspsagovphstatisticsfisheries-situationerfbclidiwy2xjawrq-ee38c512",
+  "status": 200,
+  "title": "PSA: Produksyon ng Pangisdaan sa Pilipinas Bumagsak ng 15.3% sa Unang Quarter ng 2026 | rbacnews",
+  "words": 273,
+  "images": 4
+ },
+ {
+  "route": "/httpspsagovphcontentgdp-grows-28-percent-first-quarter-2026fbclidiwy2xjawro4izlehrua2flbqixmabicmlketfyn3j4mzqxvdjutupyqm45c3j0ywzhchbfawqqmj",
+  "slug": "httpspsagovphcontentgdp-grows-28-percent-first-quarter-2026f-6b549ec2",
+  "status": 200,
+  "title": "Paglago ng Ekonomiya ng Pilipinas Bumagal sa 2.8% sa Unang Quarter ng 2026 — PSA | rbacnews",
+  "words": 167,
+  "images": 4
+ },
+ {
+  "route": "/215-kongresista-pabor-sa-impeachment-laban-kay-vp-sara-rep-terry-ridon",
+  "slug": "215-kongresista-pabor-sa-impeachment-laban-kay-vp-sara-rep-terry-ridon",
+  "status": 200,
+  "title": "215 kongresista, pabor sa impeachment laban kay VP Sara – Rep. Terry Ridon | rbacnews",
+  "words": 105,
+  "images": 4
+ },
+ {
+  "route": "/-httpswwwreuterscombusinesshealthcare-pharmaceuticalswho-reports-six-confirmed-hantavirus-cases-tied-spain-bound-cruise-2026-05-08utmcampai",
+  "slug": "httpswwwreuterscombusinesshealthcare-pharmaceuticalswho-repo-4627c093",
+  "status": 200,
+  "title": "WHO kinumpirma ang 6 na kaso ng hanatavirus sa isang cruise ship incident, Tatlo naiulat na nasawi | rbacnews",
+  "words": 176,
+  "images": 4
+ },
+ {
+  "route": "/ched-unifast-teacher-education-council-ilulunsad-ang-teacher-education-scholarship-program",
+  "slug": "ched-unifast-teacher-education-council-ilulunsad-ang-teacher-5c7d1640",
+  "status": 200,
+  "title": "CHED-UniFAST, Teacher Education Council, ilulunsad ang Teacher Education scholarship program | rbacnews",
+  "words": 110,
+  "images": 4
+ },
+ {
+  "route": "/magnitude-53-quake-jolts-parts-of-bicol-or-philippine-news-agency-",
+  "slug": "magnitude-53-quake-jolts-parts-of-bicol-or-philippine-news-agency",
+  "status": 200,
+  "title": "Magnitude 5.4 na Lindol yumanig sa Bicol Region; PHIVOLCS, nagbabala ng aftershocks at posibleng pinsala | rbacnews",
+  "words": 170,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwfacebookcomphotofbid1452222543608287andseta602294451934438",
+  "slug": "httpswwwfacebookcomphotofbid1452222543608287andseta602294451934438",
+  "status": 200,
+  "title": "Pagbabago sa presyo ng petrolyo, posibleng maramdaman sa susunod na linggo | rbacnews",
+  "words": 118,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwfacebookcomphotofbid1357078166471660andseta717714100408073",
+  "slug": "httpswwwfacebookcomphotofbid1357078166471660andseta717714100408073",
+  "status": 200,
+  "title": "Pasig RTC, pinayagan magpiyansa si Franco Mabanta at 4 pang akusado sa robbery-extortion case sa halagang ₱120K kada indibidwal | rbacnews",
+  "words": 118,
+  "images": 4
+ },
+ {
+  "route": "/httpsmgencomphmgen-energizes-toledo-bess-boosting-visayas-grid-stabilityfbclidiwy2xjawrrjrblehrua2flbqixmabicmlketfwsjdlm1y5vzboaff1a3ptc3j0y",
+  "slug": "httpsmgencomphmgen-energizes-toledo-bess-boosting-visayas-gr-c7b70f77",
+  "status": 200,
+  "title": "Meralco PowerGen Corporation, inilunsad ng Toledo Battery Energy Storage System (BESS) sa Cebu upang palakasin ang power grid sa Visayas | rbacnews",
+  "words": 174,
+  "images": 4
+ },
+ {
+  "route": "/httpswwwfacebookcomdmwphlpostspfbid02r9aspcmy2kcjxgyezemzhsbmdewcvqulkglop3m9p5pxmvnbkhazc3knbtvgk56rl",
+  "slug": "httpswwwfacebookcomdmwphlpostspfbid02r9aspcmy2kcjxgyezemzhsb-2b33ac31",
+  "status": 200,
+  "title": "20 Pilipinong biktima ng human trafficking sa Cambodia, ligtas na nakabalik ng bansa – DMW | rbacnews",
+  "words": 167,
+  "images": 4
+ }
+]

@@ -21,12 +21,25 @@ export default async function ShowsPage() {
   const [programs, slots] = await Promise.all([getProgramSummaries(), getOnAir()])
   const ordered = byAiringOrder(programs)
   const onAirSlug = slots.onAir?.program.slug
+  if (!ordered.length) {
+    return (
+      <div className="bg-night text-white" data-surface="night">
+        <div className="site-container py-10 md:py-14">
+          <h1 className="headline border-b border-night-rule pb-4 text-[56px] leading-[0.9] md:text-[120px]">Shows</h1>
+          <p className="lead-text mt-8 max-w-xl text-night-soft">The programme schedule has not been published yet. In the meantime, RBAC News streams live on YouTube.</p>
+          <a href="/live" className="btn-live mt-8">
+            Watch live
+          </a>
+        </div>
+      </div>
+    )
+  }
   return (
     <div className="bg-night text-white" data-surface="night">
       <div className="site-container py-10 md:py-14">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-night-rule pb-4">
           <h1 className="headline text-[56px] leading-[0.9] md:text-[120px]">Shows</h1>
-          <p className="meta text-night-soft">{programs.length} programs · Monday to Saturday, 6 AM to 10 PM</p>
+          <p className="meta text-night-soft">{programs.length} programs</p>
         </div>
         <div className="mt-8 max-w-xl">
           <OnAirWidget onAir={slots.onAir} next={slots.next} />

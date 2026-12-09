@@ -1,0 +1,1222 @@
+{
+ "route": "/",
+ "status": 200,
+ "title": "home | rbacnews",
+ "description": "Stay informed with rbacnews, latest news, inspiring stories, and engaging entertainment tailored for your everyday life.",
+ "ogTitle": "home | rbacnews",
+ "ogImage": null,
+ "canonical": "https://rbacnews.com/",
+ "lang": "en",
+ "headings": [
+  {
+   "tag": "h3",
+   "text": "PH sends first fresh Carabao Mango shipment to Canada, expands global market reach"
+  },
+  {
+   "tag": "h3",
+   "text": "Nearly 3,900 Bataan residents to gain temporary jobs under DOLE TUPAD Program"
+  },
+  {
+   "tag": "h3",
+   "text": "Magnitude 5.4 na Lindol yumanig sa Bicol Region; PHIVOLCS, nagbabala ng aftershocks at posibleng pinsala"
+  },
+  {
+   "tag": "h3",
+   "text": "DepEd: Teachers not required to shoulder costs for Brigada Eskwela; Govt funds to support school prep"
+  },
+  {
+   "tag": "h3",
+   "text": "Welcome to RBAC News"
+  },
+  {
+   "tag": "h6",
+   "text": "\""
+  },
+  {
+   "tag": "h3",
+   "text": "Our Services"
+  },
+  {
+   "tag": "h6",
+   "text": "Online radio advertisement"
+  },
+  {
+   "tag": "h6",
+   "text": "Entertainment"
+  },
+  {
+   "tag": "h6",
+   "text": "Documentaries"
+  },
+  {
+   "tag": "h4",
+   "text": "Stay Connected"
+  },
+  {
+   "tag": "h5",
+   "text": "Contact"
+  }
+ ],
+ "text": "Home\nNews\nEntertainment\nSports\nAbout Us\nWatch Live!\nNEWS\nPH sends first fresh Carabao Mango shipment to Canada, expands global market reach\n1 min read\nNEWS\nNearly 3,900 Bataan residents to gain temporary jobs under DOLE TUPAD Program\n1 min read\nNEWS\nMagnitude 5.4 na Lindol yumanig sa Bicol Region; PHIVOLCS, nagbabala ng aftershocks at posibleng pinsala\n1 min read\nNEWS\nDepEd: Teachers not required to shoulder costs for Brigada Eskwela; Govt funds to support school prep\n1 min read\n1\n2\n3\n4\n15\nWelcome to RBAC News\nRabino Broadcasting and Advertising Corporation (RBAC), established on February 24, 2025, is a dynamic media and marketing company dedicated to delivering innovative broadcasting solutions and impactful advertising campaigns. With a focus on creativity, audience engagement, and strategic communication, RBAC provides a full spectrum of services including radio and digital broadcasting, content production, and brand marketing.\n\"\nMessage Us\nOur Services\nBringing you news, entertainment, and stories that matter every day.\nOnline radio advertisement\nEntertainment\nEnjoy shows, movies, and music that brighten your day.\nIn-depth documentaries that tell powerful stories from real lives.\nDocumentaries\nOnline Radio Program,· Online Radio Advertising,· Digital Advertising,· Public Relations and Media Support,· Corporate & Government Information Campaigns\nStay Connected\nYour Email\nSend\nGet the latest news and updates from rbacnews\nContact\nReach us anytime for questions or support.\nEMAIL\nPHONE\nrbacorp2025@gmail.com\n047-643-0239\nYour Email\nSend\n© 2025. All rights reserved.",
+ "images": [
+  {
+   "src": "https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=768,fit=crop/e5FVV2HVe5Ix6G5A/chatgpt_image_apr_16__2026__01_13_46_am-removebg-preview-lTSnsvcSCRCFtoR7.png",
+   "alt": "rbacnews logo",
+   "natural": [
+    768,
+    432
+   ],
+   "box": [
+    215,
+    122
+   ]
+  },
+  {
+   "src": "https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=768,fit=crop/e5FVV2HVe5Ix6G5A/chatgpt_image_apr_16__2026__01_13_46_am-removebg-preview-lTSnsvcSCRCFtoR7.png",
+   "alt": "rbacnews logo",
+   "natural": [
+    768,
+    432
+   ],
+   "box": [
+    0,
+    0
+   ]
+  },
+  {
+   "src": "https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=1440,fit=crop/e5FVV2HVe5Ix6G5A/6289630987251552207-1-rJ3nCDC81JIzo5Vr.jpg",
+   "alt": "black and white bed linen",
+   "natural": [
+    1440,
+    810
+   ],
+   "box": [
+    1440,
+    900
+   ]
+  },
+  {
+   "src": "https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=1920,h=1152,fit=crop/e5FVV2HVe5Ix6G5A/5.1-eucMxCqlqlgO289W.jpg",
+   "alt": "",
+   "natural": [
+    1280,
+    905
+   ],
+   "box": [
+    306,
+    184
+   ]
+  },
+  {
+   "src": "https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=1920,h=1152,fit=crop/e5FVV2HVe5Ix6G5A/3.1-e1OJOv3uJ28cVcED.jpg",
+   "alt": "",
+   "natural": [
+    1280,
+    1073
+   ],
+   "box": [
+    306,
+    184
+   ]
+  },
+  {
+   "src": "https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=1920,h=1152,fit=crop/e5FVV2HVe5Ix6G5A/2.1-NLRH5UObqF7pvM4R.jpg",
+   "alt": "",
+   "natural": [
+    1280,
+    1073
+   ],
+   "box": [
+    306,
+    184
+   ]
+  },
+  {
+   "src": "https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=1920,h=1152,fit=crop/e5FVV2HVe5Ix6G5A/1.1-lpO2OIlaDjwr0gHF.jpg",
+   "alt": "",
+   "natural": [
+    1280,
+    1073
+   ],
+   "box": [
+    306,
+    184
+   ]
+  },
+  {
+   "src": "https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=768,h=690,fit=crop/e5FVV2HVe5Ix6G5A/rbac-I2yjmMxGHb43TZBM.jpg",
+   "alt": "",
+   "natural": [
+    709,
+    637
+   ],
+   "box": [
+    606,
+    544
+   ]
+  },
+  {
+   "src": "https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=375,h=430,fit=crop/e5FVV2HVe5Ix6G5A/rbac-I2yjmMxGHb43TZBM.jpg",
+   "alt": "",
+   "natural": [
+    0,
+    0
+   ],
+   "box": [
+    0,
+    0
+   ]
+  },
+  {
+   "src": "https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=768,h=507,fit=crop/e5FVV2HVe5Ix6G5A/advertisement-DdRpJf67o73RjY4Z.jpg",
+   "alt": "",
+   "natural": [
+    468,
+    309
+   ],
+   "box": [
+    400,
+    264
+   ]
+  },
+  {
+   "src": "https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=375,h=302,fit=crop/e5FVV2HVe5Ix6G5A/advertisement-DdRpJf67o73RjY4Z.jpg",
+   "alt": "",
+   "natural": [
+    0,
+    0
+   ],
+   "box": [
+    0,
+    0
+   ]
+  },
+  {
+   "src": "https://images.unsplash.com/photo-1694811751194-21e26c4f2124?auto=format&fit=crop&w=400&h=304",
+   "alt": "A vibrant stage with performers and colorful lights during a live entertainment show.",
+   "natural": [
+    400,
+    304
+   ],
+   "box": [
+    400,
+    304
+   ]
+  },
+  {
+   "src": "https://images.unsplash.com/photo-1694811751194-21e26c4f2124?auto=format&fit=crop&w=328&h=264",
+   "alt": "A vibrant stage with performers and colorful lights during a live entertainment show.",
+   "natural": [
+    0,
+    0
+   ],
+   "box": [
+    0,
+    0
+   ]
+  },
+  {
+   "src": "https://images.unsplash.com/photo-1545419629-7e9bf4ef8d77?auto=format&fit=crop&w=400&h=304",
+   "alt": "A close-up of a camera filming a heartfelt documentary interview.",
+   "natural": [
+    400,
+    304
+   ],
+   "box": [
+    400,
+    304
+   ]
+  },
+  {
+   "src": "https://images.unsplash.com/photo-1545419629-7e9bf4ef8d77?auto=format&fit=crop&w=328&h=252",
+   "alt": "A close-up of a camera filming a heartfelt documentary interview.",
+   "natural": [
+    0,
+    0
+   ],
+   "box": [
+    0,
+    0
+   ]
+  }
+ ],
+ "backgrounds": [],
+ "links": [
+  {
+   "href": "https://rbacnews.com/",
+   "text": ""
+  },
+  {
+   "href": "https://rbacnews.com/",
+   "text": "Home"
+  },
+  {
+   "href": "https://rbacnews.com/news",
+   "text": "News"
+  },
+  {
+   "href": "https://rbacnews.com/entertainment",
+   "text": "Entertainment"
+  },
+  {
+   "href": "https://rbacnews.com/sports",
+   "text": "Sports"
+  },
+  {
+   "href": "https://rbacnews.com/about-us",
+   "text": "About Us"
+  },
+  {
+   "href": "https://www.facebook.com/",
+   "text": ""
+  },
+  {
+   "href": "https://www.instagram.com/",
+   "text": ""
+  },
+  {
+   "href": "https://www.linkedin.com/",
+   "text": ""
+  },
+  {
+   "href": "https://www.twitter.com/",
+   "text": ""
+  },
+  {
+   "href": "https://www.youtube.com/@rbacnews",
+   "text": "Watch Live!"
+  },
+  {
+   "href": "https://rbacnews.com/httpswwwdagovphphilippine-mangoes-off-to-toronto-canada-boost-marcos-export-market-expansionfbclidiwy2xjawspzehlehrua2flbqixmabicmlketfhm1pk",
+   "text": ""
+  },
+  {
+   "href": "https://rbacnews.com/httpswwwdagovphphilippine-mangoes-off-to-toronto-canada-boost-marcos-export-market-expansionfbclidiwy2xjawspzehlehrua2flbqixmabicmlketfhm1pk",
+   "text": "PH sends first fresh Carabao Mango shipment to Canada, expands global market reach\n1 min read"
+  },
+  {
+   "href": "https://rbacnews.com/httpswwwfacebookcomphotofbid1542935637190807andsetpcb1542935733857464",
+   "text": ""
+  },
+  {
+   "href": "https://rbacnews.com/httpswwwfacebookcomphotofbid1542935637190807andsetpcb1542935733857464",
+   "text": "Nearly 3,900 Bataan residents to gain temporary jobs under DOLE TUPAD Program\n1 min read"
+  },
+  {
+   "href": "https://rbacnews.com/magnitude-53-quake-jolts-parts-of-bicol-or-philippine-news-agency-",
+   "text": ""
+  },
+  {
+   "href": "https://rbacnews.com/magnitude-53-quake-jolts-parts-of-bicol-or-philippine-news-agency-",
+   "text": "Magnitude 5.4 na Lindol yumanig sa Bicol Region; PHIVOLCS, nagbabala ng aftershocks at posibleng pinsala\n1 min read"
+  },
+  {
+   "href": "https://rbacnews.com/httpfacebookcomdepartmentofeducationphpostspfbid02kafaxwyt6g5p4tr3o8ormxuhay7tsqxk3nstvezivswm29yrrqudreezzjhdqs7al",
+   "text": ""
+  },
+  {
+   "href": "https://rbacnews.com/httpfacebookcomdepartmentofeducationphpostspfbid02kafaxwyt6g5p4tr3o8ormxuhay7tsqxk3nstvezivswm29yrrqudreezzjhdqs7al",
+   "text": "DepEd: Teachers not required to shoulder costs for Brigada Eskwela; Govt funds to support school prep\n1 min read"
+  },
+  {
+   "href": "https://tiktok.com/",
+   "text": ""
+  },
+  {
+   "href": "https://x.com/",
+   "text": ""
+  },
+  {
+   "href": "mailto:rbacorp2025@gmail.com",
+   "text": "rbacorp2025@gmail.com"
+  }
+ ],
+ "iframes": [],
+ "jsonLd": [
+  "{\"@context\":\"https://schema.org/\",\"name\":\"rbacnews\",\"url\":\"https://rbacnews.com\",\"description\":\"Stay informed with rbacnews, latest news, inspiring stories, and engaging entertainment tailored for your everyday life.\",\"inLanguage\":\"en\",\"keywords\":[\"news\",\"entertainment\"],\"@type\":\"WebSite\"}"
+ ],
+ "height": 4128,
+ "styles": {
+  "body": {
+   "background": "rgba(0, 0, 0, 0)",
+   "color": "rgb(29, 30, 32)",
+   "font": "\"DM Sans\", sans-serif"
+  },
+  "backgrounds": [
+   {
+    "value": "rgb(255, 255, 255)",
+    "weight": 2857030
+   },
+   {
+    "value": "rgb(26, 34, 54)",
+    "weight": 1908000
+   },
+   {
+    "value": "rgb(29, 30, 32)",
+    "weight": 1296000
+   },
+   {
+    "value": "rgba(222, 28, 28, 0)",
+    "weight": 10864
+   },
+   {
+    "value": "rgba(255, 255, 255, 0)",
+    "weight": 10864
+   },
+   {
+    "value": "rgb(0, 0, 0)",
+    "weight": 6180
+   },
+   {
+    "value": "rgb(44, 58, 89)",
+    "weight": 5586
+   }
+  ],
+  "text": [
+   {
+    "value": "rgb(86, 88, 94)",
+    "weight": 697
+   },
+   {
+    "value": "rgb(0, 0, 0)",
+    "weight": 449
+   },
+   {
+    "value": "rgb(255, 255, 255)",
+    "weight": 229
+   },
+   {
+    "value": "rgb(13, 20, 26)",
+    "weight": 88
+   },
+   {
+    "value": "rgb(29, 30, 32)",
+    "weight": 65
+   },
+   {
+    "value": "rgb(212, 8, 8)",
+    "weight": 10
+   },
+   {
+    "value": "rgb(103, 61, 230)",
+    "weight": 1
+   }
+  ],
+  "borders": [
+   {
+    "value": "rgb(184, 192, 204)",
+    "weight": 878
+   },
+   {
+    "value": "rgb(212, 8, 8)",
+    "weight": 388
+   }
+  ],
+  "fonts": [
+   {
+    "value": "\"Arial Narrow\" | 16px | 400 | lh 24px | ls normal | none",
+    "weight": 374
+   },
+   {
+    "value": "Outfit, sans-serif | 24px | 700 | lh 31.2px | ls normal | none",
+    "weight": 364
+   },
+   {
+    "value": "Inter, sans-serif | 16px | 400 | lh 24px | ls normal | none",
+    "weight": 278
+   },
+   {
+    "value": "Inter | 16px | 400 | lh 24px | ls normal | none",
+    "weight": 149
+   },
+   {
+    "value": "Inter, sans-serif | 14px | 400 | lh 18.2px | ls normal | none",
+    "weight": 70
+   },
+   {
+    "value": "Inter, sans-serif | 16px | 400 | lh 20.8px | ls normal | none",
+    "weight": 56
+   },
+   {
+    "value": "\"Arial Narrow\" | 16px | 900 | lh 24px | ls normal | none",
+    "weight": 54
+   },
+   {
+    "value": "Outfit, sans-serif | 18px | 900 | lh 23.4px | ls normal | none",
+    "weight": 52
+   },
+   {
+    "value": "Arial | 16px | 400 | lh 24px | ls normal | none",
+    "weight": 33
+   },
+   {
+    "value": "Outfit, sans-serif | 48px | 600 | lh 62.4px | ls normal | none",
+    "weight": 32
+   },
+   {
+    "value": "Inter, sans-serif | 16px | 500 | lh normal | ls normal | none",
+    "weight": 21
+   },
+   {
+    "value": "Outfit, sans-serif | 40px | 600 | lh 52px | ls normal | none",
+    "weight": 14
+   },
+   {
+    "value": "Inter, sans-serif | 14px | 400 | lh 21px | ls normal | none",
+    "weight": 10
+   },
+   {
+    "value": "Inter, sans-serif | 14px | 900 | lh 21px | ls normal | uppercase",
+    "weight": 10
+   },
+   {
+    "value": "Outfit, sans-serif | 26px | 600 | lh 33.8px | ls normal | none",
+    "weight": 7
+   },
+   {
+    "value": "\"DM Sans\", sans-serif | 10px | 400 | lh 16px | ls normal | none",
+    "weight": 5
+   },
+   {
+    "value": "Inter, sans-serif | 16px | 400 | lh normal | ls normal | none",
+    "weight": 4
+   },
+   {
+    "value": "Inter, sans-serif | 14px | 400 | lh normal | ls normal | none",
+    "weight": 4
+   },
+   {
+    "value": "\"DM Sans\", sans-serif | 10px | 500 | lh 16px | ls normal | none",
+    "weight": 1
+   },
+   {
+    "value": "Outfit, sans-serif | 48px | 900 | lh 62.4px | ls normal | none",
+    "weight": 1
+   }
+  ],
+  "rootVars": {
+   "--color-meteorite-dark": "#2f1c6a",
+   "--color-meteorite-dark-2": "#1f1346",
+   "--color-meteorite": "#8c85ff",
+   "--color-meteorite-light": "#d5dfff",
+   "--color-primary-dark": "#5025d1",
+   "--color-primary": "#673de6",
+   "--color-primary-light": "#ebe4ff",
+   "--color-primary-charts": "#b39ef3",
+   "--color-danger-dark": "#d63163",
+   "--color-danger": "#fc5185",
+   "--color-danger-light": "#ffe8ef",
+   "--color-danger-charts": "#fea8c2",
+   "--color-warning-dark": "#fea419",
+   "--color-warning-dark-2": "#9f6000",
+   "--color-warning-charts": "#ffd28c",
+   "--color-warning": "#ffcd35",
+   "--color-warning-light": "#fff8e2",
+   "--color-success-dark": "#008361",
+   "--color-success": "#00b090",
+   "--color-success-light": "#def4f0",
+   "--color-dark": "#1d1e20",
+   "--color-black": "#18181a",
+   "--color-gray-dark": "#36344d",
+   "--color-gray": "#727586",
+   "--color-gray-border": "#dadce0",
+   "--color-gray-light": "#f2f3f6",
+   "--color-light": "#fff",
+   "--color-azure": "#357df9",
+   "--color-azure-light": "#e3ebf9",
+   "--color-azure-dark": "#265ab2",
+   "--color-indigo": "#6366f1",
+   "--color-neutral-200": "#d8dae0",
+   "--max-width-description": "600px",
+   "--dp-common-transition": "all .1s ease-in",
+   "--dp-menu-padding": "6px 8px",
+   "--dp-animation-duration": ".1s",
+   "--dp-menu-appear-transition-timing": "cubic-bezier(.4, 0, 1, 1)",
+   "--dp-transition-timing": "ease-out",
+   "--dp-action-row-transtion": "all .2s ease-in",
+   "--dp-font-family": "-apple-system, blinkmacsystemfont, \"Segoe UI\", roboto, oxygen, ubuntu, cantarell, \"Open Sans\", \"Helvetica Neue\", sans-serif",
+   "--dp-border-radius": "4px",
+   "--dp-cell-border-radius": "4px",
+   "--dp-transition-length": "22px",
+   "--dp-transition-timing-general": ".1s",
+   "--dp-button-height": "35px",
+   "--dp-month-year-row-height": "35px",
+   "--dp-month-year-row-button-size": "25px",
+   "--dp-button-icon-height": "20px",
+   "--dp-calendar-wrap-padding": "0 5px",
+   "--dp-cell-size": "35px",
+   "--dp-cell-padding": "5px",
+   "--dp-common-padding": "10px",
+   "--dp-input-icon-padding": "35px",
+   "--dp-input-padding": "6px 30px 6px 12px",
+   "--dp-menu-min-width": "260px",
+   "--dp-action-buttons-padding": "1px 6px",
+   "--dp-row-margin": "5px 0",
+   "--dp-calendar-header-cell-padding": ".5rem",
+   "--dp-multi-calendars-spacing": "10px",
+   "--dp-overlay-col-padding": "3px",
+   "--dp-time-inc-dec-button-size": "32px",
+   "--dp-font-size": "1rem",
+   "--dp-preview-font-size": ".8rem",
+   "--dp-time-font-size": "2rem",
+   "--dp-action-button-height": "22px",
+   "--dp-action-row-padding": "8px",
+   "--cc-font-family": "-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\",\"Segoe UI Symbol\"",
+   "--cc-modal-border-radius": ".5rem",
+   "--cc-btn-border-radius": ".4rem",
+   "--cc-modal-transition-duration": ".25s",
+   "--cc-link-color": "var(--cc-btn-primary-bg)",
+   "--cc-modal-margin": "1rem",
+   "--cc-z-index": "2147480000",
+   "--cc-bg": "#fff",
+   "--cc-primary-color": "#2c2f31",
+   "--cc-secondary-color": "#5e6266",
+   "--cc-btn-primary-bg": "#30363c",
+   "--cc-btn-primary-color": "#fff",
+   "--cc-btn-primary-border-color": "var(--cc-btn-primary-bg)",
+   "--cc-btn-primary-hover-bg": "#000",
+   "--cc-btn-primary-hover-color": "#fff",
+   "--cc-btn-primary-hover-border-color": "var(--cc-btn-primary-hover-bg)",
+   "--cc-btn-secondary-bg": "#eaeff2",
+   "--cc-btn-secondary-color": "var(--cc-primary-color)",
+   "--cc-btn-secondary-border-color": "var(--cc-btn-secondary-bg)",
+   "--cc-btn-secondary-hover-bg": "#d4dae0",
+   "--cc-btn-secondary-hover-color": "#000",
+   "--cc-btn-secondary-hover-border-color": "#d4dae0",
+   "--cc-separator-border-color": "#f0f4f7",
+   "--cc-toggle-on-bg": "var(--cc-btn-primary-bg)",
+   "--cc-toggle-off-bg": "#667481",
+   "--cc-toggle-on-knob-bg": "#fff",
+   "--cc-toggle-off-knob-bg": "var(--cc-toggle-on-knob-bg)",
+   "--cc-toggle-enabled-icon-color": "var(--cc-bg)",
+   "--cc-toggle-disabled-icon-color": "var(--cc-bg)",
+   "--cc-toggle-readonly-bg": "#d5dee2",
+   "--cc-toggle-readonly-knob-bg": "#fff",
+   "--cc-toggle-readonly-knob-icon-color": "var(--cc-toggle-readonly-bg)",
+   "--cc-section-category-border": "var(--cc-cookie-category-block-bg)",
+   "--cc-cookie-category-block-bg": "#f0f4f7",
+   "--cc-cookie-category-block-border": "#f0f4f7",
+   "--cc-cookie-category-block-hover-bg": "#e9eff4",
+   "--cc-cookie-category-block-hover-border": "#e9eff4",
+   "--cc-cookie-category-expanded-block-bg": "transparent",
+   "--cc-cookie-category-expanded-block-hover-bg": "#dee4e9",
+   "--cc-overlay-bg": "#000000a6",
+   "--cc-webkit-scrollbar-bg": "var(--cc-section-category-border)",
+   "--cc-webkit-scrollbar-hover-bg": "var(--cc-btn-primary-hover-bg)",
+   "--cc-footer-bg": "var(--cc-btn-secondary-bg)",
+   "--cc-footer-color": "var(--cc-secondary-color)",
+   "--cc-footer-border-color": "#e4eaed",
+   "--cc-pm-toggle-border-radius": "4em"
+  },
+  "samples": [
+   {
+    "tag": "a",
+    "text": "Home",
+    "color": "rgb(13, 20, 26)",
+    "font": "Inter, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "a",
+    "text": "News",
+    "color": "rgb(13, 20, 26)",
+    "font": "Inter, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "a",
+    "text": "Entertainment",
+    "color": "rgb(13, 20, 26)",
+    "font": "Inter, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "a",
+    "text": "Sports",
+    "color": "rgb(13, 20, 26)",
+    "font": "Inter, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "a",
+    "text": "About Us",
+    "color": "rgb(13, 20, 26)",
+    "font": "Inter, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "a",
+    "text": "Watch Live!",
+    "color": "rgb(255, 255, 255)",
+    "font": "Inter, sans-serif",
+    "size": "16px",
+    "weight": "500",
+    "transform": "none",
+    "bg": "rgba(222, 28, 28, 0)"
+   },
+   {
+    "tag": "span",
+    "text": "NEWS",
+    "color": "rgb(0, 0, 0)",
+    "font": "Inter, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "h3",
+    "text": "PH sends first fresh Carabao Mango shipment to Canada, expands global market rea",
+    "color": "rgb(0, 0, 0)",
+    "font": "Outfit, sans-serif",
+    "size": "24px",
+    "weight": "700",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "span",
+    "text": "1 min read",
+    "color": "rgb(0, 0, 0)",
+    "font": "Inter, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "span",
+    "text": "NEWS",
+    "color": "rgb(0, 0, 0)",
+    "font": "Inter, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "h3",
+    "text": "Nearly 3,900 Bataan residents to gain temporary jobs under DOLE TUPAD Program",
+    "color": "rgb(0, 0, 0)",
+    "font": "Outfit, sans-serif",
+    "size": "24px",
+    "weight": "700",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "span",
+    "text": "1 min read",
+    "color": "rgb(0, 0, 0)",
+    "font": "Inter, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "span",
+    "text": "NEWS",
+    "color": "rgb(0, 0, 0)",
+    "font": "Inter, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "h3",
+    "text": "Magnitude 5.4 na Lindol yumanig sa Bicol Region; PHIVOLCS, nagbabala ng aftersho",
+    "color": "rgb(0, 0, 0)",
+    "font": "Outfit, sans-serif",
+    "size": "24px",
+    "weight": "700",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "span",
+    "text": "1 min read",
+    "color": "rgb(0, 0, 0)",
+    "font": "Inter, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "span",
+    "text": "NEWS",
+    "color": "rgb(0, 0, 0)",
+    "font": "Inter, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "h3",
+    "text": "DepEd: Teachers not required to shoulder costs for Brigada Eskwela; Govt funds t",
+    "color": "rgb(0, 0, 0)",
+    "font": "Outfit, sans-serif",
+    "size": "24px",
+    "weight": "700",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "span",
+    "text": "1 min read",
+    "color": "rgb(0, 0, 0)",
+    "font": "Inter, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "button",
+    "text": "1",
+    "color": "rgb(103, 61, 230)",
+    "font": "\"DM Sans\", sans-serif",
+    "size": "10px",
+    "weight": "500",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "button",
+    "text": "2",
+    "color": "rgb(0, 0, 0)",
+    "font": "\"DM Sans\", sans-serif",
+    "size": "10px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "button",
+    "text": "3",
+    "color": "rgb(0, 0, 0)",
+    "font": "\"DM Sans\", sans-serif",
+    "size": "10px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "button",
+    "text": "4",
+    "color": "rgb(0, 0, 0)",
+    "font": "\"DM Sans\", sans-serif",
+    "size": "10px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "button",
+    "text": "15",
+    "color": "rgb(0, 0, 0)",
+    "font": "\"DM Sans\", sans-serif",
+    "size": "10px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "h3",
+    "text": "Welcome to RBAC News",
+    "color": "rgb(29, 30, 32)",
+    "font": "Outfit, sans-serif",
+    "size": "48px",
+    "weight": "600",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "strong",
+    "text": "Rabino Broadcasting and Advertising Corporation (RBAC)",
+    "color": "rgb(86, 88, 94)",
+    "font": "\"Arial Narrow\"",
+    "size": "16px",
+    "weight": "900",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "span",
+    "text": ", established on February 24, 2025, is a dynamic media and marketing company ded",
+    "color": "rgb(86, 88, 94)",
+    "font": "\"Arial Narrow\"",
+    "size": "16px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "strong",
+    "text": "\"",
+    "color": "rgb(13, 20, 26)",
+    "font": "Outfit, sans-serif",
+    "size": "48px",
+    "weight": "900",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "a",
+    "text": "Message Us",
+    "color": "rgb(212, 8, 8)",
+    "font": "Inter, sans-serif",
+    "size": "16px",
+    "weight": "500",
+    "transform": "none",
+    "bg": "rgba(255, 255, 255, 0)"
+   },
+   {
+    "tag": "h3",
+    "text": "Our Services",
+    "color": "rgb(255, 255, 255)",
+    "font": "Outfit, sans-serif",
+    "size": "48px",
+    "weight": "600",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "p",
+    "text": "Bringing you news, entertainment, and stories that matter every day.",
+    "color": "rgb(255, 255, 255)",
+    "font": "Inter, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "strong",
+    "text": "Online radio advertisement",
+    "color": "rgb(13, 20, 26)",
+    "font": "Outfit, sans-serif",
+    "size": "18px",
+    "weight": "900",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "strong",
+    "text": "Entertainment",
+    "color": "rgb(13, 20, 26)",
+    "font": "Outfit, sans-serif",
+    "size": "18px",
+    "weight": "900",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "p",
+    "text": "Enjoy shows, movies, and music that brighten your day.",
+    "color": "rgb(86, 88, 94)",
+    "font": "Inter, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "p",
+    "text": "In-depth documentaries that tell powerful stories from real lives.",
+    "color": "rgb(86, 88, 94)",
+    "font": "Inter, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "strong",
+    "text": "Documentaries",
+    "color": "rgb(13, 20, 26)",
+    "font": "Outfit, sans-serif",
+    "size": "18px",
+    "weight": "900",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "span",
+    "text": "Online Radio Program,",
+    "color": "rgb(86, 88, 94)",
+    "font": "Inter",
+    "size": "16px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "span",
+    "text": "·",
+    "color": "rgb(86, 88, 94)",
+    "font": "Inter",
+    "size": "16px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "span",
+    "text": "Online Radio Advertising,",
+    "color": "rgb(86, 88, 94)",
+    "font": "Inter",
+    "size": "16px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "span",
+    "text": "·",
+    "color": "rgb(86, 88, 94)",
+    "font": "Inter",
+    "size": "16px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "span",
+    "text": "Digital Advertising,",
+    "color": "rgb(86, 88, 94)",
+    "font": "Inter",
+    "size": "16px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "span",
+    "text": "·",
+    "color": "rgb(86, 88, 94)",
+    "font": "Inter",
+    "size": "16px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "span",
+    "text": "Public Relations and Media Support,",
+    "color": "rgb(86, 88, 94)",
+    "font": "Inter",
+    "size": "16px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "span",
+    "text": "·",
+    "color": "rgb(86, 88, 94)",
+    "font": "Inter",
+    "size": "16px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "span",
+    "text": "Corporate & Government Information Campaigns",
+    "color": "rgb(86, 88, 94)",
+    "font": "Inter",
+    "size": "16px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "span",
+    "text": "Stay Connected",
+    "color": "rgb(0, 0, 0)",
+    "font": "Outfit, sans-serif",
+    "size": "40px",
+    "weight": "600",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "label",
+    "text": "Your Email",
+    "color": "rgb(0, 0, 0)",
+    "font": "Inter, sans-serif",
+    "size": "14px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "button",
+    "text": "Send",
+    "color": "rgb(255, 255, 255)",
+    "font": "Inter, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgb(0, 0, 0)"
+   },
+   {
+    "tag": "p",
+    "text": "Get the latest news and updates from rbacnews",
+    "color": "rgb(29, 30, 32)",
+    "font": "Inter, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "h5",
+    "text": "Contact",
+    "color": "rgb(255, 255, 255)",
+    "font": "Outfit, sans-serif",
+    "size": "26px",
+    "weight": "600",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "p",
+    "text": "Reach us anytime for questions or support.",
+    "color": "rgb(255, 255, 255)",
+    "font": "Inter, sans-serif",
+    "size": "14px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "strong",
+    "text": "Email",
+    "color": "rgb(255, 255, 255)",
+    "font": "Inter, sans-serif",
+    "size": "14px",
+    "weight": "900",
+    "transform": "uppercase",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "strong",
+    "text": "Phone",
+    "color": "rgb(255, 255, 255)",
+    "font": "Inter, sans-serif",
+    "size": "14px",
+    "weight": "900",
+    "transform": "uppercase",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "a",
+    "text": "rbacorp2025@gmail.com",
+    "color": "rgb(255, 255, 255)",
+    "font": "Arial",
+    "size": "16px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "em",
+    "text": "047-643-0239",
+    "color": "rgb(255, 255, 255)",
+    "font": "Arial",
+    "size": "16px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "label",
+    "text": "Your Email",
+    "color": "rgb(255, 255, 255)",
+    "font": "Inter, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "button",
+    "text": "Send",
+    "color": "rgb(255, 255, 255)",
+    "font": "Inter, sans-serif",
+    "size": "14px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgb(44, 58, 89)"
+   },
+   {
+    "tag": "p",
+    "text": "© 2025. All rights reserved.",
+    "color": "rgb(255, 255, 255)",
+    "font": "Inter, sans-serif",
+    "size": "14px",
+    "weight": "400",
+    "transform": "none",
+    "bg": "rgba(0, 0, 0, 0)"
+   }
+  ],
+  "buttons": [
+   {
+    "text": "Watch Live!",
+    "bg": "rgba(222, 28, 28, 0)",
+    "color": "rgb(255, 255, 255)",
+    "radius": "28px",
+    "border": "4px rgb(212, 8, 8)",
+    "padding": "0px",
+    "font": "16px/500"
+   },
+   {
+    "text": "Message Us",
+    "bg": "rgba(255, 255, 255, 0)",
+    "color": "rgb(212, 8, 8)",
+    "radius": "28px",
+    "border": "1px rgb(212, 8, 8)",
+    "padding": "0px",
+    "font": "16px/500"
+   },
+   {
+    "text": "Send",
+    "bg": "rgb(0, 0, 0)",
+    "color": "rgb(255, 255, 255)",
+    "radius": "50px",
+    "border": "0px rgb(0, 0, 0)",
+    "padding": "16px 40px",
+    "font": "16px/400"
+   },
+   {
+    "text": "Send",
+    "bg": "rgb(44, 58, 89)",
+    "color": "rgb(255, 255, 255)",
+    "radius": "50px",
+    "border": "0px rgb(13, 20, 26)",
+    "padding": "16px 40px",
+    "font": "14px/400"
+   }
+  ]
+ }
+}

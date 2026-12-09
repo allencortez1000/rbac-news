@@ -9,6 +9,9 @@ export interface ImageRef {
   credit?: string | null
   /** "16:9", "1:1", "3:2": the ratio the image was chosen for. */
   crop?: string | null
+  /** Pixel size of the file, when known. A picture taller than it is wide is shown whole, not cropped. */
+  width?: number | null
+  height?: number | null
 }
 
 export interface AuthorSummary {
@@ -68,6 +71,10 @@ export interface ArticleSummary {
   featured: boolean
   documentary: boolean
   type: ArticleType
+  /** The time of day is not known: show the date alone. */
+  dateOnly?: boolean
+  /** Where the newsroom took the story from, if it gave a link. */
+  sourceUrl?: string | null
 }
 
 export interface LiveUpdate {
@@ -161,6 +168,15 @@ export interface SiteSettings {
   socials: SocialLink[]
   packages: Package[]
   audienceStats: AudienceStat[]
+  /** The company's own words, from its official site. */
+  promise: string
+  metaDescription: string
+  about: { intro: string[]; mission: string; vision: string }
+  services: { list: string[]; cards: { title: string; text: string; image: { url: string; alt: string } }[] }
+  newsletter: { title: string; text: string }
+  contactLine: string
+  /** The breaking-news ticker on the home banner, as the official site has it. */
+  ticker?: { labels: string[]; items: string[] }
 }
 
 export interface ArticleQuery {

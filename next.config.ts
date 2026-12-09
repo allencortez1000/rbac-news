@@ -1,5 +1,6 @@
 import path from 'node:path'
 import type { NextConfig } from 'next'
+import legacyRedirects from './src/content/seed/redirects.json'
 
 const nextConfig: NextConfig = {
   // This folder is the project root, even if a parent folder has its own lockfile.
@@ -8,16 +9,19 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     '/api/og': ['./src/app/api/og/fonts/*.ttf', './public/brand/logo-white.svg'],
   },
-  // No floating dev badge: it would show up in the visual comparisons.
   devIndicators: false,
   images: {
-    // Images are served straight from Unsplash or the Sanity CDN, which resize on request.
+    // Story pictures are pre-sized files; Unsplash and the Sanity CDN resize on request.
     loader: 'custom',
     loaderFile: './src/lib/image-loader.ts',
     deviceSizes: [390, 640, 768, 1024, 1280, 1536, 1920],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
-    // Hero images use 62, everything else the default 72.
     qualities: [62, 72],
+  },
+  // Addresses of the posts on the official site (rbacnews.com), so its links and search results
+  // keep working when the domain points here.
+  async redirects() {
+    return legacyRedirects.map(({ source, destination }) => ({ source, destination, permanent: true }))
   },
 }
 

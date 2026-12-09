@@ -25,11 +25,11 @@ export default async function ContactPage() {
           size="xl"
           label="Contact"
           title="Talk to the newsroom."
-          intro="News tips, requests for coverage, program ideas or anything else. We read every message."
+          intro={site.contactLine}
         />
       </header>
 
-      <dl className="site-container grid grid-cols-1 border-l border-t border-rule sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="site-container grid grid-cols-1 border-l border-t border-rule sm:grid-cols-3">
         <div className="flex min-h-[180px] flex-col justify-between border-b border-r border-rule p-6">
           <dt className="kicker marker text-ink-soft">Email</dt>
           <dd className="mt-6">
@@ -46,12 +46,14 @@ export default async function ContactPage() {
             </a>
           </dd>
         </div>
+        {site.address && (
+          <div className="flex min-h-[180px] flex-col justify-between border-b border-r border-rule p-6">
+            <dt className="kicker marker text-ink-soft">Address</dt>
+            <dd className="mt-6 text-[20px] font-medium tracking-[-0.01em] text-ink">{site.address}</dd>
+          </div>
+        )}
         <div className="flex min-h-[180px] flex-col justify-between border-b border-r border-rule p-6">
-          <dt className="kicker marker text-ink-soft">Address</dt>
-          <dd className="mt-6 text-[20px] font-medium tracking-[-0.01em] text-ink">{site.address}</dd>
-        </div>
-        <div className="flex min-h-[180px] flex-col justify-between border-b border-r border-rule p-6">
-          <dt className="kicker marker text-ink-soft">Follow</dt>
+          <dt className="kicker marker text-ink-soft">Watch</dt>
           <dd>
             <ul className="mt-6 flex flex-wrap gap-2">
               {site.socials.map((social) => (
@@ -78,7 +80,7 @@ export default async function ContactPage() {
           kind="contact"
           label="Send a message"
           title="Got a story? Talk to RBAC."
-          intro="Get in touch and we will come back to you within one business day."
+          intro={site.contactLine}
         />
       </div>
 

@@ -4,8 +4,7 @@ import { ArrowButton } from '@/components/ui/ArrowButton'
 import { getArticles } from '@/lib/content'
 import { SITE_NAME } from '@/lib/site'
 
-const DESCRIPTION =
-  'News, entertainment and sports from Zambales, Bataan and the Philippines, plus live online radio from Rabino Broadcasting and Advertising Corporation.'
+const DESCRIPTION = 'Stay informed with RBAC News: latest news, inspiring stories, and engaging entertainment tailored for your everyday life.'
 
 export const metadata: Metadata = {
   title: { absolute: SITE_NAME },

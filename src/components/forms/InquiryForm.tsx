@@ -4,8 +4,6 @@ import { useId, useState, type ChangeEvent, type FormEvent, type InputHTMLAttrib
 import { trackEvent } from '@/lib/analytics'
 import { cx } from '@/lib/cx'
 
-const BUDGETS = ['Under ₱25,000', '₱25,000 – ₱75,000', '₱75,000 – ₱200,000', 'Over ₱200,000', 'Not sure yet']
-
 type Field = 'name' | 'company' | 'email' | 'phone' | 'budget' | 'message'
 type Values = Record<Field, string>
 type Errors = Partial<Record<Field | 'form', string>>
@@ -86,8 +84,7 @@ export function InquiryForm({ kind, initialMessage = '', className, tone = 'ligh
       <div role="status" className={cx('border-t pt-6', dark ? 'border-night-rule' : 'border-rule', className)}>
         <p className={cx('headline text-[36px] leading-[1.02]', dark ? 'text-white' : 'text-ink')}>Thank you, we’ve got it.</p>
         <p className={cx('mt-3', dark ? 'text-night-soft' : 'text-ink-soft')}>
-          {kind === 'advertise' ? 'A member of the RBAC sales team will reply within one business day.' : 'We read every message and reply within one business day.'}
-          {emailed ? '' : ' Your inquiry is saved in our system.'}
+          {emailed ? 'Your message has been sent to the RBAC team.' : 'Your message has been saved for the RBAC team.'}
         </p>
       </div>
     )
@@ -127,21 +124,6 @@ export function InquiryForm({ kind, initialMessage = '', className, tone = 'ligh
         {input('email', 'Email', { type: 'email', inputMode: 'email', autoComplete: 'email' }, true)}
         {input('phone', 'Phone', { type: 'tel', inputMode: 'tel', autoComplete: 'tel' })}
       </div>
-      {kind === 'advertise' && (
-        <div>
-          <label htmlFor={`${id}-budget`} className={labelClass}>
-            Budget range
-          </label>
-          <select id={`${id}-budget`} name="budget" value={values.budget} onChange={update('budget')} className={cx(fieldClass, 'h-14', dark && '[&>option]:text-ink')}>
-            <option value="">Select a range</option>
-            {BUDGETS.map((budget) => (
-              <option key={budget} value={budget}>
-                {budget}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
       <div>
         <label htmlFor={`${id}-message`} className={labelClass}>
           Message
@@ -187,7 +169,7 @@ export function InquiryForm({ kind, initialMessage = '', className, tone = 'ligh
             </svg>
           </span>
         </button>
-        <p className={cx('meta mt-3', dark ? 'text-night-soft' : 'text-ink-soft')}>We only use your details to reply. See our privacy policy.</p>
+        <p className={cx('meta mt-3', dark ? 'text-night-soft' : 'text-ink-soft')}>We only use your details to reply to you.</p>
       </div>
     </form>
   )

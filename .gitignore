@@ -32,3 +32,10 @@ tests/visual/__diff__/
 # OS
 .DS_Store
 Thumbs.db
+
+# capture of the official site (rbacnews.com): the page text and the scripts stay in git,
+# the raw HTML, screenshots and original pictures do not
+reference/official/html/
+reference/official/screens/
+reference/official/images/
+reference/official/contact-sheet.jpg

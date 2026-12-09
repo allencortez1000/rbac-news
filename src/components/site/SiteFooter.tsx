@@ -4,7 +4,7 @@ import type { SiteSettings } from '@/lib/content/types'
 import { Logo } from '../ui/Logo'
 import { SocialIcon, socialLabel } from '../ui/SocialIcon'
 
-const SECTION_LINKS = [
+export const SECTION_LINKS = [
   { label: 'News', href: '/news' },
   { label: 'Entertainment', href: '/entertainment' },
   { label: 'Sports', href: '/sports' },
@@ -29,7 +29,7 @@ function longDate(ymd: string): string {
   return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${ymd}T00:00:00Z`))
 }
 
-export function SiteFooter({ site }: { site: SiteSettings }) {
+export function SiteFooter({ site, sections }: { site: SiteSettings; sections: { label: string; href: string }[] }) {
   return (
     <footer className="bg-coal text-white" data-surface="night">
       <div className="site-container pb-10 pt-20 md:pt-28">
@@ -60,7 +60,7 @@ export function SiteFooter({ site }: { site: SiteSettings }) {
             <nav aria-label="Sections" className="border-l-[3px] border-night-rule">
               <h2 className={headingClass}>Sections</h2>
               <ul className="mt-3 px-4">
-                {SECTION_LINKS.map((l) => (
+                {sections.map((l) => (
                   <li key={l.href}>
                     <Link className={linkClass} href={l.href}>
                       {l.label}
@@ -99,7 +99,7 @@ export function SiteFooter({ site }: { site: SiteSettings }) {
                     {site.phone}
                   </a>
                 </li>
-                <li className="pt-2 text-[15px] text-night-soft">{site.address}</li>
+                {site.address && <li className="pt-2 text-[15px] text-night-soft">{site.address}</li>}
               </ul>
             </div>
           </div>
@@ -109,7 +109,8 @@ export function SiteFooter({ site }: { site: SiteSettings }) {
             © {currentTime().getFullYear()} {site.legalName}
           </p>
           <p className="meta text-night-soft">
-            Established {longDate(site.foundingDate)} / {site.address}
+            Established {longDate(site.foundingDate)}
+            {site.address && ` / ${site.address}`}
           </p>
         </div>
       </div>

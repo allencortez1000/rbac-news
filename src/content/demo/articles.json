@@ -1,0 +1,2684 @@
+[
+  {
+    "_id": "article-signal-no-2-storm",
+    "title": "Signal No. 2 raised over Zambales and Bataan as tropical storm nears Luzon",
+    "slug": "signal-no-2-raised-zambales-bataan-tropical-storm",
+    "section": "news",
+    "kicker": "Weather",
+    "dek": "Classes and government work are suspended on Friday. Coastal barangays in San Antonio and Subic have begun pre-emptive evacuation.",
+    "heroImage": {
+      "url": "https://images.unsplash.com/photo-1527482797697-8795b05a13fe",
+      "alt": "Dark storm clouds and a funnel over flat farmland",
+      "caption": "Storm clouds build over the lowlands on Thursday afternoon.",
+      "credit": "Unsplash",
+      "crop": "16:9"
+    },
+    "author": "marisol-dagohoy",
+    "tags": [
+      "weather",
+      "zambales",
+      "bataan"
+    ],
+    "publishedMinutesAgo": 42,
+    "updatedMinutesAgo": 12,
+    "type": "standard",
+    "breaking": true,
+    "top5": true,
+    "featured": true,
+    "documentary": false,
+    "body": [
+      {
+        "_type": "block",
+        "_key": "signal-no-2-raised-zamba-b00",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "signal-no-2-raised-zamba-b00s",
+            "text": "The weather bureau raised Tropical Cyclone Wind Signal No. 2 over the whole of Zambales and Bataan at 4 p.m. Thursday as a tropical storm tracked west-northwest across the Philippine Sea toward the Luzon coast.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "signal-no-2-raised-zamba-b01",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "signal-no-2-raised-zamba-b01s",
+            "text": "Winds of 62 to 88 kilometres per hour are expected within 24 hours. The provincial disaster office said pre-emptive evacuation was under way in low-lying and coastal barangays of San Antonio, San Narciso and Subic, with 14 schools opened as evacuation centres.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "pullquote",
+        "_key": "signal-no-2-raised-zamba-b02",
+        "text": "We would rather move three thousand families tonight than rescue three hundred tomorrow.",
+        "attribution": "Provincial disaster office spokesperson"
+      },
+      {
+        "_type": "block",
+        "_key": "signal-no-2-raised-zamba-b03",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "signal-no-2-raised-zamba-b03s",
+            "text": "Classes at all levels and work in government offices are suspended on Friday across both provinces. Private employers were asked to follow suit where operations allow. The Subic Bay Freeport said port operations would continue under reduced capacity while the seaport remained open to vessels seeking shelter.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "signal-no-2-raised-zamba-b04",
+        "style": "h2",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "signal-no-2-raised-zamba-b04s",
+            "text": "What to expect",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "signal-no-2-raised-zamba-b05-0",
+        "style": "normal",
+        "listItem": "bullet",
+        "level": 1,
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "signal-no-2-raised-zamba-b05-0s",
+            "text": "Heavy to intense rain from Thursday night through Saturday morning, heaviest along the western slopes of the Zambales mountains.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "signal-no-2-raised-zamba-b05-1",
+        "style": "normal",
+        "listItem": "bullet",
+        "level": 1,
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "signal-no-2-raised-zamba-b05-1s",
+            "text": "Storm surge of up to two metres along the coast from Iba to Mariveles.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "signal-no-2-raised-zamba-b05-2",
+        "style": "normal",
+        "listItem": "bullet",
+        "level": 1,
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "signal-no-2-raised-zamba-b05-2s",
+            "text": "Flooding in the Santo Tomas and Bucao river basins, with flash floods possible in Olongapo's hillside barangays.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "signal-no-2-raised-zamba-b06",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "signal-no-2-raised-zamba-b06s",
+            "text": "RBAC News will carry live updates through the night on our YouTube stream and on RBAC Radio. Residents can text the provincial hotline for rescue requests; the number is posted at every barangay hall.",
+            "marks": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "_id": "article-city-budget-2027",
+    "title": "City council approves 2027 budget with ₱1.2 billion for flood control",
+    "slug": "city-council-approves-2027-budget-flood-control",
+    "section": "news",
+    "kicker": "Local government",
+    "dek": "The spending plan passes 10–2 after a six-hour session. Drainage in the Santa Rita and Kalaklan river corridors gets the largest share.",
+    "heroImage": {
+      "url": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab",
+      "alt": "Looking up at glass office towers against a grey sky",
+      "caption": "The budget vote was the council's longest session of the year.",
+      "credit": "Unsplash",
+      "crop": "16:9"
+    },
+    "author": "marisol-dagohoy",
+    "tags": [
+      "local-government",
+      "olongapo"
+    ],
+    "publishedMinutesAgo": 180,
+    "updatedMinutesAgo": null,
+    "type": "standard",
+    "breaking": false,
+    "top5": true,
+    "featured": true,
+    "documentary": false,
+    "body": [
+      {
+        "_type": "block",
+        "_key": "city-council-approves-20-b00",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "city-council-approves-20-b00s",
+            "text": "The city council on Wednesday approved a ₱4.8 billion budget for 2027, with a quarter of the total committed to flood control and drainage projects that the city has postponed for most of the decade.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "city-council-approves-20-b01",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "city-council-approves-20-b01s",
+            "text": "The largest single line is a ₱640 million drainage rehabilitation along the Santa Rita river, followed by ₱310 million for retaining walls and pump stations in Kalaklan. The two corridors were the worst hit in last year's monsoon season, when 4,000 households were displaced.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "imageBlock",
+        "_key": "city-council-approves-20-b02",
+        "url": "https://images.unsplash.com/photo-1504813184591-01572f98c85f",
+        "alt": "Night-time traffic on a wet city street",
+        "caption": "Flooding along the Santa Rita corridor stranded commuters for hours in 2025.",
+        "credit": "Unsplash",
+        "crop": "3:2"
+      },
+      {
+        "_type": "block",
+        "_key": "city-council-approves-20-b03",
+        "style": "h2",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "city-council-approves-20-b03s",
+            "text": "Where the rest goes",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "city-council-approves-20-b04",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "city-council-approves-20-b04s",
+            "text": "Health takes ₱720 million, including a second year of funding for the outpatient wing at the city hospital that opened this week. Education support, mainly for school repairs and the division's digital-learning rollout, is ₱410 million. The remainder funds general services, debt servicing and the city's share of the Subic–Clark corridor road programme.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "pullquote",
+        "_key": "city-council-approves-20-b05",
+        "text": "This is the first budget in years that treats drainage as a public-safety expense, not a public-works afterthought.",
+        "attribution": "Councillor, finance committee chair"
+      },
+      {
+        "_type": "block",
+        "_key": "city-council-approves-20-b06",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "city-council-approves-20-b06s",
+            "text": "Two councillors voted against the plan, arguing that the flood-control line should have been split across more barangays. The mayor is expected to sign the ordinance before the end of the month; projects go to bidding in the first quarter.",
+            "marks": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "_id": "article-live-transport-strike",
+    "title": "LIVE: Provincial transport strike, day one",
+    "slug": "live-provincial-transport-strike-day-one",
+    "section": "news",
+    "kicker": "Live",
+    "dek": "Jeepney and UV Express groups walk out over the franchise consolidation deadline. Follow the morning as it happens.",
+    "heroImage": {
+      "url": "https://images.unsplash.com/photo-1449824913935-59a10b8d2000",
+      "alt": "A wide city avenue lined with tall buildings and sparse traffic",
+      "caption": "A quieter-than-usual Rizal Avenue at 7 a.m. on Thursday.",
+      "credit": "Unsplash",
+      "crop": "16:9"
+    },
+    "author": "marisol-dagohoy",
+    "tags": [
+      "transport",
+      "olongapo",
+      "local-government"
+    ],
+    "publishedMinutesAgo": 300,
+    "updatedMinutesAgo": 18,
+    "type": "liveblog",
+    "breaking": false,
+    "top5": false,
+    "featured": false,
+    "documentary": false,
+    "body": [
+      {
+        "_type": "block",
+        "_key": "live-provincial-transpor-b00",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "live-provincial-transpor-b00s",
+            "text": "Transport groups in Olongapo City and the neighbouring towns of Subic and Castillejos began a two-day strike at 4 a.m. Thursday to protest the year-end deadline for franchise consolidation. The city government has deployed free shuttle buses on four routes. This page updates automatically.",
+            "marks": []
+          }
+        ]
+      }
+    ],
+    "liveUpdates": [
+      {
+        "_key": "u000k",
+        "minutesAgo": 18,
+        "title": "City hall extends free rides to 10 p.m.",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "k000l",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "s000m",
+                "text": "The city transport office says the free shuttle service on the Gordon Avenue, Rizal Avenue, Kalaklan and Barretto routes will run until 10 p.m. tonight instead of 8 p.m. Twelve buses are in service.",
+                "marks": []
+              }
+            ]
+          }
+        ],
+        "pinned": true
+      },
+      {
+        "_key": "u000n",
+        "minutesAgo": 55,
+        "title": "Strike leaders meet the mayor at 11 a.m.",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "k000o",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "s000p",
+                "text": "A delegation from the three transport groups has been invited to city hall. The groups say they will not call off day two unless the city formally endorses a request to extend the consolidation deadline.",
+                "marks": []
+              }
+            ]
+          }
+        ],
+        "pinned": false
+      },
+      {
+        "_key": "u000q",
+        "minutesAgo": 120,
+        "title": "Schools report half attendance",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "k000r",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "s000s",
+                "text": "Three public high schools along the Rizal Avenue corridor report attendance of around 50 percent. The division office says no suspension is planned; teachers have been told to hold make-up sessions next week.",
+                "marks": []
+              }
+            ]
+          }
+        ],
+        "pinned": false
+      },
+      {
+        "_key": "u000t",
+        "minutesAgo": 180,
+        "title": "Fares on the few jeepneys still running",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "k000u",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "s000v",
+                "text": "Drivers who did not join the strike are charging the regular fare. Commuters at the Ulo ng Apo rotunda told RBAC they waited 40 minutes on average.",
+                "marks": []
+              }
+            ]
+          }
+        ],
+        "pinned": false
+      },
+      {
+        "_key": "u000w",
+        "minutesAgo": 240,
+        "title": "Hospital and market exemptions",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "k000x",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "s000y",
+                "text": "Strike organisers say tricycles ferrying patients to the city hospital and vendors to the public market are exempt and will not be stopped.",
+                "marks": []
+              }
+            ]
+          }
+        ],
+        "pinned": false
+      },
+      {
+        "_key": "u000z",
+        "minutesAgo": 300,
+        "title": "Strike begins",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "k0010",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "s0011",
+                "text": "Roughly 1,200 jeepney and UV Express units are off the road, according to a count by the three groups. Picket lines are set up at the Olongapo City public market and the Subic town plaza.",
+                "marks": []
+              }
+            ]
+          }
+        ],
+        "pinned": false
+      }
+    ]
+  },
+  {
+    "_id": "article-indie-film-festival",
+    "title": "Local indie film sweeps the Central Luzon film festival",
+    "slug": "local-indie-film-sweeps-central-luzon-film-festival",
+    "section": "entertainment",
+    "kicker": "Film",
+    "dek": "“Dalampasigan”, shot in 14 days on a Zambales beach, takes best picture, director and cinematography.",
+    "heroImage": {
+      "url": "https://images.unsplash.com/photo-1485846234645-a62644f84728",
+      "alt": "A hand holding a film clapperboard on a beach",
+      "caption": "The production shot entirely on location in San Felipe.",
+      "credit": "Unsplash",
+      "crop": "16:9"
+    },
+    "author": "teddy-villaflor",
+    "tags": [
+      "film",
+      "zambales"
+    ],
+    "publishedMinutesAgo": 360,
+    "updatedMinutesAgo": null,
+    "type": "standard",
+    "breaking": false,
+    "top5": true,
+    "featured": true,
+    "documentary": false,
+    "body": [
+      {
+        "_type": "block",
+        "_key": "local-indie-film-sweeps--b00",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "local-indie-film-sweeps--b00s",
+            "text": "A 94-minute feature shot in fourteen days on a beach in San Felipe took the top three awards at the Central Luzon film festival on Saturday night, the first time a Zambales production has won best picture in the festival's nine-year history.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "local-indie-film-sweeps--b01",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "local-indie-film-sweeps--b01s",
+            "text": "“Dalampasigan” follows a lifeguard and a resort cleaner across one tourist season. Its director, a 29-year-old who learned editing on a borrowed laptop, also won best director; the film's cinematographer, who shot on a single mirrorless camera, won best cinematography.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "pullquote",
+        "_key": "local-indie-film-sweeps--b02",
+        "text": "We had no permits, no generator and no second camera. We had the beach and the light, and the light was free.",
+        "attribution": "Director, accepting the award"
+      },
+      {
+        "_type": "block",
+        "_key": "local-indie-film-sweeps--b03",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "local-indie-film-sweeps--b03s",
+            "text": "The jury cited the film's “patience with its own landscape” and its use of local non-professional actors. It will screen at the Olongapo convention centre on 12 and 13 December before a limited run in Manila in January.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "local-indie-film-sweeps--b04",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "local-indie-film-sweeps--b04s",
+            "text": "The director joins Teddy Villaflor on Kape at Kwento this Friday at 10 a.m.",
+            "marks": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "_id": "article-basketball-finals-game-five",
+    "title": "Provincial basketball finals go to a deciding game five",
+    "slug": "provincial-basketball-finals-deciding-game-five",
+    "section": "sports",
+    "kicker": "Basketball",
+    "dek": "Olongapo levels the series with a 78–74 win in overtime. Game five tips off Saturday at 7 p.m.; RBAC streams it live.",
+    "heroImage": {
+      "url": "https://images.unsplash.com/photo-1546519638-68e109498ffc",
+      "alt": "A basketball dropping through a hoop against a blue sky",
+      "caption": "The series is tied 2–2 for the first time in the league's history.",
+      "credit": "Unsplash",
+      "crop": "16:9"
+    },
+    "author": "celestine-macaraeg",
+    "tags": [
+      "basketball",
+      "olongapo",
+      "zambales"
+    ],
+    "publishedMinutesAgo": 480,
+    "updatedMinutesAgo": null,
+    "type": "standard",
+    "breaking": false,
+    "top5": true,
+    "featured": true,
+    "documentary": false,
+    "body": [
+      {
+        "_type": "block",
+        "_key": "provincial-basketball-fi-b00",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "provincial-basketball-fi-b00s",
+            "text": "Olongapo forced a deciding game five in the provincial basketball finals on Wednesday night, beating Iba 78–74 in overtime in front of a sold-out city gym.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "provincial-basketball-fi-b01",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "provincial-basketball-fi-b01s",
+            "text": "The home side trailed by nine with four minutes left in regulation before a 12–3 run, capped by a corner three at the buzzer, sent the game to an extra period. Olongapo scored the first six points of overtime and held on at the free-throw line.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "pullquote",
+        "_key": "provincial-basketball-fi-b02",
+        "text": "We told them at the timeout: four minutes is a whole season if you want it to be.",
+        "attribution": "Olongapo head coach"
+      },
+      {
+        "_type": "block",
+        "_key": "provincial-basketball-fi-b03",
+        "style": "h2",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "provincial-basketball-fi-b03s",
+            "text": "Game five",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "provincial-basketball-fi-b04",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "provincial-basketball-fi-b04s",
+            "text": "The decider is on Saturday at 7 p.m. at the provincial sports complex in Iba, a neutral venue agreed before the series. RBAC News will stream the game live on YouTube with commentary from the Sports Desk team; coverage begins at 6:30 p.m.",
+            "marks": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "_id": "article-hospital-outpatient-wing",
+    "title": "City hospital opens new outpatient wing after two-year build",
+    "slug": "city-hospital-opens-outpatient-wing",
+    "section": "news",
+    "kicker": "Health",
+    "dek": "Forty consultation rooms, a dialysis unit and a same-day laboratory are designed to cut the hospital's eight-hour queues.",
+    "heroImage": {
+      "url": "https://images.unsplash.com/photo-1538108149393-fbbd81895907",
+      "alt": "An empty hospital ward with beds and pink curtains",
+      "caption": "The new wing adds 120 outpatient slots per day.",
+      "credit": "Unsplash",
+      "crop": "16:9"
+    },
+    "author": "marisol-dagohoy",
+    "tags": [
+      "health",
+      "olongapo"
+    ],
+    "publishedMinutesAgo": 540,
+    "updatedMinutesAgo": null,
+    "type": "standard",
+    "breaking": false,
+    "top5": false,
+    "featured": false,
+    "documentary": false,
+    "body": [
+      {
+        "_type": "block",
+        "_key": "city-hospital-opens-outp-b00",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "city-hospital-opens-outp-b00s",
+            "text": "The city's public hospital opened a four-storey outpatient wing on Tuesday, the first major expansion of the facility since 2009. The wing has 40 consultation rooms, a 20-chair dialysis unit and a laboratory that returns most blood results the same day.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "city-hospital-opens-outp-b01",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "city-hospital-opens-outp-b01s",
+            "text": "Hospital administrators said the building was designed around a single problem: queues. On a typical weekday, patients arriving at 5 a.m. have waited until early afternoon to see a doctor. The new wing separates walk-ins from scheduled consultations and adds an online booking line that goes live in January.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "city-hospital-opens-outp-b02",
+        "style": "h2",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "city-hospital-opens-outp-b02s",
+            "text": "What changes for patients",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "city-hospital-opens-outp-b03-0",
+        "style": "normal",
+        "listItem": "bullet",
+        "level": 1,
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "city-hospital-opens-outp-b03-0s",
+            "text": "Walk-in consultations move to the ground floor; appointment holders go straight to the second floor.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "city-hospital-opens-outp-b03-1",
+        "style": "normal",
+        "listItem": "bullet",
+        "level": 1,
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "city-hospital-opens-outp-b03-1s",
+            "text": "Dialysis sessions double from 60 to 120 per day.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "city-hospital-opens-outp-b03-2",
+        "style": "normal",
+        "listItem": "bullet",
+        "level": 1,
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "city-hospital-opens-outp-b03-2s",
+            "text": "Pharmacy and cashier windows are co-located so patients make one stop instead of three.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "city-hospital-opens-outp-b04",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "city-hospital-opens-outp-b04s",
+            "text": "The ₱480 million project was funded by the city with a national health facilities grant. A second phase, adding an emergency department extension, is in the 2027 budget approved by the council this week.",
+            "marks": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "_id": "article-concert-season-subic",
+    "title": "Concert season: what's playing in Subic this December",
+    "slug": "concert-season-what-is-playing-subic-december",
+    "section": "entertainment",
+    "kicker": "Music",
+    "dek": "Nine shows, three venues, one month. The RBAC guide to the holiday run, from the boardwalk stage to the Freeport arena.",
+    "heroImage": {
+      "url": "https://images.unsplash.com/photo-1492684223066-81342ee5ff30",
+      "alt": "Confetti falling over a concert crowd under purple lights",
+      "caption": "Last year's boardwalk New Year show drew 20,000 people.",
+      "credit": "Unsplash",
+      "crop": "16:9"
+    },
+    "author": "teddy-villaflor",
+    "tags": [
+      "music",
+      "subic-bay"
+    ],
+    "publishedMinutesAgo": 660,
+    "updatedMinutesAgo": null,
+    "type": "standard",
+    "breaking": false,
+    "top5": false,
+    "featured": false,
+    "documentary": false,
+    "body": [
+      {
+        "_type": "block",
+        "_key": "concert-season-what-is-p-b00",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "concert-season-what-is-p-b00s",
+            "text": "December in Subic means concerts: the boardwalk stage is up, the Freeport arena has nine bookings and the hotel lawns are rolling out their acoustic series. Here is the complete run, updated as shows are added.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "concert-season-what-is-p-b01",
+        "style": "h2",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "concert-season-what-is-p-b01s",
+            "text": "Boardwalk stage (free)",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "concert-season-what-is-p-b02-0",
+        "style": "normal",
+        "listItem": "bullet",
+        "level": 1,
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "concert-season-what-is-p-b02-0s",
+            "text": "6 Dec: OPM night with four local bands",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "concert-season-what-is-p-b02-1",
+        "style": "normal",
+        "listItem": "bullet",
+        "level": 1,
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "concert-season-what-is-p-b02-1s",
+            "text": "13 Dec: Christmas choir festival, 24 choirs",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "concert-season-what-is-p-b02-2",
+        "style": "normal",
+        "listItem": "bullet",
+        "level": 1,
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "concert-season-what-is-p-b02-2s",
+            "text": "31 Dec: New Year countdown, fireworks at midnight",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "concert-season-what-is-p-b03",
+        "style": "h2",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "concert-season-what-is-p-b03s",
+            "text": "Freeport arena (ticketed)",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "concert-season-what-is-p-b04-0",
+        "style": "normal",
+        "listItem": "bullet",
+        "level": 1,
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "concert-season-what-is-p-b04-0s",
+            "text": "8 Dec: Pop-rock arena tour (sold out)",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "concert-season-what-is-p-b04-1",
+        "style": "normal",
+        "listItem": "bullet",
+        "level": 1,
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "concert-season-what-is-p-b04-1s",
+            "text": "15 Dec: Jazz and big band night",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "concert-season-what-is-p-b04-2",
+        "style": "normal",
+        "listItem": "bullet",
+        "level": 1,
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "concert-season-what-is-p-b04-2s",
+            "text": "20 Dec: Christmas symphony with the provincial youth orchestra",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "concert-season-what-is-p-b04-3",
+        "style": "normal",
+        "listItem": "bullet",
+        "level": 1,
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "concert-season-what-is-p-b04-3s",
+            "text": "27 Dec: Comedy and music variety show",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "concert-season-what-is-p-b05",
+        "style": "h2",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "concert-season-what-is-p-b05s",
+            "text": "Hotel lawns",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "concert-season-what-is-p-b06-0",
+        "style": "normal",
+        "listItem": "bullet",
+        "level": 1,
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "concert-season-what-is-p-b06-0s",
+            "text": "Every Saturday: acoustic sessions from 7 p.m.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "concert-season-what-is-p-b06-1",
+        "style": "normal",
+        "listItem": "bullet",
+        "level": 1,
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "concert-season-what-is-p-b06-1s",
+            "text": "22 Dec: Carols by candlelight",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "concert-season-what-is-p-b07",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "concert-season-what-is-p-b07s",
+            "text": "Tanghali Hits will play tracks from each headliner all month. Ticket details are on the venues' pages; RBAC does not sell tickets.",
+            "marks": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "_id": "article-rice-harvest-prices",
+    "title": "Zambales rice farmers brace for harvest-season prices",
+    "slug": "zambales-rice-farmers-brace-harvest-season-prices",
+    "section": "news",
+    "kicker": "Agriculture",
+    "dek": "Palay buying prices have slipped to ₱17 a kilo in some towns. Cooperatives are asking the province to buy early.",
+    "heroImage": {
+      "url": "https://images.unsplash.com/photo-1500382017468-9049fed747ef",
+      "alt": "The sun rising over a golden field of grain",
+      "caption": "Harvest begins in the Iba and Botolan lowlands this week.",
+      "credit": "Unsplash",
+      "crop": "16:9"
+    },
+    "author": "marisol-dagohoy",
+    "tags": [
+      "agriculture",
+      "prices",
+      "zambales"
+    ],
+    "publishedMinutesAgo": 840,
+    "updatedMinutesAgo": null,
+    "type": "standard",
+    "breaking": false,
+    "top5": false,
+    "featured": false,
+    "documentary": false,
+    "body": [
+      {
+        "_type": "block",
+        "_key": "zambales-rice-farmers-br-b00",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "zambales-rice-farmers-br-b00s",
+            "text": "Farmers in the rice-growing towns of Iba, Botolan and San Felipe begin the main harvest this week facing the lowest buying prices in three seasons. Traders are offering ₱17 to ₱19 per kilo of dry palay, down from ₱22 last year.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "zambales-rice-farmers-br-b01",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "zambales-rice-farmers-br-b01s",
+            "text": "Cooperative leaders say the drop follows a large volume of imported rice arriving at Subic port in October and November. They have asked the provincial government to activate its buffer-stock programme early and buy at the ₱20 floor price announced in July.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "imageBlock",
+        "_key": "zambales-rice-farmers-br-b02",
+        "url": "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b",
+        "alt": "Close-up of harvested grain",
+        "caption": "Dry palay is selling for as little as ₱17 a kilo.",
+        "credit": "Unsplash",
+        "crop": "3:2"
+      },
+      {
+        "_type": "block",
+        "_key": "zambales-rice-farmers-br-b03",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "zambales-rice-farmers-br-b03s",
+            "text": "The provincial agriculture office said the programme has funds to buy about 8 percent of the expected harvest and will prioritise cooperatives with drying facilities. Farmers without access to dryers typically sell within two days of harvest, when prices are lowest.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "pullquote",
+        "_key": "zambales-rice-farmers-br-b04",
+        "text": "The rice is good this year. The problem is not the field, it is the port.",
+        "attribution": "Cooperative chairperson, Botolan"
+      },
+      {
+        "_type": "block",
+        "_key": "zambales-rice-farmers-br-b05",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "zambales-rice-farmers-br-b05s",
+            "text": "RBAC Radio's Umagang Balita will broadcast from the Iba grain market on Saturday morning with live buying-price checks.",
+            "marks": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "_id": "article-palengke-prices",
+    "title": "Palengke prices this week: vegetables down, fish up ahead of the storm",
+    "slug": "palengke-prices-this-week-vegetables-down-fish-up",
+    "section": "news",
+    "kicker": "Prices",
+    "dek": "Our weekly check at the Olongapo public market. Tomatoes and sitaw are cheaper; galunggong and bangus jumped as boats stayed in port.",
+    "heroImage": {
+      "url": "https://images.unsplash.com/photo-1542838132-92c53300491e",
+      "alt": "Market shelves stacked with fresh vegetables",
+      "caption": "Vegetable supply from Benguet and Nueva Ecija was steady this week.",
+      "credit": "Unsplash",
+      "crop": "16:9"
+    },
+    "author": "marisol-dagohoy",
+    "tags": [
+      "prices",
+      "olongapo",
+      "food"
+    ],
+    "publishedMinutesAgo": 1200,
+    "updatedMinutesAgo": null,
+    "type": "standard",
+    "breaking": false,
+    "top5": true,
+    "featured": false,
+    "documentary": false,
+    "body": [
+      {
+        "_type": "block",
+        "_key": "palengke-prices-this-wee-b00",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "palengke-prices-this-wee-b00s",
+            "text": "RBAC News checks prices at the Olongapo City public market every Thursday morning. This week, vegetables are cheaper on a strong supply from the Benguet and Nueva Ecija trading posts, while fish prices climbed as fishing boats stayed in port ahead of the storm.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "palengke-prices-this-wee-b01",
+        "style": "h2",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "palengke-prices-this-wee-b01s",
+            "text": "This week's prices",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "palengke-prices-this-wee-b02-0",
+        "style": "normal",
+        "listItem": "bullet",
+        "level": 1,
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "palengke-prices-this-wee-b02-0s",
+            "text": "Tomatoes: ₱45/kg, down from ₱70",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "palengke-prices-this-wee-b02-1",
+        "style": "normal",
+        "listItem": "bullet",
+        "level": 1,
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "palengke-prices-this-wee-b02-1s",
+            "text": "Sitaw (string beans): ₱60/kg, down from ₱80",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "palengke-prices-this-wee-b02-2",
+        "style": "normal",
+        "listItem": "bullet",
+        "level": 1,
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "palengke-prices-this-wee-b02-2s",
+            "text": "Red onion: ₱110/kg, unchanged",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "palengke-prices-this-wee-b02-3",
+        "style": "normal",
+        "listItem": "bullet",
+        "level": 1,
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "palengke-prices-this-wee-b02-3s",
+            "text": "Galunggong: ₱220/kg, up from ₱180",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "palengke-prices-this-wee-b02-4",
+        "style": "normal",
+        "listItem": "bullet",
+        "level": 1,
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "palengke-prices-this-wee-b02-4s",
+            "text": "Bangus (medium): ₱190/kg, up from ₱160",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "palengke-prices-this-wee-b02-5",
+        "style": "normal",
+        "listItem": "bullet",
+        "level": 1,
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "palengke-prices-this-wee-b02-5s",
+            "text": "Whole chicken: ₱185/kg, unchanged",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "palengke-prices-this-wee-b02-6",
+        "style": "normal",
+        "listItem": "bullet",
+        "level": 1,
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "palengke-prices-this-wee-b02-6s",
+            "text": "Well-milled rice: ₱48/kg, down ₱2",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "palengke-prices-this-wee-b03",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "palengke-prices-this-wee-b03s",
+            "text": "Vendors expect fish prices to stay high through the weekend. Vegetable prices usually hold for a week after a strong delivery, though market officials warn that road closures on the Zambales highway could interrupt the next truckloads.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "palengke-prices-this-wee-b04",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "palengke-prices-this-wee-b04s",
+            "text": "Prices are averages of three stalls per item and are posted every Thursday on this page and read on air on Umagang Balita.",
+            "marks": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "_id": "article-bagong-teleserye",
+    "title": "Bagong teleserye na kinunan sa Olongapo, pinag-uusapan sa social media",
+    "slug": "bagong-teleserye-olongapo-pinag-uusapan-social-media",
+    "section": "entertainment",
+    "kicker": "Telebisyon",
+    "dek": "Nag-trending ang unang episode dahil sa mga eksenang kinunan sa Ulo ng Apo at sa lumang istasyon ng tren.",
+    "heroImage": {
+      "url": "https://images.unsplash.com/photo-1540575467063-178a50c2df87",
+      "alt": "An audience seated in a dark cinema facing a screen",
+      "caption": "Isang screening party ang ginanap sa isang mall sa Olongapo noong Lunes ng gabi.",
+      "credit": "Unsplash",
+      "crop": "16:9"
+    },
+    "author": "teddy-villaflor",
+    "tags": [
+      "television",
+      "olongapo"
+    ],
+    "publishedMinutesAgo": 1440,
+    "updatedMinutesAgo": null,
+    "type": "standard",
+    "breaking": false,
+    "top5": false,
+    "featured": false,
+    "documentary": false,
+    "body": [
+      {
+        "_type": "block",
+        "_key": "bagong-teleserye-olongap-b00",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "bagong-teleserye-olongap-b00s",
+            "text": "Nag-trending sa buong bansa nitong Lunes ng gabi ang unang episode ng isang bagong teleserye na kinunan sa Olongapo, matapos makilala ng mga manonood ang Ulo ng Apo rotunda, ang lumang istasyon ng tren at ang Rizal Avenue sa mga unang eksena.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "bagong-teleserye-olongap-b01",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "bagong-teleserye-olongap-b01s",
+            "text": "Ayon sa production, nasa 60 porsyento ng serye ang kinunan sa lungsod at sa mga kalapit na bayan sa loob ng apat na buwan. Mahigit 200 lokal na residente ang nakilahok bilang extra.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "pullquote",
+        "_key": "bagong-teleserye-olongap-b02",
+        "text": "Sa wakas, may teleserye na hindi lang Maynila ang mukha.",
+        "attribution": "Isang manonood sa screening party"
+      },
+      {
+        "_type": "block",
+        "_key": "bagong-teleserye-olongap-b03",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "bagong-teleserye-olongap-b03s",
+            "text": "Dahil sa interes, nagpahayag ang tourism office ng lungsod ng planong gumawa ng “teleserye trail” na mapa ng mga lokasyong ginamit sa serye. Mapapanood ang serye tuwing Lunes hanggang Biyernes, 8:30 ng gabi.",
+            "marks": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "_id": "article-marathon-record",
+    "title": "Subic marathon draws a record 8,000 runners",
+    "slug": "subic-marathon-draws-record-8000-runners",
+    "section": "sports",
+    "kicker": "Running",
+    "dek": "A cool morning, a flat course and a new women's course record. The 42K, 21K and 10K results, and what changed this year.",
+    "heroImage": {
+      "url": "https://images.unsplash.com/photo-1552674605-db6ffd4facb5",
+      "alt": "Silhouettes of runners against a sunrise",
+      "caption": "Runners cross the Freeport's main road at 5 a.m.",
+      "credit": "Unsplash",
+      "crop": "16:9"
+    },
+    "author": "celestine-macaraeg",
+    "tags": [
+      "running",
+      "subic-bay"
+    ],
+    "publishedMinutesAgo": 1584,
+    "updatedMinutesAgo": null,
+    "type": "standard",
+    "breaking": false,
+    "top5": false,
+    "featured": false,
+    "documentary": false,
+    "body": [
+      {
+        "_type": "block",
+        "_key": "subic-marathon-draws-rec-b00",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "subic-marathon-draws-rec-b00s",
+            "text": "A record 8,000 runners started the Subic marathon on Sunday, up from 5,500 last year, on a morning that stayed below 24°C until the last finishers came in.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "subic-marathon-draws-rec-b01",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "subic-marathon-draws-rec-b01s",
+            "text": "The women's full-marathon winner set a course record of 2:52:11, beating the 2023 mark by almost two minutes. The men's race was won in 2:31:40. The 21K and 10K distances were capped for the first time and sold out in three weeks.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "subic-marathon-draws-rec-b02",
+        "style": "h2",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "subic-marathon-draws-rec-b02s",
+            "text": "What changed",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "subic-marathon-draws-rec-b03-0",
+        "style": "normal",
+        "listItem": "bullet",
+        "level": 1,
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "subic-marathon-draws-rec-b03-0s",
+            "text": "A 4:30 a.m. start for the full marathon, an hour earlier than last year.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "subic-marathon-draws-rec-b03-1",
+        "style": "normal",
+        "listItem": "bullet",
+        "level": 1,
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "subic-marathon-draws-rec-b03-1s",
+            "text": "Water stations every 2 km instead of every 3 km.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "subic-marathon-draws-rec-b03-2",
+        "style": "normal",
+        "listItem": "bullet",
+        "level": 1,
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "subic-marathon-draws-rec-b03-2s",
+            "text": "A separate finish chute for the 10K to clear the Freeport road by 8 a.m.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "subic-marathon-draws-rec-b04",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "subic-marathon-draws-rec-b04s",
+            "text": "Organisers said next year's event will add a 5K family run and a wheelchair division. Full results are on the race website.",
+            "marks": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "_id": "article-free-wifi-barangays",
+    "title": "Province rolls out free Wi-Fi in 40 barangay halls",
+    "slug": "province-rolls-out-free-wifi-40-barangay-halls",
+    "section": "news",
+    "kicker": "Technology",
+    "dek": "Each hall gets a 100 Mbps link and a public hotspot. The province says all 230 barangays will be covered by mid-2027.",
+    "heroImage": {
+      "url": "https://images.unsplash.com/photo-1593642532973-d31b6557fa68",
+      "alt": "A laptop on a desk showing a mountain wallpaper",
+      "caption": "The hotspots are meant for students, remote workers and online government services.",
+      "credit": "Unsplash",
+      "crop": "16:9"
+    },
+    "author": "marisol-dagohoy",
+    "tags": [
+      "technology",
+      "zambales",
+      "community"
+    ],
+    "publishedMinutesAgo": 1728,
+    "updatedMinutesAgo": null,
+    "type": "standard",
+    "breaking": false,
+    "top5": false,
+    "featured": false,
+    "documentary": false,
+    "body": [
+      {
+        "_type": "block",
+        "_key": "province-rolls-out-free--b00",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "province-rolls-out-free--b00s",
+            "text": "The provincial government switched on free public Wi-Fi in 40 barangay halls on Monday, the first batch of a programme that aims to connect every barangay in the province by the middle of next year.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "province-rolls-out-free--b01",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "province-rolls-out-free--b01s",
+            "text": "Each hall receives a 100 Mbps fibre connection and an outdoor access point with a 50-metre range. Users register once with a mobile number and get two hours of access per day, extendable for students and senior citizens.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "province-rolls-out-free--b02",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "province-rolls-out-free--b02s",
+            "text": "The province said the halls were chosen by a simple rule: the ones furthest from an existing commercial hotspot. Twenty-two of the first forty are in upland or coastal barangays of Botolan, Candelaria and Santa Cruz.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "province-rolls-out-free--b03",
+        "style": "h2",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "province-rolls-out-free--b03s",
+            "text": "What it is for",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "province-rolls-out-free--b04",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "province-rolls-out-free--b04s",
+            "text": "Officials expect the main uses to be online classes, remote work and the province's e-services portal, which handles business permits, civil registry requests and the senior citizen and PWD ID applications. Barangay secretaries have been trained to help first-time users.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "province-rolls-out-free--b05",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "province-rolls-out-free--b05s",
+            "text": "The ₱96 million programme is funded by the province with a national digital-connectivity grant. A dashboard showing uptime per site will be published on the provincial website in January.",
+            "marks": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "_id": "article-street-food-festival",
+    "title": "Street food festival returns to the boardwalk with 80 stalls",
+    "slug": "street-food-festival-returns-boardwalk-80-stalls",
+    "section": "entertainment",
+    "kicker": "Food",
+    "dek": "Three nights of isaw, sisig and the Zambales mango in every form. Here is what to eat first.",
+    "heroImage": {
+      "url": "https://images.unsplash.com/photo-1504674900247-0877df9cc836",
+      "alt": "Plates of grilled meat and vegetables laid out on a table",
+      "caption": "Eighty stalls line the boardwalk from Friday to Sunday.",
+      "credit": "Unsplash",
+      "crop": "16:9"
+    },
+    "author": "teddy-villaflor",
+    "tags": [
+      "food",
+      "subic-bay",
+      "community"
+    ],
+    "publishedMinutesAgo": 2016,
+    "updatedMinutesAgo": null,
+    "type": "standard",
+    "breaking": false,
+    "top5": false,
+    "featured": false,
+    "documentary": false,
+    "body": [
+      {
+        "_type": "block",
+        "_key": "street-food-festival-ret-b00",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "street-food-festival-ret-b00s",
+            "text": "The Subic boardwalk street food festival returns this weekend with 80 stalls, up from 50 last year, and a new rule that every stall must offer at least one dish made with a Zambales ingredient.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "street-food-festival-ret-b01",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "street-food-festival-ret-b01s",
+            "text": "Expect the usual isaw and sisig alongside mango-sinigang, dinuguan with Botolan black rice and a dessert stall selling nothing but mango in eleven forms. A separate row is reserved for first-time vendors from the province's upland communities.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "street-food-festival-ret-b02",
+        "style": "h2",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "street-food-festival-ret-b02s",
+            "text": "Eat first",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "street-food-festival-ret-b03-0",
+        "style": "normal",
+        "listItem": "bullet",
+        "level": 1,
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "street-food-festival-ret-b03-0s",
+            "text": "Grilled talakitok from the San Antonio fishers' cooperative",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "street-food-festival-ret-b03-1",
+        "style": "normal",
+        "listItem": "bullet",
+        "level": 1,
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "street-food-festival-ret-b03-1s",
+            "text": "Mango sticky rice with Botolan black rice",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "street-food-festival-ret-b03-2",
+        "style": "normal",
+        "listItem": "bullet",
+        "level": 1,
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "street-food-festival-ret-b03-2s",
+            "text": "Tupig from the Candelaria bakers' row",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "street-food-festival-ret-b04",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "street-food-festival-ret-b04s",
+            "text": "The festival runs 5 p.m. to midnight, Friday to Sunday. Entry is free; the boardwalk car park closes at 4 p.m., so take the free shuttle from the mall stop.",
+            "marks": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "_id": "article-guro-digital-pagtuturo",
+    "title": "Mga guro sa Zambales, sumailalim sa pagsasanay sa digital na pagtuturo",
+    "slug": "mga-guro-zambales-pagsasanay-digital-pagtuturo",
+    "section": "news",
+    "kicker": "Edukasyon",
+    "dek": "Mahigit 600 guro mula sa 38 paaralan ang dumalo sa tatlong-araw na pagsasanay sa Iba bago ang pagbubukas ng ikalawang semestre.",
+    "heroImage": {
+      "url": "https://images.unsplash.com/photo-1509062522246-3755977927d7",
+      "alt": "A teacher at the front of a classroom with students seated",
+      "caption": "Ang pagsasanay ay ginanap sa isang pambansang mataas na paaralan sa Iba.",
+      "credit": "Unsplash",
+      "crop": "16:9"
+    },
+    "author": "marisol-dagohoy",
+    "tags": [
+      "education",
+      "zambales"
+    ],
+    "publishedMinutesAgo": 2304,
+    "updatedMinutesAgo": null,
+    "type": "standard",
+    "breaking": false,
+    "top5": false,
+    "featured": false,
+    "documentary": false,
+    "body": [
+      {
+        "_type": "block",
+        "_key": "mga-guro-zambales-pagsas-b00",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "mga-guro-zambales-pagsas-b00s",
+            "text": "Tinapos nitong Sabado ang tatlong-araw na pagsasanay sa digital na pagtuturo para sa mahigit 600 guro ng mga pampublikong paaralan sa Zambales. Ito ang unang yugto ng programa ng dibisyon na layong gamitin ang mga bagong tablet at projector na ipinamahagi noong Oktubre.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "mga-guro-zambales-pagsas-b01",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "mga-guro-zambales-pagsas-b01s",
+            "text": "Ayon sa superbisor ng dibisyon, sentro ng pagsasanay ang paggawa ng mga aralin na maaaring gamitin kahit walang internet, dahil 40 porsyento ng mga paaralan sa lalawigan ay wala pang matatag na koneksyon.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "pullquote",
+        "_key": "mga-guro-zambales-pagsas-b02",
+        "text": "Hindi sapat na may tablet ang guro. Kailangan niyang alam kung paano ito magiging kasangkapan sa klase, hindi abala.",
+        "attribution": "Superbisor ng dibisyon"
+      },
+      {
+        "_type": "block",
+        "_key": "mga-guro-zambales-pagsas-b03",
+        "style": "h2",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "mga-guro-zambales-pagsas-b03s",
+            "text": "Mga susunod na hakbang",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "mga-guro-zambales-pagsas-b04-0",
+        "style": "normal",
+        "listItem": "bullet",
+        "level": 1,
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "mga-guro-zambales-pagsas-b04-0s",
+            "text": "Ikalawang batch ng pagsasanay sa Enero para sa 400 pang guro.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "mga-guro-zambales-pagsas-b04-1",
+        "style": "normal",
+        "listItem": "bullet",
+        "level": 1,
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "mga-guro-zambales-pagsas-b04-1s",
+            "text": "Pagbuo ng lokal na aklatan ng mga aralin sa Filipino at Ingles.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "mga-guro-zambales-pagsas-b04-2",
+        "style": "normal",
+        "listItem": "bullet",
+        "level": 1,
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "mga-guro-zambales-pagsas-b04-2s",
+            "text": "Pagsasama ng mga barangay hall na may libreng Wi-Fi bilang study hub.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "mga-guro-zambales-pagsas-b05",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "mga-guro-zambales-pagsas-b05s",
+            "text": "Inaasahang magsisimula ang paggamit ng mga bagong aralin sa pagbubukas ng ikalawang semestre sa Enero.",
+            "marks": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "_id": "article-teen-swimmer-record",
+    "title": "Teen swimmer sets regional 200 m butterfly record",
+    "slug": "teen-swimmer-sets-regional-200m-butterfly-record",
+    "section": "sports",
+    "kicker": "Swimming",
+    "dek": "A 16-year-old from Castillejos clocks 2:12.4 at the regional meet, qualifying for the national championships in February.",
+    "heroImage": {
+      "url": "https://images.unsplash.com/photo-1530549387789-4c1017266635",
+      "alt": "A swimmer mid-stroke in the butterfly, water splashing",
+      "caption": "The record came in the final heat on Sunday afternoon.",
+      "credit": "Unsplash",
+      "crop": "16:9"
+    },
+    "author": "celestine-macaraeg",
+    "tags": [
+      "swimming",
+      "zambales"
+    ],
+    "publishedMinutesAgo": 2592,
+    "updatedMinutesAgo": null,
+    "type": "standard",
+    "breaking": false,
+    "top5": false,
+    "featured": false,
+    "documentary": false,
+    "body": [
+      {
+        "_type": "block",
+        "_key": "teen-swimmer-sets-region-b00",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "teen-swimmer-sets-region-b00s",
+            "text": "A 16-year-old from Castillejos set a regional record in the 200-metre butterfly on Sunday, finishing in 2:12.4 at the regional age-group meet and qualifying for the national championships in February.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "teen-swimmer-sets-region-b01",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "teen-swimmer-sets-region-b01s",
+            "text": "She trains in a 25-metre pool at a Subic hotel that opens to the provincial team three mornings a week. Her coach said the time would have placed her fourth at last year's national meet.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "teen-swimmer-sets-region-b02",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "teen-swimmer-sets-region-b02s",
+            "text": "The provincial sports office said it will fund the trip to the nationals and is in talks with the Freeport authority about a dedicated training pool.",
+            "marks": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "_id": "article-hands-on-the-bay",
+    "title": "Hands on the bay: a year with the fishing families of Subic",
+    "slug": "hands-on-the-bay-fishing-families-subic",
+    "section": "news",
+    "kicker": "Documentary",
+    "dek": "Twelve months, four seasons and one bay. RBAC followed three families as the catch shrank, the tourists arrived and the port expanded.",
+    "heroImage": {
+      "url": "https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86",
+      "alt": "A turquoise cove with limestone cliffs and a wooden boat",
+      "caption": "The bay at dawn, from the Cawag side.",
+      "credit": "Unsplash",
+      "crop": "16:9"
+    },
+    "author": "rafael-dimaculangan",
+    "tags": [
+      "documentary",
+      "subic-bay",
+      "community"
+    ],
+    "publishedMinutesAgo": 2880,
+    "updatedMinutesAgo": null,
+    "type": "standard",
+    "breaking": false,
+    "top5": false,
+    "featured": false,
+    "documentary": true,
+    "body": [
+      {
+        "_type": "block",
+        "_key": "hands-on-the-bay-fishing-b00",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "hands-on-the-bay-fishing-b00s",
+            "text": "Before the Freeport, before the resorts, there were the bancas. This documentary follows three fishing families on the Subic side of the bay through a full year: the lean months of the habagat, the tourist season that fills the beaches and empties the fishing grounds, and the port expansion that is slowly changing the shoreline they have worked for four generations.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "videoBlock",
+        "_key": "hands-on-the-bay-fishing-b01",
+        "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        "caption": "Watch the full documentary (placeholder embed)."
+      },
+      {
+        "_type": "block",
+        "_key": "hands-on-the-bay-fishing-b02",
+        "style": "h2",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "hands-on-the-bay-fishing-b02s",
+            "text": "Episode notes",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "hands-on-the-bay-fishing-b03",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "hands-on-the-bay-fishing-b03s",
+            "text": "The film was shot between November 2025 and October 2026. Names of the families are withheld at their request. The radio cut aired on RBAC Nightline and is available below.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "audioBlock",
+        "_key": "hands-on-the-bay-fishing-b04",
+        "title": "Hands on the bay (radio cut)",
+        "url": "/audio/rbac-demo-loop.mp3",
+        "duration": 2640
+      },
+      {
+        "_type": "pullquote",
+        "_key": "hands-on-the-bay-fishing-b05",
+        "text": "My father could name every reef by the colour of the water. My son can name every resort by the colour of its roof.",
+        "attribution": "Fisherman, Cawag"
+      },
+      {
+        "_type": "block",
+        "_key": "hands-on-the-bay-fishing-b06",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "hands-on-the-bay-fishing-b06s",
+            "text": "A second part, following the families through the next monsoon, is in production.",
+            "marks": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "_id": "article-opm-band-live-session",
+    "title": "Rising OPM band records live session at the RBAC studio",
+    "slug": "rising-opm-band-records-live-session-rbac-studio",
+    "section": "entertainment",
+    "kicker": "Music",
+    "dek": "Four songs, one take each. The Olongapo quartet's session airs Friday on Tanghali Hits and streams on YouTube.",
+    "heroImage": {
+      "url": "https://images.unsplash.com/photo-1478737270239-2f02b77fc618",
+      "alt": "A studio microphone on a stand in a dark room",
+      "caption": "The session was recorded live to two tracks.",
+      "credit": "Unsplash",
+      "crop": "16:9"
+    },
+    "author": "teddy-villaflor",
+    "tags": [
+      "music",
+      "olongapo"
+    ],
+    "publishedMinutesAgo": 3312,
+    "updatedMinutesAgo": null,
+    "type": "standard",
+    "breaking": false,
+    "top5": false,
+    "featured": false,
+    "documentary": false,
+    "body": [
+      {
+        "_type": "block",
+        "_key": "rising-opm-band-records--b00",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "rising-opm-band-records--b00s",
+            "text": "An Olongapo four-piece that has spent the year playing the boardwalk and the Freeport's bar circuit recorded a four-song live session at the RBAC studio on Tuesday night, the first in a monthly series the station plans to run through 2027.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "rising-opm-band-records--b01",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "rising-opm-band-records--b01s",
+            "text": "The band played two songs from its debut EP and two unreleased tracks, recorded live to a stereo mix with no overdubs. The session airs on Tanghali Hits on Friday at 2 p.m. and streams on RBAC's YouTube channel the same evening.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "videoBlock",
+        "_key": "rising-opm-band-records--b02",
+        "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        "caption": "Session teaser (placeholder embed)."
+      },
+      {
+        "_type": "block",
+        "_key": "rising-opm-band-records--b03",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "rising-opm-band-records--b03s",
+            "text": "Bands from Zambales and Bataan can apply for a session slot through the Contact page. Sessions are free; RBAC keeps broadcast rights for 90 days and the band keeps everything else.",
+            "marks": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "_id": "article-u18-football-nationals",
+    "title": "Provincial U-18 football team qualifies for the nationals",
+    "slug": "provincial-u18-football-team-qualifies-nationals",
+    "section": "sports",
+    "kicker": "Football",
+    "dek": "A 2–1 win over Pampanga in the regional final sends Zambales to the national youth championship for the first time.",
+    "heroImage": {
+      "url": "https://images.unsplash.com/photo-1517466787929-bc90951d0974",
+      "alt": "A football player in a dark kit striking the ball",
+      "caption": "The winner came from a free kick in the 83rd minute.",
+      "credit": "Unsplash",
+      "crop": "16:9"
+    },
+    "author": "celestine-macaraeg",
+    "tags": [
+      "football",
+      "zambales"
+    ],
+    "publishedMinutesAgo": 3600,
+    "updatedMinutesAgo": null,
+    "type": "standard",
+    "breaking": false,
+    "top5": false,
+    "featured": false,
+    "documentary": false,
+    "body": [
+      {
+        "_type": "block",
+        "_key": "provincial-u18-football--b00",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "provincial-u18-football--b00s",
+            "text": "The Zambales under-18 football team qualified for the national youth championship on Saturday with a 2–1 win over Pampanga in the regional final, the first time a team from the province has reached the national stage.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "provincial-u18-football--b01",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "provincial-u18-football--b01s",
+            "text": "Pampanga led at half-time before Zambales equalised from a corner and won it with a free kick in the 83rd minute. The team is drawn mostly from two public high schools in Iba and Subic and trains on a pitch the province resurfaced in 2025.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "provincial-u18-football--b02",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "provincial-u18-football--b02s",
+            "text": "The national championship is in March. The provincial sports office is seeking sponsors for travel and equipment; the Advertise page explains how companies can support provincial teams.",
+            "marks": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "_id": "article-night-shift",
+    "title": "Inside the night shift: the call-centre town that never sleeps",
+    "slug": "inside-the-night-shift-call-centre-town",
+    "section": "news",
+    "kicker": "Documentary",
+    "dek": "Six thousand people clock in at 9 p.m. in Subic's business park. We spent a week on their schedule.",
+    "heroImage": {
+      "url": "https://images.unsplash.com/photo-1570126618953-d437176e8c79",
+      "alt": "An open-plan office at night lit by desk lamps",
+      "caption": "A floor of 400 agents at 2 a.m.",
+      "credit": "Unsplash",
+      "crop": "16:9"
+    },
+    "author": "rafael-dimaculangan",
+    "tags": [
+      "documentary",
+      "subic-bay",
+      "technology"
+    ],
+    "publishedMinutesAgo": 4320,
+    "updatedMinutesAgo": null,
+    "type": "standard",
+    "breaking": false,
+    "top5": false,
+    "featured": false,
+    "documentary": true,
+    "body": [
+      {
+        "_type": "block",
+        "_key": "inside-the-night-shift-c-b00",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "inside-the-night-shift-c-b00s",
+            "text": "The Subic business park employs roughly 6,000 people who start work when the rest of the town goes to bed. For a week in October, RBAC's documentary team lived on their schedule: coffee at 8 p.m., lunch at 2 a.m., and the strange, bright quiet of the 6 a.m. jeepney ride home.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "inside-the-night-shift-c-b01",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "inside-the-night-shift-c-b01s",
+            "text": "The film looks at the economy that has grown up around the night shift, from 24-hour carinderias to the dentists who open at midnight, and at the cost: broken sleep, missed family dinners, and a generation of young workers whose weekends begin on Tuesday.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "imageBlock",
+        "_key": "inside-the-night-shift-c-b02",
+        "url": "https://images.unsplash.com/photo-1559136555-9303baea8ebd",
+        "alt": "A modern office interior with people walking between desks",
+        "caption": "The business park's newest building opened in August.",
+        "credit": "Unsplash",
+        "crop": "3:2"
+      },
+      {
+        "_type": "block",
+        "_key": "inside-the-night-shift-c-b03",
+        "style": "h2",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "inside-the-night-shift-c-b03s",
+            "text": "Listen",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "audioBlock",
+        "_key": "inside-the-night-shift-c-b04",
+        "title": "Inside the night shift (radio cut)",
+        "url": "/audio/rbac-demo-loop.mp3",
+        "duration": 2700
+      },
+      {
+        "_type": "block",
+        "_key": "inside-the-night-shift-c-b05",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "inside-the-night-shift-c-b05s",
+            "text": "Produced by RBAC Documentaries. Interviews were recorded with consent; employers were not told which workers took part.",
+            "marks": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "_id": "article-community-theater-bilingual",
+    "title": "Community theatre stages its first bilingual production",
+    "slug": "community-theatre-stages-first-bilingual-production",
+    "section": "entertainment",
+    "kicker": "Stage",
+    "dek": "A cast of 32, aged 9 to 71, performs a play that switches between Filipino and English scene by scene.",
+    "heroImage": {
+      "url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819",
+      "alt": "A stage lit in blue and purple with a crowd in front",
+      "caption": "Opening night at the Olongapo convention centre.",
+      "credit": "Unsplash",
+      "crop": "16:9"
+    },
+    "author": "teddy-villaflor",
+    "tags": [
+      "theater",
+      "olongapo",
+      "community"
+    ],
+    "publishedMinutesAgo": 5040,
+    "updatedMinutesAgo": null,
+    "type": "standard",
+    "breaking": false,
+    "top5": false,
+    "featured": false,
+    "documentary": false,
+    "body": [
+      {
+        "_type": "block",
+        "_key": "community-theatre-stages-b00",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "community-theatre-stages-b00s",
+            "text": "The city's community theatre group opened its first bilingual production on Friday: a two-act play in which every scene is performed in Filipino and then, with a change of light, in English. The cast of 32 ranges from a nine-year-old to a retired teacher of 71.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "community-theatre-stages-b01",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "community-theatre-stages-b01s",
+            "text": "The director said the structure was a response to the audience the group actually has: families where grandparents, parents and children do not share one comfortable language. “We did not want anyone to sit through half the play waiting for their half.”",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "community-theatre-stages-b02",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "community-theatre-stages-b02s",
+            "text": "The play runs for four more nights. Tickets are pay-what-you-can at the door.",
+            "marks": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "_id": "article-last-vinyl-press",
+    "title": "The last vinyl press in Pampanga",
+    "slug": "the-last-vinyl-press-in-pampanga",
+    "section": "entertainment",
+    "kicker": "Documentary",
+    "dek": "A 1978 press, a father and daughter, and the OPM bands who drive three hours to hear their songs on wax.",
+    "heroImage": {
+      "url": "https://images.unsplash.com/photo-1511379938547-c1f69419868d",
+      "alt": "Guitars and a keyboard in a sunlit music room",
+      "caption": "The pressing room doubles as a rehearsal space on weekends.",
+      "credit": "Unsplash",
+      "crop": "16:9"
+    },
+    "author": "rafael-dimaculangan",
+    "tags": [
+      "documentary",
+      "music"
+    ],
+    "publishedMinutesAgo": 5760,
+    "updatedMinutesAgo": null,
+    "type": "standard",
+    "breaking": false,
+    "top5": false,
+    "featured": false,
+    "documentary": true,
+    "body": [
+      {
+        "_type": "block",
+        "_key": "the-last-vinyl-press-in--b00",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "the-last-vinyl-press-in--b00s",
+            "text": "In a converted rice warehouse outside San Fernando, a 1978 hydraulic record press runs three days a week. It is the last one in Central Luzon, and for the past four years it has been kept alive by a retired machinist and his daughter, who taught herself to cut lacquers from videos.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "the-last-vinyl-press-in--b01",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "the-last-vinyl-press-in--b01s",
+            "text": "RBAC Documentaries spent two months with them and with the bands who make the trip: an indie trio from Olongapo pressing their first 200 copies, a church choir reissuing a 1990s cassette, and a DJ who wants a one-off dub plate for New Year.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "videoBlock",
+        "_key": "the-last-vinyl-press-in--b02",
+        "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        "caption": "Watch the documentary (placeholder embed)."
+      },
+      {
+        "_type": "pullquote",
+        "_key": "the-last-vinyl-press-in--b03",
+        "text": "Streaming is for listening. Vinyl is for keeping.",
+        "attribution": "Press owner"
+      },
+      {
+        "_type": "block",
+        "_key": "the-last-vinyl-press-in--b04",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "the-last-vinyl-press-in--b04s",
+            "text": "Produced by RBAC Documentaries with support from the provincial arts council.",
+            "marks": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "_id": "article-volleyball-expansion",
+    "title": "Provincial volleyball league announces expansion to eight teams",
+    "slug": "provincial-volleyball-league-expansion-eight-teams",
+    "section": "sports",
+    "kicker": "Volleyball",
+    "dek": "Two new franchises from Bataan join next season. Games move to the Freeport arena for the playoffs.",
+    "heroImage": {
+      "url": "https://images.unsplash.com/photo-1522778119026-d647f0596c20",
+      "alt": "A packed stadium viewed from the stands at night",
+      "caption": "Playoff games will be held at the Freeport arena from March.",
+      "credit": "Unsplash",
+      "crop": "16:9"
+    },
+    "author": "celestine-macaraeg",
+    "tags": [
+      "volleyball",
+      "bataan",
+      "subic-bay"
+    ],
+    "publishedMinutesAgo": 6048,
+    "updatedMinutesAgo": null,
+    "type": "standard",
+    "breaking": false,
+    "top5": false,
+    "featured": false,
+    "documentary": false,
+    "body": [
+      {
+        "_type": "block",
+        "_key": "provincial-volleyball-le-b00",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "provincial-volleyball-le-b00s",
+            "text": "The provincial volleyball league will expand from six to eight teams next season with the addition of two franchises from Balanga and Mariveles, the league announced on Tuesday.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "provincial-volleyball-le-b01",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "provincial-volleyball-le-b01s",
+            "text": "The regular season will run from January to March in the teams' home gyms, with the playoffs moving to the Freeport arena for the first time. The league also announced a broadcast partnership with RBAC News, which will stream every playoff game on YouTube and carry the Sports Desk commentary on RBAC Radio.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "provincial-volleyball-le-b02",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "provincial-volleyball-le-b02s",
+            "text": "Team rosters are due by 20 December. Tryouts for the two new franchises are open to players from any town in Bataan.",
+            "marks": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "_id": "article-bataan-loop",
+    "title": "The 120 km Bataan loop",
+    "slug": "the-120-km-bataan-loop",
+    "section": "sports",
+    "kicker": "Documentary",
+    "dek": "Sixty riders, one day, and the coastal road from Mariveles to Morong. A film about the amateur cycling scene that grew out of lockdown.",
+    "heroImage": {
+      "url": "https://images.unsplash.com/photo-1517649763962-0c623066013b",
+      "alt": "A pack of road cyclists racing on a wet road",
+      "caption": "The peloton near Bagac at kilometre 70.",
+      "credit": "Unsplash",
+      "crop": "16:9"
+    },
+    "author": "rafael-dimaculangan",
+    "tags": [
+      "documentary",
+      "cycling",
+      "bataan"
+    ],
+    "publishedMinutesAgo": 7200,
+    "updatedMinutesAgo": null,
+    "type": "standard",
+    "breaking": false,
+    "top5": false,
+    "featured": false,
+    "documentary": true,
+    "body": [
+      {
+        "_type": "block",
+        "_key": "the-120-km-bataan-loop-b00",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "the-120-km-bataan-loop-b00s",
+            "text": "Every first Sunday of the month, sixty or so riders leave Mariveles at 5 a.m. and come back twelve hours later having circled the Bataan peninsula. The ride has no organiser, no fee and no finish line. RBAC Documentaries followed one loop from the first climb to the last carinderia.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "videoBlock",
+        "_key": "the-120-km-bataan-loop-b01",
+        "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        "caption": "Watch the documentary (placeholder embed)."
+      },
+      {
+        "_type": "block",
+        "_key": "the-120-km-bataan-loop-b02",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "the-120-km-bataan-loop-b02s",
+            "text": "The film is a portrait of a sport that grew during the lockdown years, when the coastal road was empty and a bicycle was the only way out of town. It follows a nurse, a tricycle driver and a retired colonel, and the group chat that holds them together.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "pullquote",
+        "_key": "the-120-km-bataan-loop-b03",
+        "text": "The loop does not care how fast you are. It only cares that you come back.",
+        "attribution": "Rider, Morong"
+      }
+    ]
+  },
+  {
+    "_id": "article-free-zumba-plaza",
+    "title": "Weekend fitness: free Zumba and run clinics return to the plaza",
+    "slug": "weekend-fitness-free-zumba-run-clinics-plaza",
+    "section": "sports",
+    "kicker": "Fitness",
+    "dek": "The city's Saturday-morning programme is back after the rainy season, with a new 5K beginners' group.",
+    "heroImage": {
+      "url": "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b",
+      "alt": "A woman doing sit-ups on a gym floor",
+      "caption": "Sessions start at 6 a.m. every Saturday.",
+      "credit": "Unsplash",
+      "crop": "16:9"
+    },
+    "author": "celestine-macaraeg",
+    "tags": [
+      "fitness",
+      "olongapo",
+      "community"
+    ],
+    "publishedMinutesAgo": 8640,
+    "updatedMinutesAgo": null,
+    "type": "standard",
+    "breaking": false,
+    "top5": false,
+    "featured": false,
+    "documentary": false,
+    "body": [
+      {
+        "_type": "block",
+        "_key": "weekend-fitness-free-zum-b00",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "weekend-fitness-free-zum-b00s",
+            "text": "The city's free Saturday fitness programme resumes this weekend at the Rizal Triangle after a three-month break for the rainy season. Zumba starts at 6 a.m., followed by a run clinic at 7 a.m. with a new beginners' group aiming for the 5K at the Subic marathon in November.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "_type": "block",
+        "_key": "weekend-fitness-free-zum-b01",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "weekend-fitness-free-zum-b01s",
+            "text": "The programme is run by the city sports office with volunteer instructors. No registration is needed; bring water and, for the run clinic, a signed waiver available at the plaza tent.",
+            "marks": []
+          }
+        ]
+      }
+    ]
+  }
+]

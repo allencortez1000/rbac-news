@@ -11,6 +11,8 @@ import { currentTime } from '@/lib/now'
 import { DAY_LABELS } from '@/lib/sections'
 import type { LiveStatus, NextSlot, OnAirSlot } from '@/lib/content/types'
 import { Illustration } from '@/components/ui/Illustration'
+import { useYouTubeLive } from '@/components/live/LiveStage'
+import { cx } from '@/lib/cx'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 
 interface LiveBandProps {
@@ -19,6 +21,8 @@ interface LiveBandProps {
   next: NextSlot | null
   /** Still of the stream; without one the panel shows the broadcast drawing. */
   thumbnail?: string | null
+  /** The company's own line, shown when nothing is streaming. */
+  text: string
   /** Refresh the live state from /api/live-status every 10 seconds. */
   poll?: boolean
 }
@@ -44,10 +48,12 @@ function useCountdown(startsAt: string | undefined): string {
 }
 
 /** The home page's night band: the YouTube stream on the left, the radio program on air (or next) on the right. */
-export function LiveBand({ live: initialLive, onAir, next, thumbnail, poll = true }: LiveBandProps) {
+export function LiveBand({ live: initialLive, onAir, next, thumbnail, text, poll = true }: LiveBandProps) {
   const sectionRef = useRef<HTMLElement>(null)
   const [live, setLive] = useState(initialLive)
   const countdown = useCountdown(next?.startsAt)
+  // Watch the YouTube channel; the stream takes the picture's place while it is live.
+  const { live: detected, holder } = useYouTubeLive(initialLive.youtubeChannelId || null)
 
   useEffect(() => {
     if (!poll) return
@@ -77,46 +83,55 @@ export function LiveBand({ live: initialLive, onAir, next, thumbnail, poll = tru
           title={live.isLive ? 'On air now.' : 'Live & on air.'}
           label="RBAC Live"
           tone="dark"
-          intro="Breaking coverage and game nights stream on YouTube. RBAC Radio is on air Monday to Saturday, 6 AM to 10 PM."
+          intro={text}
         />
       </div>
       <div className="mt-12 grid grid-cols-1 border-y border-night-rule md:mt-16 lg:grid-cols-12">
         <div className="lg:col-span-7 lg:border-r lg:border-night-rule">
-          <Link href="/live" className="group block p-5 md:p-6" onClick={() => trackEvent('outbound_live', { state: live.isLive ? 'live' : 'offline' })}>
+          <div className="group p-5 md:p-6">
+            {/* When the channel goes live on YouTube the stream plays right here, muted; until then, the picture. */}
             <div className="media-zoom relative aspect-video overflow-hidden bg-night-raised">
-              {thumbnail ? (
-                <Image src={thumbnail} alt="" fill sizes="(min-width: 1280px) 800px, 100vw" className="object-cover opacity-80" />
-              ) : (
-                <Illustration name="broadcast" size={140} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />
+              <div ref={holder} className={cx('absolute inset-0', !detected && 'pointer-events-none opacity-0')} />
+              {!detected && (
+                <Link href="/live" className="absolute inset-0 block" onClick={() => trackEvent('outbound_live', { state: live.isLive ? 'live' : 'offline' })} aria-label="Watch RBAC News live">
+                  {thumbnail ? (
+                    <Image src={thumbnail} alt="" fill sizes="(min-width: 1280px) 800px, 100vw" className="object-cover opacity-80" />
+                  ) : (
+                    <Illustration name="broadcast" size={140} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />
+                  )}
+                  <span className="absolute left-0 top-0 flex items-center gap-2 bg-night px-3 py-2">
+                    <span className="kicker text-night-soft">Watch on the Live page</span>
+                  </span>
+                  <span className="absolute bottom-0 right-0 grid h-14 w-14 place-items-center bg-rbac-red text-white transition-colors duration-300 group-hover:bg-rbac-red-deep">
+                    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" className="translate-x-0.5">
+                      <path d="M7 4.5v15l12-7.5z" fill="currentColor" />
+                    </svg>
+                  </span>
+                </Link>
               )}
-              <div className="absolute left-0 top-0 flex items-center gap-2 bg-night px-3 py-2">
-                {live.isLive ? (
-                  <>
-                    <span className="live-dot" aria-hidden="true" />
-                    <span className="kicker text-white">Live</span>
-                  </>
-                ) : (
-                  <span className="kicker text-night-soft">Offline: next stream on the schedule</span>
-                )}
-              </div>
-              <span className="absolute bottom-0 right-0 grid h-14 w-14 place-items-center bg-rbac-red text-white transition-colors duration-300 group-hover:bg-rbac-red-deep">
-                <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" className="translate-x-0.5">
-                  <path d="M7 4.5v15l12-7.5z" fill="currentColor" />
-                </svg>
-              </span>
+              {detected && (
+                <span className="chip pointer-events-none absolute left-3 top-3">
+                  <span className="live-dot" aria-hidden="true" />
+                  Live now
+                </span>
+              )}
             </div>
             <p className="headline mt-6 text-[30px] leading-[1.02] md:text-[40px]">
-              <span className="underline-draw">{live.isLive ? (live.title ?? 'RBAC News Live') : 'Watch live on YouTube'}</span>
+              <Link href="/live" className="underline-draw">
+                {detected ? detected.title : 'Watch live on YouTube'}
+              </Link>
             </p>
             <p className="mt-2 max-w-xl text-[16px] leading-snug text-night-soft">
-              {live.isLive ? 'Streaming now. Join the chat on YouTube.' : 'The stream opens for breaking news, game nights and special coverage. Replays stay on our channel.'}
+              {detected ? 'Live now from RBAC News. The stream starts muted: use the player’s volume control to hear it.' : 'The stream plays here by itself whenever RBAC News is live on YouTube.'}
             </p>
-          </Link>
+          </div>
         </div>
         <div className="flex flex-col justify-between border-t border-night-rule p-5 md:p-6 lg:col-span-5 lg:border-t-0">
           <div>
             <p className="kicker flex items-center gap-2.5 text-night-soft">
-              {onAir ? (
+              {!program ? (
+                <span className="marker">RBAC News on YouTube</span>
+              ) : onAir ? (
                 <>
                   <span className="live-dot" style={{ width: 8, height: 8 }} aria-hidden="true" />
                   {' On air now: RBAC Radio'}
@@ -149,7 +164,15 @@ export function LiveBand({ live: initialLive, onAir, next, thumbnail, poll = tru
                 )}
               </div>
             ) : (
-              <p className="mt-5 text-night-soft">No programs scheduled.</p>
+              <div className="mt-6">
+                <p className="headline text-[34px] leading-[0.98] md:text-[48px]">Uncovering truth. Delivering stories.</p>
+                <p className="mt-4 max-w-md text-[16px] leading-snug text-night-soft">{text}</p>
+                <div className="mt-8">
+                  <ArrowButton href={live.youtubeUrl} variant="light" external>
+                    Open our YouTube channel
+                  </ArrowButton>
+                </div>
+              </div>
             )}
           </div>
           {program && (

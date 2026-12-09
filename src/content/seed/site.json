@@ -1,97 +1,81 @@
 {
-  "siteName": "RBAC News",
-  "legalName": "Rabino Broadcasting and Advertising Corporation",
-  "foundingDate": "2025-02-24",
-  "tagline": "Bringing you news, entertainment, and stories that matter every day.",
-  "description": "The latest stories, live stream and radio programs from Rabino Broadcasting and Advertising Corporation. Bringing you news, entertainment, and stories that matter every day.",
-  "email": "rbacorp2025@gmail.com",
-  "phone": "047-643-0239",
-  "address": "Zambales, Philippines",
-  "socials": [
-    {
-      "platform": "facebook",
-      "url": "https://facebook.com/rbacnews"
-    },
-    {
-      "platform": "instagram",
-      "url": "https://instagram.com/rbacnews"
-    },
-    {
-      "platform": "tiktok",
-      "url": "https://tiktok.com/@rbacnews"
-    },
-    {
-      "platform": "x",
-      "url": "https://x.com/rbacnews"
-    },
-    {
-      "platform": "linkedin",
-      "url": "https://linkedin.com/company/rbacnews"
-    },
-    {
-      "platform": "youtube",
-      "url": "https://youtube.com/@rbacnews/live"
-    }
+ "siteName": "RBAC News",
+ "legalName": "Rabino Broadcasting and Advertising Corporation",
+ "foundingDate": "2025-02-24",
+ "tagline": "Uncovering truth. Delivering stories.",
+ "promise": "Bringing you news, entertainment, and stories that matter every day.",
+ "description": "Rabino Broadcasting and Advertising Corporation (RBAC), established on February 24, 2025, is a dynamic media and marketing company dedicated to delivering innovative broadcasting solutions and impactful advertising campaigns. With a focus on creativity, audience engagement, and strategic communication, RBAC provides a full spectrum of services including radio and digital broadcasting, content production, and brand marketing.",
+ "metaDescription": "Stay informed with rbacnews, latest news, inspiring stories, and engaging entertainment tailored for your everyday life.",
+ "about": {
+  "intro": [
+   "Rabino Broadcasting and Advertising Corporation (RBAC) is committed to connecting brands with their target audiences. Since its establishment, the company has aimed to redefine media engagement in the Philippines by blending traditional and modern platforms to ensure maximum reach and influence focusing on its multi-platform online radio broadcasting.",
+   "RBAC’s mission is to empower businesses, organizations, and communities through compelling storytelling and effective advertising solutions, fostering growth and meaningful connections in an ever-evolving media landscape."
   ],
-  "packages": [
-    {
-      "name": "Starter",
-      "price": "On request",
-      "audience": "Local businesses",
-      "includes": [
-        "10 radio spots per week (30 s)",
-        "1 sponsored social post",
-        "Logo on the Shows page"
-      ],
-      "highlight": false
-    },
-    {
-      "name": "Growth",
-      "price": "On request",
-      "audience": "Regional brands & agencies",
-      "includes": [
-        "30 radio spots per week (30 s)",
-        "Program segment sponsorship",
-        "Homepage house-ad slot (1 week)",
-        "2 sponsored articles",
-        "Monthly performance report"
-      ],
-      "highlight": true
-    },
-    {
-      "name": "Campaign",
-      "price": "On request",
-      "audience": "Corporate & government information campaigns",
-      "includes": [
-        "Custom radio and digital schedule",
-        "PR and media support",
-        "Documentary or explainer production",
-        "Live-stream segment",
-        "Dedicated account manager"
-      ],
-      "highlight": false
-    }
+  "mission": "Rabino Broadcasting and Advertising Corporation is committed to delivering high-quality broadcasting and advertising services through creative storytelling, strategic marketing, and modern media platforms. We aim to help businesses and organizations effectively communicate their message, expand their reach, and build lasting connections with their audiences while upholding professionalism, integrity, and innovation.",
+  "vision": "To become a leading and trusted broadcasting and advertising company in the Philippines, recognized for innovative media solutions, creative excellence, and meaningful audience engagement that empowers brands and communities nationwide."
+ },
+ "services": {
+  "list": [
+   "Online Radio Program",
+   "Online Radio Advertising",
+   "Digital Advertising",
+   "Public Relations and Media Support",
+   "Corporate & Government Information Campaigns"
   ],
-  "audienceStats": [
-    {
-      "label": "Monthly listeners",
-      "value": "12,400",
-      "note": "Placeholder figure, update in Site settings"
-    },
-    {
-      "label": "Monthly page views",
-      "value": "48,000",
-      "note": "Placeholder figure, update in Site settings"
-    },
-    {
-      "label": "Social followers",
-      "value": "31,000",
-      "note": "Placeholder figure, update in Site settings"
-    },
-    {
-      "label": "Live-stream peak viewers",
-      "value": "2,100",
-      "note": "Placeholder figure, update in Site settings"
+  "cards": [
+   {
+    "title": "Online radio advertisement",
+    "text": "Online Radio Program · Online Radio Advertising · Digital Advertising · Public Relations and Media Support · Corporate & Government Information Campaigns",
+    "image": {
+     "url": "/media/online-radio-advertising.jpg",
+     "alt": "Neon sign reading “Online Radio Advertisement” beside a studio microphone, with the RBAC News logo"
     }
+   },
+   {
+    "title": "Entertainment",
+    "text": "Enjoy shows, movies, and music that brighten your day.",
+    "image": {
+     "url": "https://images.unsplash.com/photo-1694811751194-21e26c4f2124",
+     "alt": "A vibrant stage with performers and colourful lights, seen from the mixing desk"
+    }
+   },
+   {
+    "title": "Documentaries",
+    "text": "In-depth documentaries that tell powerful stories from real lives.",
+    "image": {
+     "url": "https://images.unsplash.com/photo-1545419629-7e9bf4ef8d77",
+     "alt": "A close-up of a hand steadying a video camera"
+    }
+   }
   ]
+ },
+ "newsletter": {
+  "title": "Stay Connected",
+  "text": "Get the latest news and updates from rbacnews"
+ },
+ "contactLine": "Reach us anytime for questions or support.",
+ "ticker": {
+  "labels": [
+   "BREAKING",
+   "BREAKING NEWS",
+   "ALERT"
+  ],
+  "items": [
+   "Bagyo papasok sa PAR ngayong gabi",
+   "RBAC News: Live coverage ongoing",
+   "Traffic alert sa major highways",
+   "Heavy rainfall expected this afternoon"
+  ]
+ },
+ "email": "rbacorp2025@gmail.com",
+ "phone": "047-643-0239",
+ "address": "",
+ "socials": [
+  {
+   "platform": "youtube",
+   "url": "https://www.youtube.com/@rbacnews"
+  }
+ ],
+ "packages": [],
+ "audienceStats": []
 }

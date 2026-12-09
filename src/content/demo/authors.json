@@ -1,0 +1,58 @@
+[
+  {
+    "name": "Marisol Dagohoy",
+    "slug": "marisol-dagohoy",
+    "role": "Senior Correspondent",
+    "initials": "MD",
+    "avatar": null,
+    "bio": "Covers local government, weather and public services across Zambales and Bataan. Anchors Umagang Balita on RBAC Radio.",
+    "socials": [
+      {
+        "platform": "X",
+        "url": "https://x.com/rbacnews"
+      }
+    ]
+  },
+  {
+    "name": "Teddy Villaflor",
+    "slug": "teddy-villaflor",
+    "role": "Entertainment Editor",
+    "initials": "TV",
+    "avatar": null,
+    "bio": "Writes about film, music and the people who make them in Central Luzon. Hosts Kape at Kwento.",
+    "socials": [
+      {
+        "platform": "Instagram",
+        "url": "https://instagram.com/rbacnews"
+      }
+    ]
+  },
+  {
+    "name": "Celestine Macaraeg",
+    "slug": "celestine-macaraeg",
+    "role": "Sports Reporter",
+    "initials": "CM",
+    "avatar": null,
+    "bio": "Courtside, trackside and poolside for RBAC News. Runs the Sports Desk every weekday afternoon.",
+    "socials": [
+      {
+        "platform": "Facebook",
+        "url": "https://facebook.com/rbacnews"
+      }
+    ]
+  },
+  {
+    "name": "Rafael Dimaculangan",
+    "slug": "rafael-dimaculangan",
+    "role": "Digital Producer & Documentaries",
+    "initials": "RD",
+    "avatar": null,
+    "bio": "Produces RBAC's long-form documentaries and the Nightline evening program.",
+    "socials": [
+      {
+        "platform": "YouTube",
+        "url": "https://youtube.com/@rbacnews"
+      }
+    ]
+  }
+]

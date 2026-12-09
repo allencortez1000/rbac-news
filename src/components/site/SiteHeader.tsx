@@ -30,10 +30,22 @@ const openSearch = () => window.dispatchEvent(new CustomEvent('rbac:search'))
 
 interface SiteHeaderProps {
   megaMenu: Record<Section, ArticleSummary[]>
+  /** Shows is linked only once there are programmes. */
+  hasShows: boolean
   isLive: boolean
 }
 
-export function SiteHeader({ megaMenu, isLive }: SiteHeaderProps) {
+export function SiteHeader({ megaMenu, isLive: liveInCms, hasShows }: SiteHeaderProps) {
+  // A section is in the navigation only once it has stories.
+  const nav = NAV.filter((item) => (item.section ? (megaMenu[item.section]?.length ?? 0) > 0 : item.href !== '/shows' || hasShows))
+  // The Live page reports when it finds the YouTube channel on air; the live dot follows it.
+  const [detected, setDetected] = useState(false)
+  useEffect(() => {
+    const onLive = (event: Event) => setDetected(Boolean((event as CustomEvent<boolean>).detail))
+    window.addEventListener('rbac:live', onLive)
+    return () => window.removeEventListener('rbac:live', onLive)
+  }, [])
+  const isLive = liveInCms || detected
   const pathname = usePathname()
   const [scrolled, setScrolled] = useState(false)
   const [showFull, setShowFull] = useState(true)
@@ -139,7 +151,7 @@ export function SiteHeader({ megaMenu, isLive }: SiteHeaderProps) {
 
         <nav aria-label="Primary" className="hidden lg:flex lg:items-stretch lg:pl-5">
           <ul className="flex items-stretch">
-            {NAV.map((item) => {
+            {nav.map((item) => {
               const active = pathname === item.href || pathname.startsWith(item.href + '/')
               const hasMenu = Boolean(item.section)
               return (
@@ -300,7 +312,7 @@ export function SiteHeader({ megaMenu, isLive }: SiteHeaderProps) {
             </div>
             <nav aria-label="Mobile" className="site-container flex-1 overflow-y-auto pb-10 pt-4">
               <ul>
-                {NAV.map((item, i) => (
+                {nav.map((item, i) => (
                   <m.li
                     key={item.href}
                     initial={{ opacity: 0, y: 14 }}
