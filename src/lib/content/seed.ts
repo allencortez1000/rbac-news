@@ -1,17 +1,43 @@
 /**
- * The built-in sample content: what the live site has been running on. Dates are stored as
- * offsets and turned into instants relative to the current time, so the sample always reads
- * as fresh ("42 min ago").
+ * The built-in content. By default it is what the official site, rbacnews.com, publishes:
+ * its posts, its company text and its contact details (src/content/seed, written by
+ * reference/official/build-seed.mjs). Nothing in it is invented.
+ *
+ * NEXT_PUBLIC_RBAC_CONTENT=demo switches to the sample set in src/content/demo instead: made-up
+ * stories, reporters and radio programmes that exercise every template (live blog, shows,
+ * schedule, documentaries). Its dates are stored as offsets from the current time, so it always
+ * reads as fresh. Never publish the site with the demo set.
  */
-import articlesJson from '@/content/seed/articles.json'
-import authorsJson from '@/content/seed/authors.json'
-import liveJson from '@/content/seed/live.json'
-import programsJson from '@/content/seed/programs.json'
-import siteJson from '@/content/seed/site.json'
-import tagsJson from '@/content/seed/tags.json'
+import demoArticlesJson from '@/content/demo/articles.json'
+import demoAuthorsJson from '@/content/demo/authors.json'
+import demoLiveJson from '@/content/demo/live.json'
+import demoProgramsJson from '@/content/demo/programs.json'
+import demoSiteJson from '@/content/demo/site.json'
+import demoTagsJson from '@/content/demo/tags.json'
+import officialArticlesJson from '@/content/seed/articles.json'
+import officialAuthorsJson from '@/content/seed/authors.json'
+import officialLiveJson from '@/content/seed/live.json'
+import officialProgramsJson from '@/content/seed/programs.json'
+import officialSiteJson from '@/content/seed/site.json'
+import officialTagsJson from '@/content/seed/tags.json'
 import { currentTime } from '../now'
 import { readingMinutes } from './text'
 import type { Article, Author, AuthorSummary, BodyBlock, LiveStatus, Program, ProgramSummary, Section, SiteSettings, Tag } from './types'
+
+export const usingDemoContent = process.env.NEXT_PUBLIC_RBAC_CONTENT === 'demo'
+
+const articlesJson: unknown = usingDemoContent ? demoArticlesJson : officialArticlesJson
+const authorsJson: unknown = usingDemoContent ? demoAuthorsJson : officialAuthorsJson
+const liveJson = (usingDemoContent ? demoLiveJson : officialLiveJson) as {
+  isLive: boolean
+  youtubeUrl: string
+  youtubeChannelId: string
+  title: string
+  nextProgram: string | null
+  lastStreamUrl: string | null
+}
+const programsJson: unknown = usingDemoContent ? demoProgramsJson : officialProgramsJson
+const tagsJson: unknown = usingDemoContent ? demoTagsJson : officialTagsJson
 
 interface SeedArticle {
   _id: string
@@ -23,8 +49,12 @@ interface SeedArticle {
   heroImage: Article['heroImage']
   author: string
   tags: string[]
-  publishedMinutesAgo: number
-  updatedMinutesAgo: number | null
+  /** A fixed instant (official content), or an offset from now (demo content). */
+  publishedAt?: string
+  publishedMinutesAgo?: number
+  updatedMinutesAgo?: number | null
+  dateOnly?: boolean
+  sourceUrl?: string | null
   type: string
   breaking: boolean
   top5: boolean
@@ -75,7 +105,7 @@ export function seedArticles(now: Date = currentTime()): Article[] {
       heroImage: a.heroImage,
       author: authorSummary(authorBySlug.get(a.author)!),
       tags: a.tags.map((slug) => tagBySlug.get(slug)!).filter(Boolean),
-      publishedAt: minutesAgo(now, a.publishedMinutesAgo),
+      publishedAt: a.publishedAt ?? minutesAgo(now, a.publishedMinutesAgo ?? 0),
       readTime: readingMinutes(a.body),
       breaking: a.breaking,
       top5: a.top5,
@@ -85,6 +115,8 @@ export function seedArticles(now: Date = currentTime()): Article[] {
       body: a.body,
     }
     if (a.updatedMinutesAgo != null) article.updatedAt = minutesAgo(now, a.updatedMinutesAgo)
+    if (a.dateOnly) article.dateOnly = true
+    if (a.sourceUrl) article.sourceUrl = a.sourceUrl
     if (a.liveUpdates) {
       article.liveUpdates = a.liveUpdates.map((u) => ({
         _key: u._key,
@@ -135,4 +167,7 @@ export function seedLiveStatus(programs: Program[]): LiveStatus {
   }
 }
 
-export const seedSite: SiteSettings = siteJson as SiteSettings
+/** The company's facts and words always come from the official site; the demo set only adds its sample rate card and accounts. */
+export const seedSite: SiteSettings = usingDemoContent
+  ? ({ ...officialSiteJson, ...demoSiteJson } as unknown as SiteSettings)
+  : (officialSiteJson as unknown as SiteSettings)

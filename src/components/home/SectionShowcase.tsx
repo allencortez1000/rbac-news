@@ -13,11 +13,11 @@ import { SectionHeader } from '@/components/ui/SectionHeader'
 export const DESKS: Record<Section, { label: string; intro: string; tone: Tone }> = {
   news: {
     label: 'News desk',
-    intro: 'Local government, weather, prices and health: the stories that shape Zambales, Bataan and the Philippines.',
+    intro: 'Bringing you news, entertainment, and stories that matter every day.',
     tone: 'light',
   },
-  entertainment: { label: 'Culture', intro: 'Film, music, television, food and the stage, from Central Luzon and beyond.', tone: 'dark' },
-  sports: { label: 'Sports desk', intro: 'Provincial leagues, marathons, pools and pitches, with results and the people behind them.', tone: 'light' },
+  entertainment: { label: 'Entertainment', intro: 'Enjoy shows, movies, and music that brighten your day.', tone: 'dark' },
+  sports: { label: 'Sports desk', intro: 'The latest sports stories from RBAC News.', tone: 'light' },
 }
 
 interface SectionShowcaseProps {

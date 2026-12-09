@@ -15,9 +15,9 @@ import { objectPosition } from '@/lib/image-loader'
 import { SECTIONS, SECTION_LABELS, isSection, type Section } from '@/lib/sections'
 
 const INTROS: Record<Section, string> = {
-  news: 'Local government, weather, prices, health and the stories that shape Zambales, Bataan and the Philippines.',
-  entertainment: 'Film, music, television, food and the stage, from Central Luzon and beyond.',
-  sports: 'Provincial leagues, marathons, pools and pitches: sports coverage from RBAC News.',
+  news: 'Bringing you news, entertainment, and stories that matter every day.',
+  entertainment: 'Enjoy shows, movies, and music that brighten your day.',
+  sports: 'The latest sports stories from RBAC News.',
 }
 
 /** The lead story plus one page of the feed. */

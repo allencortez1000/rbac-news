@@ -19,6 +19,8 @@ export interface HomeStories {
   topFive: ArticleSummary[]
   sections: SectionStories[]
   documentaries: ArticleSummary[]
+  /** The next stories not placed above, for the "Latest" list. */
+  latest: ArticleSummary[]
 }
 
 /**
@@ -39,10 +41,12 @@ export function selectHomeStories(articles: ArticleSummary[]): HomeStories | nul
     const stories = articles.filter((a) => a.section === section)
     const lead = stories.find((a) => !topBand.has(a._id)) ?? stories[0]
     if (!lead) return []
-    const rest = stories.filter((a) => a._id !== lead._id)
+    const rest = stories.filter((a) => a._id !== lead._id && !topBand.has(a._id))
     return [{ section, lead, list: rest.slice(0, 2), grid: rest.slice(2, 4), total: stories.length }]
   })
+  const placed = new Set([...topBand, ...sections.flatMap((s) => [s.lead, ...s.list, ...s.grid].map((a) => a._id))])
   return {
+    latest: articles.filter((a) => !placed.has(a._id)).slice(0, 5),
     bigStory,
     cells,
     topFive: articles.filter((a) => a.top5).slice(0, 5),

@@ -9,12 +9,10 @@ import { Illustration } from '@/components/ui/Illustration'
 import { getSiteSettings } from '@/lib/content'
 import { cx } from '@/lib/cx'
 
-export const metadata: Metadata = pageMetadata({
-  title: 'Advertise with RBAC',
-  description:
-    'Radio advertising, digital advertising, public relations and information campaigns with RBAC News and RBAC Radio. Packages, audience and inquiry form.',
-  path: '/advertise',
-})
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getSiteSettings()
+  return pageMetadata({ title: 'Advertise with RBAC', description: `${site.services.list.join(', ')}. ${site.contactLine}`, path: '/advertise' })
+}
 
 export default async function AdvertisePage() {
   const site = await getSiteSettings()
@@ -24,10 +22,10 @@ export default async function AdvertisePage() {
         <SectionHeader
           as="h1"
           label="Advertise with RBAC"
-          title="Grow with the people who already listen."
-          intro="RBAC helps businesses, organizations and communities grow through storytelling and advertising, on air, online and in the field."
+          title="Our services."
+          intro={site.about.intro[1] ?? site.description}
           href="#inquiry"
-          moreLabel="Start an inquiry"
+          moreLabel="Message us"
         />
       </header>
 
@@ -37,23 +35,23 @@ export default async function AdvertisePage() {
             id="services-title"
             tone="dark"
             label="What we do"
-            title="Six services. One team."
-            intro="Radio, digital, PR, campaigns and documentaries, planned and produced together so every peso works across channels."
+            title="What we do."
+            intro={site.promise}
           />
         </div>
         <ol className="mt-12 grid grid-cols-1 border-y border-night-rule sm:grid-cols-2 md:mt-16 lg:grid-cols-3">
           {SERVICES.map((service, index) => (
             // The stagger restarts on every row of three.
-            <Reveal key={service.title} as="li" index={index % 3} className="flex min-h-[380px] flex-col border-b border-r border-night-rule p-6 md:p-8">
+            <Reveal key={service.title} as="li" index={index % 3} className="flex min-h-[320px] flex-col border-b border-r border-night-rule p-6 md:p-8">
               <p className="kicker text-night-soft">{String(index + 1).padStart(2, '0')}</p>
               <h3 className="mt-3 text-[22px] font-medium leading-tight tracking-[-0.02em] text-white">{service.title}</h3>
               <Illustration name={service.icon} size={104} className="mx-auto my-8" />
-              <p className="mt-auto text-[16px] leading-snug text-night-soft">{service.description}</p>
             </Reveal>
           ))}
         </ol>
       </section>
 
+      {site.packages.length > 0 && (
       <section aria-labelledby="packages-title" className="site-container py-20 md:py-28">
         <SectionHeader
           id="packages-title"
@@ -120,6 +118,9 @@ export default async function AdvertisePage() {
         </div>
       </section>
 
+      )}
+
+      {site.audienceStats.length > 0 && (
       <section aria-labelledby="audience-title" className="bg-night pt-20 text-white md:pt-28" data-surface="night">
         <div className="site-container">
           <SectionHeader
@@ -141,13 +142,15 @@ export default async function AdvertisePage() {
         </dl>
       </section>
 
+      )}
+
       <div id="inquiry" className="scroll-mt-20">
         <InquirySection
           id="inquiry-title"
           kind="advertise"
           label="Start a campaign"
-          title="Tell us about your campaign."
-          intro={`We reply within one business day with availability and a rate card. Or email ${site.email} / ${site.phone}.`}
+          title="Message us."
+          intro={`${site.contactLine} Email ${site.email} or call ${site.phone}.`}
         />
       </div>
 

@@ -4,11 +4,12 @@ import { BigStory } from '@/components/home/BigStory'
 import { DocumentariesBand } from '@/components/home/DocumentariesBand'
 import { selectHomeStories } from '@/components/home/homeStories'
 import { LiveBand } from '@/components/home/LiveBand'
+import { LiveHero } from '@/components/home/LiveHero'
 import { NewsletterBand } from '@/components/home/NewsletterBand'
 import { SectionShowcase } from '@/components/home/SectionShowcase'
 import { TopFive } from '@/components/home/TopFive'
 import { JsonLd } from '@/components/site/StructuredData'
-import { getArticleSummaries, getLiveStatus, getOnAir } from '@/lib/content'
+import { getArticleSummaries, getLiveStatus, getOnAir, getSiteSettings } from '@/lib/content'
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, absoluteUrl } from '@/lib/site'
 
 const OG_IMAGE = '/brand/og-default.png'
@@ -30,21 +31,25 @@ export const metadata: Metadata = {
 }
 
 export default async function HomePage() {
-  const [articles, live, { onAir, next }] = await Promise.all([getArticleSummaries(), getLiveStatus(), getOnAir()])
+  const [articles, live, { onAir, next }, site] = await Promise.all([getArticleSummaries(), getLiveStatus(), getOnAir(), getSiteSettings()])
   const stories = selectHomeStories(articles)
   const topStories = stories ? [stories.bigStory, ...stories.cells, ...stories.topFive] : []
   return (
     <>
       <h1 className="sr-only">RBAC News: the latest stories</h1>
+      <LiveHero channelId={live.youtubeChannelId || null} youtubeUrl={live.youtubeUrl} ticker={site.ticker} />
       {stories && <BigStory story={stories.bigStory} cells={stories.cells} />}
-      {/* The content model has no still of the stream yet, so the band draws its broadcast mast. */}
-      <LiveBand live={live} onAir={onAir} next={next} thumbnail={null} />
+      {/* The radio band appears once there is a programme on air or next. */}
+      {(onAir || next) && <LiveBand live={live} onAir={onAir} next={next} thumbnail="/media/on-air.jpg" text={site.promise} />}
       {stories && stories.topFive.length > 0 && <TopFive items={stories.topFive} />}
       {stories?.sections.map((block) => (
         <SectionShowcase key={block.section} {...block} />
       ))}
-      {stories && <DocumentariesBand items={stories.documentaries} />}
-      <AdvertiseBand />
+      {stories && stories.latest.length > 0 && (
+        <TopFive items={stories.latest} title="Latest news." label="Latest" intro={site.promise} href="/news" />
+      )}
+      {stories && stories.documentaries.length > 0 && <DocumentariesBand items={stories.documentaries} />}
+      <AdvertiseBand site={site} />
       <NewsletterBand />
       <JsonLd
         data={{

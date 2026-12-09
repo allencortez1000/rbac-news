@@ -1,0 +1,384 @@
+[
+  {
+    "_id": "program-umagang-balita",
+    "title": "Umagang Balita",
+    "slug": "umagang-balita",
+    "host": "marisol-dagohoy",
+    "coverArt": {
+      "url": "https://images.unsplash.com/photo-1495020689067-958852a7765e",
+      "alt": "A stack of folded newspapers",
+      "caption": null,
+      "credit": "Unsplash",
+      "crop": "1:1"
+    },
+    "description": "The morning news block: overnight headlines, weather for Zambales and Bataan, traffic on the SCTEX and the stories that will shape the day. Live callers from 7 AM.",
+    "schedule": [
+      {
+        "day": "mon",
+        "start": "06:00",
+        "end": "09:00"
+      },
+      {
+        "day": "tue",
+        "start": "06:00",
+        "end": "09:00"
+      },
+      {
+        "day": "wed",
+        "start": "06:00",
+        "end": "09:00"
+      },
+      {
+        "day": "thu",
+        "start": "06:00",
+        "end": "09:00"
+      },
+      {
+        "day": "fri",
+        "start": "06:00",
+        "end": "09:00"
+      },
+      {
+        "day": "sat",
+        "start": "06:00",
+        "end": "09:00"
+      }
+    ],
+    "streamUrl": "/audio/rbac-demo-loop.mp3",
+    "episodes": [
+      {
+        "_key": "umagang-balita-0",
+        "title": "Storm prep, budget vote and the market report",
+        "daysAgo": 4,
+        "audioUrl": "/audio/rbac-demo-loop.mp3",
+        "duration": 1860,
+        "description": "Placeholder episode audio."
+      },
+      {
+        "_key": "umagang-balita-1",
+        "title": "Hospital wing opening, free Wi-Fi rollout",
+        "daysAgo": 5,
+        "audioUrl": "/audio/rbac-demo-loop.mp3",
+        "duration": 1740,
+        "description": null
+      },
+      {
+        "_key": "umagang-balita-2",
+        "title": "Harvest season check-in with Zambales farmers",
+        "daysAgo": 6,
+        "audioUrl": "/audio/rbac-demo-loop.mp3",
+        "duration": 1920,
+        "description": null
+      }
+    ]
+  },
+  {
+    "_id": "program-kape-at-kwento",
+    "title": "Kape at Kwento",
+    "slug": "kape-at-kwento",
+    "host": "teddy-villaflor",
+    "coverArt": {
+      "url": "https://images.unsplash.com/photo-1475721027785-f74eccf877e2",
+      "alt": "A microphone in front of a seated audience",
+      "caption": null,
+      "credit": "Unsplash",
+      "crop": "1:1"
+    },
+    "description": "Long conversations with the artists, entrepreneurs and organisers of Central Luzon. Coffee optional, stories guaranteed.",
+    "schedule": [
+      {
+        "day": "mon",
+        "start": "09:00",
+        "end": "12:00"
+      },
+      {
+        "day": "tue",
+        "start": "09:00",
+        "end": "12:00"
+      },
+      {
+        "day": "wed",
+        "start": "09:00",
+        "end": "12:00"
+      },
+      {
+        "day": "thu",
+        "start": "09:00",
+        "end": "12:00"
+      },
+      {
+        "day": "fri",
+        "start": "09:00",
+        "end": "12:00"
+      },
+      {
+        "day": "sat",
+        "start": "09:00",
+        "end": "12:00"
+      }
+    ],
+    "streamUrl": "/audio/rbac-demo-loop.mp3",
+    "episodes": [
+      {
+        "_key": "kape-at-kwento-0",
+        "title": "The director behind the festival sweep",
+        "daysAgo": 4,
+        "audioUrl": "/audio/rbac-demo-loop.mp3",
+        "duration": 2400,
+        "description": null
+      },
+      {
+        "_key": "kape-at-kwento-1",
+        "title": "Running a street-food stall for twenty years",
+        "daysAgo": 9,
+        "audioUrl": "/audio/rbac-demo-loop.mp3",
+        "duration": 2280,
+        "description": null
+      }
+    ]
+  },
+  {
+    "_id": "program-midday-brief",
+    "title": "Midday Brief",
+    "slug": "midday-brief",
+    "host": "marisol-dagohoy",
+    "coverArt": {
+      "url": "https://images.unsplash.com/photo-1504711434969-e33886168f5c",
+      "alt": "Close-up of newspaper pages fanned out",
+      "caption": null,
+      "credit": "Unsplash",
+      "crop": "1:1"
+    },
+    "description": "Sixty minutes, every headline that matters, before lunch is over.",
+    "schedule": [
+      {
+        "day": "mon",
+        "start": "12:00",
+        "end": "13:00"
+      },
+      {
+        "day": "tue",
+        "start": "12:00",
+        "end": "13:00"
+      },
+      {
+        "day": "wed",
+        "start": "12:00",
+        "end": "13:00"
+      },
+      {
+        "day": "thu",
+        "start": "12:00",
+        "end": "13:00"
+      },
+      {
+        "day": "fri",
+        "start": "12:00",
+        "end": "13:00"
+      },
+      {
+        "day": "sat",
+        "start": "12:00",
+        "end": "13:00"
+      }
+    ],
+    "streamUrl": "/audio/rbac-demo-loop.mp3",
+    "episodes": [
+      {
+        "_key": "midday-brief-0",
+        "title": "Midday Brief — 3 December",
+        "daysAgo": 4,
+        "audioUrl": "/audio/rbac-demo-loop.mp3",
+        "duration": 1500,
+        "description": null
+      }
+    ]
+  },
+  {
+    "_id": "program-tanghali-hits",
+    "title": "Tanghali Hits",
+    "slug": "tanghali-hits",
+    "host": "teddy-villaflor",
+    "coverArt": {
+      "url": "https://images.unsplash.com/photo-1485579149621-3123dd979885",
+      "alt": "A vintage chrome microphone against a purple backdrop",
+      "caption": null,
+      "credit": "Unsplash",
+      "crop": "1:1"
+    },
+    "description": "OPM, requests and the afternoon countdown. Text the studio to get your song on air.",
+    "schedule": [
+      {
+        "day": "mon",
+        "start": "13:00",
+        "end": "16:00"
+      },
+      {
+        "day": "tue",
+        "start": "13:00",
+        "end": "16:00"
+      },
+      {
+        "day": "wed",
+        "start": "13:00",
+        "end": "16:00"
+      },
+      {
+        "day": "thu",
+        "start": "13:00",
+        "end": "16:00"
+      },
+      {
+        "day": "fri",
+        "start": "13:00",
+        "end": "16:00"
+      },
+      {
+        "day": "sat",
+        "start": "13:00",
+        "end": "16:00"
+      }
+    ],
+    "streamUrl": "/audio/rbac-demo-loop.mp3",
+    "episodes": [
+      {
+        "_key": "tanghali-hits-0",
+        "title": "Friday countdown: top 20 OPM singles",
+        "daysAgo": 10,
+        "audioUrl": "/audio/rbac-demo-loop.mp3",
+        "duration": 3300,
+        "description": null
+      }
+    ]
+  },
+  {
+    "_id": "program-sports-desk",
+    "title": "Sports Desk",
+    "slug": "sports-desk",
+    "host": "celestine-macaraeg",
+    "coverArt": {
+      "url": "https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d",
+      "alt": "A floodlit football pitch at night",
+      "caption": null,
+      "credit": "Unsplash",
+      "crop": "1:1"
+    },
+    "description": "Scores, previews and the provincial leagues nobody else covers. Live from the gym on finals nights.",
+    "schedule": [
+      {
+        "day": "mon",
+        "start": "16:00",
+        "end": "18:00"
+      },
+      {
+        "day": "tue",
+        "start": "16:00",
+        "end": "18:00"
+      },
+      {
+        "day": "wed",
+        "start": "16:00",
+        "end": "18:00"
+      },
+      {
+        "day": "thu",
+        "start": "16:00",
+        "end": "18:00"
+      },
+      {
+        "day": "fri",
+        "start": "16:00",
+        "end": "18:00"
+      },
+      {
+        "day": "sat",
+        "start": "16:00",
+        "end": "18:00"
+      }
+    ],
+    "streamUrl": "/audio/rbac-demo-loop.mp3",
+    "episodes": [
+      {
+        "_key": "sports-desk-0",
+        "title": "Game five preview with both coaches",
+        "daysAgo": 4,
+        "audioUrl": "/audio/rbac-demo-loop.mp3",
+        "duration": 2100,
+        "description": null
+      },
+      {
+        "_key": "sports-desk-1",
+        "title": "Marathon weekend wrap",
+        "daysAgo": 7,
+        "audioUrl": "/audio/rbac-demo-loop.mp3",
+        "duration": 1980,
+        "description": null
+      }
+    ]
+  },
+  {
+    "_id": "program-rbac-nightline",
+    "title": "RBAC Nightline",
+    "slug": "rbac-nightline",
+    "host": "rafael-dimaculangan",
+    "coverArt": {
+      "url": "https://images.unsplash.com/photo-1590602847861-f357a9332bbc",
+      "alt": "A studio microphone in low light",
+      "caption": null,
+      "credit": "Unsplash",
+      "crop": "1:1"
+    },
+    "description": "The evening drive and the day's long reads: documentaries, interviews and the stories behind the headlines.",
+    "schedule": [
+      {
+        "day": "mon",
+        "start": "18:00",
+        "end": "22:00"
+      },
+      {
+        "day": "tue",
+        "start": "18:00",
+        "end": "22:00"
+      },
+      {
+        "day": "wed",
+        "start": "18:00",
+        "end": "22:00"
+      },
+      {
+        "day": "thu",
+        "start": "18:00",
+        "end": "22:00"
+      },
+      {
+        "day": "fri",
+        "start": "18:00",
+        "end": "22:00"
+      },
+      {
+        "day": "sat",
+        "start": "18:00",
+        "end": "22:00"
+      }
+    ],
+    "streamUrl": "/audio/rbac-demo-loop.mp3",
+    "episodes": [
+      {
+        "_key": "rbac-nightline-0",
+        "title": "Inside the night shift (radio cut)",
+        "daysAgo": 5,
+        "audioUrl": "/audio/rbac-demo-loop.mp3",
+        "duration": 2700,
+        "description": null
+      },
+      {
+        "_key": "rbac-nightline-1",
+        "title": "Hands on the bay (radio cut)",
+        "daysAgo": 12,
+        "audioUrl": "/audio/rbac-demo-loop.mp3",
+        "duration": 2640,
+        "description": null
+      }
+    ]
+  }
+]

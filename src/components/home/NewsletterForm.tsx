@@ -56,7 +56,7 @@ export function NewsletterForm({ source = 'home', tone = 'light', className }: N
   if (status === 'done') {
     return (
       <p role="status" className={cx('headline text-[32px] leading-[1.02]', dark ? 'text-white' : 'text-ink', className)}>
-        You’re in. The next briefing lands in your inbox.
+        Thank you. You are on the list.
       </p>
     )
   }
@@ -103,7 +103,7 @@ export function NewsletterForm({ source = 'home', tone = 'light', className }: N
         </span>
       </button>
       <p id={`${id}-help`} className={cx('meta mt-3', dark ? 'text-night-soft' : 'text-ink-soft')}>
-        One email a day, Monday to Saturday. Unsubscribe any time.
+        We use your email only to send you news and updates. Unsubscribe any time.
       </p>
     </form>
   )

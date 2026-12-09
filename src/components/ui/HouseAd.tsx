@@ -23,7 +23,7 @@ export function HouseAd({ size = 'leaderboard', className }: HouseAdProps) {
       <div>
         <p className="kicker text-night-soft">House ad</p>
         <p className={cx('headline mt-2 text-white', mpu ? 'text-[30px] leading-[1.02]' : 'text-[24px] leading-none md:text-[30px]')}>Your brand, on air and online.</p>
-        {mpu && <p className="mt-3 text-[15px] leading-snug text-night-soft">Radio spots, digital campaigns and PR support from RBAC.</p>}
+        {mpu && <p className="mt-3 text-[15px] leading-snug text-night-soft">Online radio, digital advertising, public relations and information campaigns from RBAC.</p>}
       </div>
       <ArrowButton href="/advertise" variant="light">
         Advertise with us

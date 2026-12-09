@@ -8,9 +8,9 @@ export function NewsletterBand() {
         data-surface="red"
         className="relative min-h-[420px] overflow-hidden bg-rbac-red px-5 pb-56 pt-10 text-white md:px-8 md:pt-14 lg:col-span-5 lg:min-h-[760px] lg:pb-14"
       >
-        <p className="kicker text-white">{'// The daily briefing'}</p>
+        <p className="kicker text-white">{'// Newsletter'}</p>
         <h2 id="newsletter-title" className="headline relative z-10 mt-4 text-[44px] leading-[0.95] md:text-[64px]">
-          Every morning’s headlines, before the jeepney ride.
+          Stay connected.
         </h2>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -22,7 +22,7 @@ export function NewsletterBand() {
         />
       </div>
       <div data-surface="night" className="bg-night px-5 py-12 text-white md:px-10 md:py-16 lg:col-span-7 lg:flex lg:flex-col lg:justify-center lg:px-[12%]">
-        <p className="mb-8 text-[16px] text-night-soft">Sign up and we will send the five stories to know, Monday to Saturday at 6 AM.</p>
+        <p className="mb-8 text-[16px] text-night-soft">Get the latest news and updates from RBAC News.</p>
         <NewsletterForm source="home" tone="dark" />
       </div>
     </section>

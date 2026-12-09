@@ -98,10 +98,12 @@ export function articleJsonLd(article: Article) {
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },
     headline: article.title,
     description: article.dek,
-    image: image ? [croppedImageUrl(image, 1200, 675), croppedImageUrl(image, 1200, 800), croppedImageUrl(image, 1200, 1200)] : undefined,
+    // 16:9, 4:3 and 1:1 where the image host can crop; a local file is listed once.
+    image: image ? [...new Set([croppedImageUrl(image, 1200, 675), croppedImageUrl(image, 1200, 900), croppedImageUrl(image, 1200, 1200)])] : undefined,
     datePublished: article.publishedAt,
     dateModified: modified,
-    author: [{ '@type': 'Person', name: article.author.name, url: absoluteUrl(`/author/${article.author.slug}`) }],
+    // A story signed by the newsroom, not a reporter, is by the organisation.
+    author: [{ '@type': article.author.role === 'Newsroom' ? 'Organization' : 'Person', name: article.author.name, url: absoluteUrl(`/author/${article.author.slug}`) }],
     publisher: {
       '@type': 'Organization',
       '@id': `${SITE_URL}/#organization`,

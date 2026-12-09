@@ -58,3 +58,24 @@ export function formatDuration(seconds: number): string {
 export function readTimeLabel(minutes: number): string {
   return `${Math.max(1, Math.round(minutes))} min read`
 }
+
+const fullDateFormat = new Intl.DateTimeFormat('en-PH', { day: 'numeric', month: 'long', year: 'numeric', timeZone: TIME_ZONE })
+const dateTimeFormat = new Intl.DateTimeFormat('en-PH', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+  timeZone: TIME_ZONE,
+  timeZoneName: 'short',
+})
+
+/** "September 1, 2026" */
+export function formatFullDate(iso: string): string {
+  return fullDateFormat.format(new Date(iso))
+}
+
+/** "December 7, 2026 at 1:47 PM GMT+8": the date, the time and the time zone, for an article's dateline. */
+export function formatDateTime(iso: string): string {
+  return dateTimeFormat.format(new Date(iso))
+}

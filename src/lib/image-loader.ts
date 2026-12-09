@@ -1,13 +1,21 @@
-// next/image loader. Unsplash and the Sanity CDN resize on request, so no image optimisation
-// runs on the server. Produces the same URLs as the live site, e.g.
-//   https://images.unsplash.com/photo-…?w=768&q=72&auto=format&fit=crop&crop=entropy
+// next/image loader. No image optimisation runs on the server:
+// - story and station pictures in /stories/ and /media/ were sized when the content was built (see
+//   LOCAL_WIDTHS), so the loader picks the smallest file that covers the requested width;
+// - Unsplash and the Sanity CDN resize on request.
 interface LoaderArgs {
   src: string
   width: number
   quality?: number
 }
 
+// Each story and station picture exists as WebP at 480, 800, 1280 and 1920 px (and as a 1920 px .jpg).
+const LOCAL_WIDTHS = [480, 800, 1280, 1920]
+
 export default function imageLoader({ src, width, quality }: LoaderArgs): string {
+  if ((src.startsWith('/stories/') || src.startsWith('/media/')) && src.endsWith('.jpg')) {
+    const fit = LOCAL_WIDTHS.find((w) => width <= w)
+    return `${src.slice(0, -4)}-${fit ?? 1920}.webp`
+  }
   const q = quality ?? 72
   try {
     const url = new URL(src)
@@ -28,7 +36,7 @@ export default function imageLoader({ src, width, quality }: LoaderArgs): string
     }
     return src
   } catch {
-    // Relative paths such as /brand/logo.svg are served as they are.
+    // Other relative paths, such as /brand/logo.svg and /media/studio.jpg, are served as they are.
     return src
   }
 }
@@ -37,4 +45,9 @@ export default function imageLoader({ src, width, quality }: LoaderArgs): string
 export function objectPosition(image: { hotspot?: { x: number; y: number } } | null | undefined): string | undefined {
   if (!image?.hotspot) return undefined
   return `${Math.round(image.hotspot.x * 100)}% ${Math.round(image.hotspot.y * 100)}%`
+}
+
+/** True for a picture taller than it is wide: it is shown whole on a backdrop instead of cropped. */
+export function isPortrait(image: { width?: number | null; height?: number | null } | null | undefined): boolean {
+  return Boolean(image?.width && image?.height && image.height > image.width * 1.05)
 }

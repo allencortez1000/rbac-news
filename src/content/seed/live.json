@@ -1,8 +1,8 @@
 {
-  "isLive": false,
-  "youtubeUrl": "https://www.youtube.com/@rbacnews/live",
-  "youtubeChannelId": "",
-  "title": "RBAC News Live",
-  "nextProgram": "umagang-balita",
-  "lastStreamUrl": "https://www.youtube.com/@rbacnews/streams"
+ "isLive": false,
+ "youtubeUrl": "https://www.youtube.com/@rbacnews",
+ "youtubeChannelId": "UCA18GtEGGsfW7yxDrEFMsxg",
+ "title": "RBAC News Live",
+ "nextProgram": null,
+ "lastStreamUrl": null
 }

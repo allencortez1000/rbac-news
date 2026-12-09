@@ -18,7 +18,7 @@ import { Avatar } from '@/components/ui/Avatar'
 import { HouseAd } from '@/components/ui/HouseAd'
 import { Logo } from '@/components/ui/Logo'
 import { SectionHeader } from '@/components/ui/SectionHeader'
-import { getArticleSummaries, getAuthors, getBreakingArticle, getLiveStatus, getOnAir, getProgramSummaries } from '@/lib/content'
+import { getArticleSummaries, getAuthors, getBreakingArticle, getLiveStatus, getOnAir, getProgramSummaries, getSiteSettings } from '@/lib/content'
 
 export const metadata: Metadata = {
   title: 'Component demos',
@@ -41,6 +41,7 @@ const stories = (count: number) => `${count} ${count === 1 ? 'story' : 'stories'
 
 /** Every shared component on one page, with sample props. Not linked from the site and not indexed. */
 export default async function ComponentsPage() {
+  const site = await getSiteSettings()
   const [articles, breaking, live, { onAir, next }, programs, authors] = await Promise.all([
     getArticleSummaries(),
     getBreakingArticle(),
@@ -101,7 +102,7 @@ export default async function ComponentsPage() {
       </Demo>
 
       <Demo title="LiveBand" note="Scroll into it: the page background flips to night">
-        <LiveBand live={live} onAir={onAir} next={next} thumbnail={null} />
+        <LiveBand live={live} onAir={onAir} next={next} thumbnail="/media/on-air.jpg" text={site.promise} />
       </Demo>
 
       <Demo title="RadioPlayer / PlayButton" note="Press play: the pill appears bottom-left and survives navigation">
@@ -139,7 +140,7 @@ export default async function ComponentsPage() {
       </Demo>
 
       <Demo title="AdvertiseBand">
-        <AdvertiseBand />
+        <AdvertiseBand site={site} />
       </Demo>
 
       <Demo title="NewsletterForm + InquiryForm">
