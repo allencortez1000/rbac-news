@@ -10,6 +10,8 @@ export const PICTURE_MAX_BYTES = 4 * 1024 * 1024
 /** MP4 and WebM: what every browser plays. */
 export const VIDEO_TYPES: Record<string, string> = { 'video/mp4': 'mp4', 'video/webm': 'webm' }
 export const VIDEO_MAX_BYTES = 200 * 1024 * 1024
+/** On Netlify, whose functions take a request of about 6 MB at most, until the database's storage takes the uploads. */
+export const NETLIFY_VIDEO_MAX_BYTES = 4 * 1024 * 1024
 
 /** What each kind of upload is served as. */
 export const SERVED_TYPES: Record<string, string> = {

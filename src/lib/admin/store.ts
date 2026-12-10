@@ -1,16 +1,18 @@
 /**
  * What the newsroom changes in the admin: a stand-in for the database (Supabase) until it is
- * connected. It is a JSON file, .data/admin.json, on the computer that runs the site, with the
- * uploaded pictures beside it in .data/uploads (ADMIN_DATA_DIR moves the folder). The site shows
- * the built-in stories with these changes laid over them.
+ * connected. The site shows the built-in stories with these changes laid over them.
  *
- * A host with a read-only disk, such as Netlify, cannot save: the admin says so, and the site
- * shows the built-in content.
+ * - On a computer (npm run dev, npm start): a JSON file, .data/admin.json, with the uploaded
+ *   pictures and videos beside it in .data/uploads (ADMIN_DATA_DIR moves the folder).
+ * - On Netlify, whose disk is read-only: Netlify Blobs, the host's own storage, which Netlify sets
+ *   up by itself (the stores "rbac-admin" and "rbac-uploads", kept across deploys). The two do not
+ *   share: what is saved on a computer is not on Netlify, and the other way round.
  *
- * Node's fs and path only, so the tests can load this file as it is (tests/admin.test.mjs).
+ * No import from this project, so the tests can load this file as it is (tests/admin.test.mjs).
  */
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
+import { getStore } from '@netlify/blobs'
 import type { AdVideo, Article } from '../content/types'
 
 export interface StoredAdVideo extends AdVideo {
@@ -50,16 +52,39 @@ export function dataDir(): string {
 const storeFile = () => path.join(dataDir(), 'admin.json')
 export const uploadsDir = () => path.join(dataDir(), 'uploads')
 
-/** The saved changes; none when nothing was saved yet. Throws when the file cannot be read or is not valid JSON. */
-export async function readAdminStore(): Promise<AdminStore> {
-  let text: string
+/** What Netlify tells its functions about Blobs (base64 JSON), or null away from Netlify. */
+function blobsContext(): { uncachedEdgeURL?: string } | null {
+  const raw = (globalThis as { netlifyBlobsContext?: string }).netlifyBlobsContext || process.env.NETLIFY_BLOBS_CONTEXT
+  if (!raw) return null
   try {
-    text = await readFile(storeFile(), 'utf8')
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return emptyStore()
-    throw error
+    return JSON.parse(Buffer.from(raw, 'base64').toString('utf8')) as { uncachedEdgeURL?: string }
+  } catch {
+    return {}
   }
-  const saved = JSON.parse(text) as Partial<AdminStore>
+}
+
+/** True on Netlify: the admin saves to Netlify Blobs. ADMIN_DATA_DIR, when set, means files. */
+export function usingNetlifyBlobs(): boolean {
+  return !process.env.ADMIN_DATA_DIR?.trim() && blobsContext() !== null
+}
+
+// "strong": a read just after a save sees it (the default may lag up to a minute).
+const blobs = (name: 'admin' | 'uploads') =>
+  getStore({ name: `rbac-${name}`, ...(blobsContext()?.uncachedEdgeURL ? { consistency: 'strong' as const } : {}) })
+
+/** The saved changes; none when nothing was saved yet. Throws when they cannot be read or are not valid JSON. */
+export async function readAdminStore(): Promise<AdminStore> {
+  let saved: Partial<AdminStore>
+  if (usingNetlifyBlobs()) {
+    saved = ((await blobs('admin').get('admin.json', { type: 'json' })) as Partial<AdminStore> | null) ?? {}
+  } else {
+    try {
+      saved = JSON.parse(await readFile(storeFile(), 'utf8')) as Partial<AdminStore>
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return emptyStore()
+      throw error
+    }
+  }
   return { articles: saved.articles ?? {}, deleted: saved.deleted ?? [], live: saved.live ?? null, youtube: saved.youtube ?? null, ads: saved.ads ?? [] }
 }
 
@@ -71,6 +96,10 @@ export function updateAdminStore(change: (store: AdminStore) => void): Promise<A
   const run = queue.then(async () => {
     const store = await readAdminStore()
     change(store)
+    if (usingNetlifyBlobs()) {
+      await blobs('admin').setJSON('admin.json', store)
+      return store
+    }
     await mkdir(dataDir(), { recursive: true })
     const file = storeFile()
     const temporary = `${file}.${process.pid}.tmp`
@@ -82,10 +111,10 @@ export function updateAdminStore(change: (store: AdminStore) => void): Promise<A
   return run
 }
 
-/** True for the errors of a disk the site cannot write to. */
+/** True for the errors of a disk the site cannot write to (on a host without Netlify Blobs: its folder cannot even be made). */
 export function isReadOnlyError(error: unknown): boolean {
-  const code = (error as NodeJS.ErrnoException | null)?.code
-  return code === 'EROFS' || code === 'EACCES' || code === 'EPERM'
+  const { code, syscall } = (error as NodeJS.ErrnoException | null) ?? {}
+  return code === 'EROFS' || code === 'EACCES' || code === 'EPERM' || (code === 'ENOENT' && syscall === 'mkdir')
 }
 
 /** Removes the admin's own fields, so they never reach the site's pages or its API. */
@@ -131,9 +160,43 @@ export function siteAdVideos(store: AdminStore): AdVideo[] {
   return store.ads.filter((ad) => ad.published).map(({ published: _published, savedAt: _savedAt, savedBy: _savedBy, ...ad }) => ad)
 }
 
+const SAFE_NAME = /^[a-z0-9-]+\.[a-z0-9]+$/
+
+/** Keeps an uploaded picture or video under `name` (see uploadName in ./uploads). */
+export async function saveUpload(name: string, data: Uint8Array<ArrayBuffer>): Promise<void> {
+  if (!SAFE_NAME.test(name)) throw new Error(`Not an upload's name: ${name}`)
+  if (usingNetlifyBlobs()) {
+    await blobs('uploads').set(name, new Blob([data]))
+    return
+  }
+  await mkdir(uploadsDir(), { recursive: true })
+  await writeFile(path.join(uploadsDir(), name), data)
+}
+
+/** An upload's bytes, from Netlify Blobs; null when there is none. (Files are read by the /uploads route as a stream.) */
+export async function readUploadBlob(name: string): Promise<Uint8Array<ArrayBuffer> | null> {
+  if (!SAFE_NAME.test(name)) return null
+  const data = await blobs('uploads').get(name, { type: 'arrayBuffer' })
+  return data ? new Uint8Array(data) : null
+}
+
+/** Whether an upload is kept under `name`. */
+export async function uploadExists(name: string): Promise<boolean> {
+  if (!SAFE_NAME.test(name)) return false
+  if (usingNetlifyBlobs()) return (await blobs('uploads').getMetadata(name)) !== null
+  return stat(path.join(uploadsDir(), name)).then(
+    () => true,
+    () => false,
+  )
+}
+
 /** Deletes an upload that is no longer used, by its name (see uploadName in ./uploads). Null, or a file already gone, is left alone. */
 export async function removeUpload(name: string | null): Promise<void> {
-  if (!name || !/^[a-z0-9-]+\.[a-z0-9]+$/.test(name)) return
+  if (!name || !SAFE_NAME.test(name)) return
+  if (usingNetlifyBlobs()) {
+    await blobs('uploads').delete(name)
+    return
+  }
   await rm(path.join(uploadsDir(), name), { force: true })
 }
 

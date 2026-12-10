@@ -15,6 +15,7 @@
     "sanity:import": "node scripts/sanity-import.mjs"
   },
   "dependencies": {
+    "@netlify/blobs": "8.2.0",
     "@portabletext/react": "6.2.0",
     "@sanity/vision": "4.22.1",
     "@vercel/analytics": "2.0.1",

@@ -55,6 +55,7 @@ export function LiveHero({ channelId, youtubeUrl, ticker }: LiveHeroProps) {
                 href={youtubeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-live-button
                 onClick={() => trackEvent('outbound_live', { state: 'offline' })}
                 className="btn-watch absolute left-[48%] top-[62%] hidden -translate-x-1/2 -translate-y-1/2 md:inline-flex"
               >
@@ -81,7 +82,7 @@ export function LiveHero({ channelId, youtubeUrl, ticker }: LiveHeroProps) {
       {/* On a phone the banner is small: the button and the ticker sit under it. So does the ticker while the stream plays. */}
       <div className={cx('site-container space-y-4 py-4', !onAir && 'md:hidden')}>
         {!onAir && (
-          <a href={youtubeUrl} target="_blank" rel="noopener noreferrer" className="btn-watch w-full md:hidden" onClick={() => trackEvent('outbound_live', { state: 'offline' })}>
+          <a href={youtubeUrl} target="_blank" rel="noopener noreferrer" data-live-button className="btn-watch w-full md:hidden" onClick={() => trackEvent('outbound_live', { state: 'offline' })}>
             Watch Live!
           </a>
         )}

@@ -1,12 +1,10 @@
 'use server'
 
 import { randomBytes } from 'node:crypto'
-import { mkdir, stat, writeFile } from 'node:fs/promises'
-import path from 'node:path'
 import { redirect } from 'next/navigation'
 import { verifyPassword } from '@/lib/admin/auth'
 import { endSession, requireAdmin, sessionConfigured, startSession } from '@/lib/admin/session'
-import { adminStories, isReadOnlyError, readAdminStore, removeUpload, updateAdminStore, uploadsDir, type StoredAdVideo } from '@/lib/admin/store'
+import { adminStories, isReadOnlyError, readAdminStore, removeUpload, saveUpload, updateAdminStore, uploadExists, type StoredAdVideo } from '@/lib/admin/store'
 import { refreshSite, slugify, storyFromForm, type StoryFormError } from '@/lib/admin/stories'
 import { PICTURE_MAX_BYTES, PICTURE_TYPES, uploadName } from '@/lib/admin/uploads'
 import { findAdminUser } from '@/lib/admin/users'
@@ -80,10 +78,7 @@ export async function saveStory(_previous: StoryFormState, form: FormData): Prom
     const uploadedImage = pictureName ? `/uploads/${pictureName}` : null
     const result = storyFromForm(form, { existing, stories, authors: await getAuthors(), username: user.username, uploadedImage })
     if ('error' in result) return result
-    if (picture && pictureName) {
-      await mkdir(uploadsDir(), { recursive: true })
-      await writeFile(path.join(uploadsDir(), pictureName), Buffer.from(await picture.arrayBuffer()))
-    }
+    if (picture && pictureName) await saveUpload(pictureName, new Uint8Array(await picture.arrayBuffer()))
     await updateAdminStore((store) => {
       store.articles[result._id] = result
     })
@@ -168,12 +163,12 @@ export async function saveLive(previous: LiveFormState, form: FormData): Promise
   return clear
     ? {
         error: null,
-        message: `Ended: the ${name} live is off the site, and off the pages open in this browser. Pages already open on other computers and phones drop it within about two minutes.`,
+        message: `Ended: the ${name} live comes off the site within half a minute, also off the pages open in this browser. Pages already open on other computers and phones drop it within about two minutes.`,
         live: { url: '', title: '' },
       }
     : {
         error: null,
-        message: `Saved: the broadcast is on the site now, also on the pages open in this browser. Pages already open on other computers and phones show it within about two minutes.${note}`,
+        message: `Saved: the broadcast shows on the site within half a minute, also on the pages open in this browser. Pages already open on other computers and phones show it within about two minutes.${note}`,
         live: { url, title },
       }
 }
@@ -208,12 +203,8 @@ export async function saveAd(_previous: AdFormState, form: FormData): Promise<Ad
     const existing = id ? store.ads.find((ad) => ad.id === id) : undefined
     if (id && !existing) return { error: 'This video no longer exists: it may have been deleted.' }
     if (!existing && !video) return { error: 'Choose the video to upload.', field: 'videoFile' }
-    if (video && !(await stat(path.join(uploadsDir(), video)).then(() => true, () => false)))
-      return { error: 'The uploaded video is missing: choose it again.', field: 'videoFile' }
-    if (poster && posterName) {
-      await mkdir(uploadsDir(), { recursive: true })
-      await writeFile(path.join(uploadsDir(), posterName), Buffer.from(await poster.arrayBuffer()))
-    }
+    if (video && !(await uploadExists(video))) return { error: 'The uploaded video is missing: choose it again.', field: 'videoFile' }
+    if (poster && posterName) await saveUpload(posterName, new Uint8Array(await poster.arrayBuffer()))
     const keepPoster = existing?.poster && form.get('removePoster') !== 'on' ? existing.poster : null
     const ad: StoredAdVideo = {
       id: existing?.id ?? `ad-${randomBytes(6).toString('hex')}`,

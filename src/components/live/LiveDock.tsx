@@ -254,10 +254,16 @@ function MiniPlayer({ live, onEnded, onClose }: { live: LiveFound; onEnded: () =
       else timer = window.setTimeout(check, 120_000)
     }
     timer = window.setTimeout(check, 120_000)
-    const stopListening = onLiveChanged(() => void check())
+    let again = 0
+    const stopListening = onLiveChanged(() => {
+      void check()
+      window.clearTimeout(again)
+      again = window.setTimeout(() => void check(), 35_000)
+    })
     return () => {
       stopped = true
       window.clearTimeout(timer)
+      window.clearTimeout(again)
       stopListening()
     }
   }, [facebook])

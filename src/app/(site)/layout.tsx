@@ -3,6 +3,7 @@ import { MotionProvider } from '@/components/motion/MotionProvider'
 import { PageTransition } from '@/components/motion/PageTransition'
 import { PlayerProvider } from '@/components/player/PlayerProvider'
 import { LiveDock } from '@/components/live/LiveDock'
+import { LiveGate } from '@/components/live/LiveGate'
 import { RadioPlayer } from '@/components/player/RadioPlayer'
 import { BreakingStrip } from '@/components/site/BreakingStrip'
 import { Preloader } from '@/components/site/Preloader'
@@ -41,6 +42,8 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
         when: onAir ? `${formatClock(slot.slot.start)}–${formatClock(slot.slot.end)}` : `${next ? dayWord(next.startsAt) : dayShort(slot.slot.day)} ${formatClock(slot.slot.start)}`,
       }
     : null
+  // For the window that says the site is not live (LiveGate).
+  const upNext = next ? { title: next.program.title, href: `/shows/${next.program.slug}`, when: `${dayWord(next.startsAt)} ${formatClock(next.slot.start)}` } : null
   const sections = SECTION_LINKS.filter((link) => link.href !== '/shows' || programs.length > 0)
   return (
     <MotionProvider>
@@ -74,6 +77,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
         </div>
         <RadioPlayer />
         <LiveDock />
+        <LiveGate channelId={live.youtubeChannelId || null} youtubeUrl={live.youtubeUrl} next={upNext} />
         <SearchOverlayLazy />
         <OrganizationJsonLd site={site} />
       </PlayerProvider>

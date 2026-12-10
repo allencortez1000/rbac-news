@@ -65,11 +65,10 @@ In it, editors can:
 - **Put a live on the site**: Live → under **Facebook** or **YouTube**, paste the live video's
   address (Facebook: from the browser bar while the video is open, `…/videos/1234…/`; YouTube:
   `youtube.com/watch?v=…`, `youtube.com/live/…` or `youtu.be/…`) → **Put it on the site**.
-  It shows at once on pages opened from then on and on the site's tabs open in the same browser;
-  pages already open elsewhere show it within about two minutes. Press **End the live** when it
-  ends. Before a YouTube address
-  is saved, YouTube is asked whether the video may be shown on other sites, and the video's own
-  title is used when none is given. Facebook comes first when both are set;
+  It shows within half a minute on pages opened from then on and on the site's tabs open in the
+  same browser; pages already open elsewhere show it within about two minutes. Press **End the
+  live** when it ends. Before a YouTube address is saved, YouTube is asked whether the video may
+  be shown on other sites, and the video's own title is used when none is given. Facebook comes first when both are set;
   `RBAC_FACEBOOK_LIVE_URL`, when set, comes before the admin's Facebook address (the page says so).
 - **Show an advertiser's video**: Advertisers → **Add a video**. The video (MP4 or WebM, up to
   200 MB; MP4 plays in every browser), the advertiser's name, and if wanted a title, a line of
@@ -79,13 +78,19 @@ In it, editors can:
   is none. Untick **Show on the Advertise page** to keep a video but hide it. Deleting a video also
   deletes its files.
 
-Where it saves, until the database is connected: a file, `.data/admin.json`, with the uploaded
-pictures and videos in `.data/uploads/` (served at `/uploads/…`), on the computer that runs the site
-(`ADMIN_DATA_DIR` moves the folder). The site shows the built-in stories with those changes laid
-over them, at once. The folder is not in git: back it up if it matters. On Netlify there is no
-disk to keep it on, so the deployed admin can sign in but cannot save, and says so; saving there
-needs the database. The code that reads and writes it is
-[`src/lib/admin/store.ts`](src/lib/admin/store.ts), which is what the database will replace.
+Where it saves, until the database is connected (the site shows the changes at once):
+
+- **On a computer** (`npm run dev`, `npm start`): a file, `.data/admin.json`, with the uploaded
+  pictures and videos in `.data/uploads/` (served at `/uploads/…`; `ADMIN_DATA_DIR` moves the
+  folder). The folder is not in git: back it up if it matters.
+- **On Netlify**, whose disk is read-only: Netlify Blobs, the host's own storage, which Netlify
+  sets up by itself (stores `rbac-admin` and `rbac-uploads`, kept across deploys; see Netlify →
+  Blobs). A Netlify function takes at most about 6 MB, so there an advertiser's video can be at
+  most 4 MB; larger ones need the database's storage.
+
+The two do not share: what is saved on a computer is not on Netlify, and the other way round. The
+code that reads and writes them is [`src/lib/admin/store.ts`](src/lib/admin/store.ts), which is
+what the database will replace.
 
 Set `ADMIN_SESSION_SECRET` (any long random text, see `.env.example`) wherever the site runs:
 without it, sign-ins end when the server restarts, and on Netlify at any time.
@@ -117,6 +122,10 @@ tool: set `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET`. Chan
 The home banner and the Live page switch to the broadcast by themselves, and a small player
 follows the visitor to other pages. **Facebook comes first**: while the RBAC News Page is live on
 Facebook, that broadcast is shown, even if YouTube is live too.
+
+Every **Live** and **Watch Live!** button checks first (Facebook, a YouTube live set in the
+admin, then the YouTube channel): live, it opens the Live page; not live, a window says so, with
+the next programme, instead of an empty player (`src/components/live/LiveGate.tsx`).
 
 - **YouTube** needs nothing: the site asks YouTube's player whether the channel is live (public
   streams that allow embedding only). For anything else (an unlisted stream, another channel, or

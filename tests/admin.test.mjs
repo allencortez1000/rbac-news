@@ -233,4 +233,47 @@ await check('the Advertise page shows the videos set to show, in the admin’s o
   }
 })
 
+await check('on Netlify, the admin saves to Netlify Blobs (here a stand-in), not to the read-only disk', async () => {
+  const { BlobsServer } = await import('@netlify/blobs/server')
+  const dir = await mkdtemp(path.join(tmpdir(), 'rbac-blobs-'))
+  const server = new BlobsServer({ directory: dir, token: 'test-token' })
+  const { port } = await server.start()
+  const context = { edgeURL: `http://localhost:${port}`, uncachedEdgeURL: `http://localhost:${port}`, siteID: 'rbac-test', token: 'test-token' }
+  process.env.NETLIFY_BLOBS_CONTEXT = Buffer.from(JSON.stringify(context)).toString('base64')
+  try {
+    assert.equal(store.usingNetlifyBlobs(), true)
+    assert.deepEqual(await store.readAdminStore(), store.emptyStore(), 'nothing saved yet')
+    await store.updateAdminStore((s) => {
+      s.live = { facebookUrl: 'https://www.facebook.com/61576672141564/videos/1700251998166647', facebookTitle: '' }
+    })
+    assert.equal((await store.readAdminStore()).live.facebookUrl, 'https://www.facebook.com/61576672141564/videos/1700251998166647', 'read back at once')
+
+    const bytes = Uint8Array.from([0, 0, 0, 0x20, ...Buffer.from('ftypisom'), 1, 2, 3])
+    await store.saveUpload('kape-1a2b.mp4', bytes)
+    assert.equal(await store.uploadExists('kape-1a2b.mp4'), true)
+    assert.deepEqual(await store.readUploadBlob('kape-1a2b.mp4'), bytes)
+    await store.removeUpload('kape-1a2b.mp4')
+    assert.equal(await store.uploadExists('kape-1a2b.mp4'), false)
+    assert.equal(await store.readUploadBlob('kape-1a2b.mp4'), null)
+    await assert.rejects(store.saveUpload('../admin.json', bytes))
+
+    // ADMIN_DATA_DIR still means files, even on Netlify.
+    process.env.ADMIN_DATA_DIR = dir
+    assert.equal(store.usingNetlifyBlobs(), false)
+  } finally {
+    delete process.env.ADMIN_DATA_DIR
+    delete process.env.NETLIFY_BLOBS_CONTEXT
+    await server.stop()
+    await rm(dir, { recursive: true, force: true })
+  }
+  assert.equal(store.usingNetlifyBlobs(), false, 'away from Netlify: files')
+})
+
+await check('a disk the site cannot write to is reported as such, also when its folder cannot be made (Netlify without Blobs)', () => {
+  assert.equal(store.isReadOnlyError(Object.assign(new Error('x'), { code: 'EROFS' })), true)
+  assert.equal(store.isReadOnlyError(Object.assign(new Error("ENOENT: no such file or directory, mkdir '/var/task/.data'"), { code: 'ENOENT', syscall: 'mkdir' })), true)
+  assert.equal(store.isReadOnlyError(Object.assign(new Error('x'), { code: 'ENOENT', syscall: 'open' })), false)
+  assert.equal(store.isReadOnlyError(new Error('x')), false)
+})
+
 console.log(`\n${passed} admin checks passed.`)

@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { ArrowButton } from '@/components/ui/ArrowButton'
-import { VIDEO_MAX_BYTES, VIDEO_TYPES } from '@/lib/admin/uploads'
+import { VIDEO_TYPES } from '@/lib/admin/uploads'
 import { cx } from '@/lib/cx'
 import { saveAd } from '../../actions'
 import { errorClass, fieldClass, hintClass, labelClass, panelClass } from '../../ui'
@@ -59,7 +59,8 @@ function uploadVideo(file: File, onProgress: (percent: number) => void): Promise
 const megabytes = (bytes: number) =>
   bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(bytes < 10 * 1024 * 1024 ? 1 : 0)} MB`
 
-export function AdForm({ values }: { values: AdFormValues }) {
+/** `maxVideoBytes`: 200 MB on a computer, 4 MB on Netlify (see NETLIFY_VIDEO_MAX_BYTES). */
+export function AdForm({ values, maxVideoBytes }: { values: AdFormValues; maxVideoBytes: number }) {
   const [state, dispatch, saving] = useActionState(saveAd, null)
   const [chosen, setChosen] = useState<{ file: File; preview: string } | null>(null)
   // The upload of the chosen file, kept if saving fails afterwards so it is not sent twice.
@@ -106,7 +107,8 @@ export function AdForm({ values }: { values: AdFormValues }) {
     setProblem(null)
     if (!file) return setChosen(null)
     if (!VIDEO_TYPES[file.type]) return setProblem({ error: 'The video must be an MP4 or WebM file. Save or export it as MP4 first.', field: 'videoFile' })
-    if (file.size > VIDEO_MAX_BYTES) return setProblem({ error: `The video is ${megabytes(file.size)}, more than 200 MB: make it shorter or smaller.`, field: 'videoFile' })
+    if (file.size > maxVideoBytes)
+      return setProblem({ error: `The video is ${megabytes(file.size)}, more than ${megabytes(maxVideoBytes)} (the most this site takes): make it shorter or smaller.`, field: 'videoFile' })
     setChosen({ file, preview: URL.createObjectURL(file) })
   }
 
@@ -136,7 +138,7 @@ export function AdForm({ values }: { values: AdFormValues }) {
             <Field
               id="videoFile"
               label={values.id ? 'Replace the video' : 'Upload the video *'}
-              hint={chosen ? `${chosen.file.name}, ${megabytes(chosen.file.size)}: it is uploaded when you save.` : 'MP4 or WebM, up to 200 MB. MP4 plays in every browser.'}
+              hint={chosen ? `${chosen.file.name}, ${megabytes(chosen.file.size)}: it is uploaded when you save.` : `MP4 or WebM, up to ${megabytes(maxVideoBytes)}. MP4 plays in every browser.`}
             >
               <input
                 id="videoFile"

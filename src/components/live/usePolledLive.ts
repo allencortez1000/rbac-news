@@ -66,11 +66,18 @@ export function usePolledLive(
       if (document.visibilityState === 'visible') void check()
     }
     document.addEventListener('visibilitychange', onVisible)
-    const stopListening = onLiveChanged(() => void check())
+    // Told of a change in the admin: ask now, and again once the host's cache of the answer (30 s on Netlify) has passed.
+    let again = 0
+    const stopListening = onLiveChanged(() => {
+      void check()
+      window.clearTimeout(again)
+      again = window.setTimeout(() => void check(), 35_000)
+    })
     return () => {
       cancelled = true
       window.clearTimeout(timer)
       document.removeEventListener('visibilitychange', onVisible)
+      window.clearTimeout(again)
       stopListening()
       showRef.current = () => undefined
       if (showing.current) {

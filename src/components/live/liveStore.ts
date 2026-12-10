@@ -21,8 +21,14 @@ export interface LiveFound {
 /** Remembered for the rest of the visit: the live stream this visitor has been watching. */
 export const LIVE_SEEN_KEY = 'rbac:live-seen'
 
+let announced: LiveFound | null = null
+
+/** The broadcast a player on this page last found, if it has not ended since. */
+export const currentLive = (): LiveFound | null => announced
+
 /** Tells the masthead and the mini player that a broadcast was found (or has ended), and remembers it for the visit. */
 export function announceLive(found: LiveFound | false) {
+  announced = found || null
   window.dispatchEvent(new CustomEvent('rbac:live', { detail: found }))
   try {
     if (found) sessionStorage.setItem(LIVE_SEEN_KEY, JSON.stringify({ ...found, at: Date.now() }))
