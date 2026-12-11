@@ -27,8 +27,9 @@ interface SectionPageProps {
   params: Promise<{ section: string }>
 }
 
-// Only the three sections exist; any other single-segment path falls through to the 404 route.
-export const dynamicParams = false
+// Only the three sections exist: any other single-segment path gets the 404 page (notFound()
+// below). Not `dynamicParams = false`: on Netlify that made the three sections themselves answer
+// 404 once they were revalidated (seen on rbac-news.netlify.app, December 2026).
 
 export function generateStaticParams() {
   return SECTIONS.map((section) => ({ section }))
