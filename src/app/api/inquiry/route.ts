@@ -8,10 +8,11 @@ export const dynamic = 'force-dynamic'
  * Advertising and contact inquiries.
  * POST { kind, name, company, email, phone, budget, message, website } → { ok, emailed?, error? }.
  *
- * The inquiry is stored in Sanity (when a write token is set) and emailed to the newsroom
- * through Resend (when an API key is set). The form tells the sender it is "saved in our
- * system" when it was not emailed, so with neither in place the answer is an error that points
- * to the newsroom's address rather than a thank-you for a message nobody will receive.
+ * The inquiry is stored in Sanity (when a write token is set) or in the Supabase project, and
+ * emailed to the newsroom through Resend (when an API key is set). The form tells the sender it
+ * is "saved in our system" when it was not emailed, so with neither in place the answer is an
+ * error that points to the newsroom's address rather than a thank-you for a message nobody will
+ * receive.
  */
 export async function POST(request: Request) {
   const body = await readBody(request)

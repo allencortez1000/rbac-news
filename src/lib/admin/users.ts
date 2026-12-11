@@ -1,7 +1,10 @@
 /**
- * The admin's accounts: mock data until the newsroom's database (Supabase) is connected, when
- * accounts move there. A password is kept as a hash, never as text: `npm run admin:password --
- * "new password"` prints the hash to put here.
+ * The admin's accounts when the site has no Supabase project set up. With Supabase, the accounts
+ * are in its table admin_users instead (scripts/supabase-import.mjs copied these there; `npm run
+ * admin:user` adds or changes one), and this list is not used.
+ *
+ * A password is kept as a hash, never as text: `npm run admin:password -- "new password"` prints
+ * the hash to put here.
  */
 export interface AdminUser {
   /** What the person types to sign in (letters are matched whatever their case). */

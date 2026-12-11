@@ -30,28 +30,33 @@ radio programmes of the official site, rbacnews.com (75 articles, 8 programmes).
 | `npm run dev` | Development server |
 | `npm run build` / `npm start` | Production build and server |
 | `npm run typecheck` | TypeScript check |
-| `npm test` | Checks the admin's sign-in and saving, the Sanity schema, queries and import, and the Facebook live check, without a Sanity project or Facebook |
-| `npm run admin:password -- "…"` | Prints the hash of a password for the admin's accounts (see Admin) |
+| `npm test` | Checks the admin's sign-in and saving, the database's tables and rows, the Sanity schema, queries and import, and the Facebook live check, without a database, a Sanity project or Facebook |
+| `npm run supabase:import` | Copies the built-in content into the database (see Database) |
+| `npm run admin:user -- …` | Adds, changes, removes or lists the admin's accounts in the database (see Database) |
+| `npm run admin:password -- "…"` | Prints the hash of a password for the admin's accounts without the database (see Admin) |
 | `npm run sanity:import` | Writes the built-in content for import into Sanity (see Admin) |
 | `node tests/visual/compare.mjs` | Screenshot comparison with the original (see below) |
 
 ## Content
 
-`src/lib/content/index.ts` is the only way pages read content. It uses one of two sources:
+`src/lib/content/index.ts` is the only way pages read content. It uses one of three sources:
 
-- **Built-in content** (default): `src/content/seed/*.json`, taken from the official site, with
-  the stories the newsroom writes, changes, hides or deletes in the admin (below) laid over it.
-- **Sanity**, as soon as `NEXT_PUBLIC_SANITY_PROJECT_ID` is set: what the newsroom writes in
-  Sanity Studio. Its schema is in `src/sanity/`.
+- **The database (Supabase)**, when `SUPABASE_URL` and `SUPABASE_SECRET_KEY` are set: the
+  stories, the newsroom, the programmes, the live and the site settings in its tables, which the
+  admin (below) writes. It starts with the built-in content (`npm run supabase:import`).
+- **Built-in content**, without the database: `src/content/seed/*.json`, taken from the official
+  site, with the stories the newsroom writes, changes, hides or deletes in the admin laid over it.
+- **Sanity**, as soon as `NEXT_PUBLIC_SANITY_PROJECT_ID` is set, before either: what the
+  newsroom writes in Sanity Studio. Its schema is in `src/sanity/`.
 
 ## Admin: posting stories, setting the live and advertisers' videos
 
-The admin is part of the site, at **`/admin`**. It opens with a sign-in page; until the
-newsroom's database (Supabase) is connected, the accounts are mock data in
-[`src/lib/admin/users.ts`](src/lib/admin/users.ts): one account, **`rbacadmin`**. Its password
-is not in the code, only its hash: ask the site's owner for it. `npm run admin:password -- "new
-password"` prints the hash for a new or changed password, to put in that file. A sign-in lasts
-twelve hours.
+The admin is part of the site, at **`/admin`**. It opens with a sign-in page. The accounts are in
+the database (the table `admin_users`; `npm run admin:user`, see Database); without it, in
+[`src/lib/admin/users.ts`](src/lib/admin/users.ts), where `npm run admin:password -- "new
+password"` prints the hash to put for a new or changed password. Either way there is one account
+to start with, **`rbacadmin`**, whose password is not in the code, only its hash: ask the site's
+owner for it. A sign-in lasts twelve hours.
 
 In it, editors can:
 
@@ -71,14 +76,15 @@ In it, editors can:
   be shown on other sites, and the video's own title is used when none is given. Facebook comes first when both are set;
   `RBAC_FACEBOOK_LIVE_URL`, when set, comes before the admin's Facebook address (the page says so).
 - **Show an advertiser's video**: Advertisers → **Add a video**. The video (MP4 or WebM, up to
-  200 MB; MP4 plays in every browser), the advertiser's name, and if wanted a title, a line of
+  50 MB with the database; MP4 plays in every browser), the advertiser's name, and if wanted a title, a line of
   description and a picture shown before it plays; then **Save video**. The upload shows its
   progress. The videos show on the Advertise page (`/advertise#advertisers`), under "What we
   do.", in the order of the list (↑ and ↓ move them); that part of the page is hidden while there
   is none. Untick **Show on the Advertise page** to keep a video but hide it. Deleting a video also
   deletes its files.
 
-Where it saves, until the database is connected (the site shows the changes at once):
+Where it saves: in the database (Supabase, below) when it is set up; otherwise (the site shows the
+changes at once):
 
 - **On a computer** (`npm run dev`, `npm start`): a file, `.data/admin.json`, with the uploaded
   pictures and videos in `.data/uploads/` (served at `/uploads/…`; `ADMIN_DATA_DIR` moves the
@@ -89,8 +95,8 @@ Where it saves, until the database is connected (the site shows the changes at o
   most 4 MB; larger ones need the database's storage.
 
 The two do not share: what is saved on a computer is not on Netlify, and the other way round. The
-code that reads and writes them is [`src/lib/admin/store.ts`](src/lib/admin/store.ts), which is
-what the database will replace.
+admin reads and writes through [`src/lib/admin/data.ts`](src/lib/admin/data.ts), which uses the
+database or, without it, [`src/lib/admin/store.ts`](src/lib/admin/store.ts).
 
 Set `ADMIN_SESSION_SECRET` (any long random text, see `.env.example`) wherever the site runs:
 without it, sign-ins end when the server restarts, and on Netlify at any time.
@@ -98,7 +104,60 @@ without it, sign-ins end when the server restarts, and on Netlify at any time.
 `npm test` checks, with no browser, that passwords are kept as hashes and only the right one
 matches, that the sign-in cookie cannot be changed, made up or used after it expires, and that
 the site shows the admin's new, changed, hidden and deleted stories as it should, and that only
-real MP4 and WebM files are kept as advertisers' videos.
+real MP4 and WebM files are kept as advertisers' videos. With no database either, it checks that
+every row the import and the admin write fits the tables, and that stories, programmes, the live,
+the site settings and advertisers' videos read back from them as the site has them.
+
+### Database: Supabase
+
+With `SUPABASE_URL` and `SUPABASE_SECRET_KEY` set, the site's content and everything the admin
+saves are in the newsroom's Supabase project:
+
+| Table | What it holds |
+|---|---|
+| `articles` | Every story: those that came with the site (`origin` built-in) and those written in the admin; `published` false hides one |
+| `authors`, `tags` | The newsroom and its topics |
+| `programs`, `episodes` | The radio programmes and their past episodes |
+| `live_settings` | The YouTube channel, and the Facebook and YouTube lives set in the admin |
+| `site_settings` | The company's details and words: contact, socials, rate card, About, the ticker |
+| `ad_videos` | The advertisers' videos on the Advertise page, in order |
+| `admin_users` | Who can sign in to the admin, with the hash of each password |
+| `subscribers`, `inquiries` | Newsletter sign-ups and the Contact and Advertise forms |
+
+The uploaded pictures and videos are in its storage, in the public bucket `uploads` (at most 50
+MB a file, Supabase's limit on the Free plan), and the pages load them from there. The admin's
+browser sends a video straight to the storage, so the 4 MB limit of Netlify's functions does not
+apply. The tables are made by [`supabase/migrations/`](supabase/migrations). Only the site's
+server reads and writes them, with the secret key: row level security is on and the public roles
+have no rights, so the key must stay on the server (never in a `NEXT_PUBLIC_` variable).
+
+To set up a project:
+
+1. Create a project at [supabase.com](https://supabase.com/dashboard) and apply the migration:
+   `supabase db push` with the Supabase CLI, or paste the file into the dashboard's SQL Editor and
+   run it.
+2. Put the project's URL (`https://<ref>.supabase.co`) and a secret key (Project Settings → API
+   Keys, `sb_secret_…`) in `.env.local` as `SUPABASE_URL` and `SUPABASE_SECRET_KEY`, and in
+   Netlify (Site configuration → Environment variables), then deploy again.
+3. `npm run supabase:import` copies the built-in content in: the stories, the newsroom, the
+   programmes and their episodes, the live and site settings, and the accounts of `users.ts`. It
+   fills only the tables that are still empty; `npm run supabase:import -- --replace` writes the
+   built-in rows again, over the newsroom's changes to them.
+4. Accounts: `npm run admin:user -- <username> "<name>" "<password>"` adds one or changes its
+   name and password, `npm run admin:user -- --remove <username>` removes one (its person is
+   signed out at their next page), `npm run admin:user -- --list` lists them.
+
+What the admin saved on Netlify before the database (in Netlify Blobs) is not lost: once the site
+runs with the database, the admin's Stories page offers **Copy into the database**, which copies
+those stories, deletions, lives, videos and their files, once.
+
+The site's reads are kept for five minutes in Next.js's data cache, and refreshed at once when the
+admin saves, so visitors and the live checks of every open page do not each ask the database. A
+change made in Supabase's own dashboard (Table Editor) shows on the site within five minutes.
+When the database cannot be read, a page whose refresh fails stays as it was, and the admin says
+it cannot save. Supabase pauses a Free plan project that has had almost no database activity for
+a week (it emails a week before): the site's visitors keep it active, and a paused project is
+resumed in the dashboard (Resume project) within 90 days.
 
 ### Sanity Studio, instead
 
@@ -168,10 +227,11 @@ See [`.env.example`](.env.example). All are optional.
 |---|---|
 | `NEXT_PUBLIC_SITE_URL` | Public address, for canonical URLs, sitemaps and feeds |
 | `ADMIN_SESSION_SECRET` | Signs the admin's sign-in cookie (see Admin) |
-| `ADMIN_DATA_DIR` | Where the admin saves stories, pictures and videos; default `.data` |
+| `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | The database: content, the admin's saves, accounts, sign-ups and inquiries, uploads (see Database). Server only |
+| `ADMIN_DATA_DIR` | Where the admin saves stories, pictures and videos without the database; default `.data` |
 | `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET` | Turn on Sanity as the content source |
 | `SANITY_API_READ_TOKEN` | Drafts in preview mode |
-| `SANITY_API_WRITE_TOKEN` | Store newsletter sign-ups and advertising inquiries in Sanity |
+| `SANITY_API_WRITE_TOKEN` | Store newsletter sign-ups and advertising inquiries in Sanity instead of the database |
 | `SANITY_REVALIDATE_SECRET`, `SANITY_PREVIEW_SECRET` | Protect `/api/revalidate` and `/api/preview` |
 | `RESEND_API_KEY`, `INQUIRY_TO_EMAIL`, `INQUIRY_FROM_EMAIL` | Email inquiries through Resend |
 | `RBAC_FACEBOOK_PAGE_TOKEN`, `RBAC_FACEBOOK_PAGE_ID` | Find out by itself when RBAC News is live on Facebook (see above) |
@@ -182,16 +242,19 @@ See [`.env.example`](.env.example). All are optional.
 ## Deploy
 
 Netlify builds with `npm run build` and the Next.js runtime (`netlify.toml`). Set the
-environment variables in the Netlify project, not in the repository.
+environment variables in the Netlify project, not in the repository: at least
+`ADMIN_SESSION_SECRET`, `SUPABASE_URL` and `SUPABASE_SECRET_KEY`.
 
 ## Project layout
 
 ```
 src/app/                 routes: (site)/ for pages, admin/ for the admin, api/ for endpoints, studio/ for Sanity
 src/components/          site chrome, cards, player, motion, and one folder per page area
-src/lib/                 content API, admin (sign-in, accounts, saving), dates (Asia/Manila), radio schedule, helpers
+src/lib/                 content API, admin (sign-in, accounts, saving), Supabase, dates (Asia/Manila), radio schedule, helpers
 src/content/seed/        the sample content
 src/sanity/              Sanity schema and Studio configuration
+supabase/migrations/     the database's tables and storage (Supabase)
+scripts/                 copying content into Supabase or Sanity, the admin's accounts and passwords
 public/brand/, audio/    logo, icons, social image, demo stream
 reference/               how the site was reconstructed (RECON.md, REBUILD.md, capture and extraction scripts)
 tests/visual/            screenshot comparison with the original

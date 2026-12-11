@@ -1,9 +1,12 @@
 /**
- * Shared by /api/subscribe and /api/inquiry: validation, storage in Sanity, and email.
- * Server only. Both endpoints answer { ok: boolean, error?: string }.
+ * Shared by /api/subscribe and /api/inquiry: validation, storage, and email. Sign-ups and
+ * inquiries are kept in Sanity when it can write (SANITY_API_WRITE_TOKEN), otherwise in the
+ * Supabase project (the tables subscribers and inquiries). Server only. Both endpoints answer
+ * { ok: boolean, error?: string }.
  */
 import { createHash, randomUUID } from 'node:crypto'
 import { createClient } from 'next-sanity'
+import { supabase, usingSupabase } from '@/lib/supabase/server'
 import { apiVersion, dataset, projectId } from '@/sanity/env'
 
 // The same checks the forms make in the browser.
@@ -35,19 +38,29 @@ function writeClient() {
   return createClient({ projectId, dataset, apiVersion, token, useCdn: false })
 }
 
-export const canStore = () => Boolean(projectId && process.env.SANITY_API_WRITE_TOKEN)
+export const canStore = () => Boolean(projectId && process.env.SANITY_API_WRITE_TOKEN) || usingSupabase()
 export const canEmail = () => Boolean(process.env.RESEND_API_KEY)
 
 /**
- * Subscribers and inquiries hold personal details. Their document IDs carry a dot
+ * Subscribers and inquiries hold personal details. In Sanity their document IDs carry a dot
  * ("subscriber.…", "inquiry.…"), which keeps them out of unauthenticated reads even in a
- * public dataset; the Studio, being signed in, still lists them.
+ * public dataset; the Studio, being signed in, still lists them. In Supabase only the site's
+ * server can read or write their tables (row level security, supabase/migrations).
+ *
+ * An address that has already signed up is kept as it was.
  */
 export async function storeSubscriber(email: string, source: string, createdAt: string): Promise<boolean> {
   const client = writeClient()
-  if (!client) return false
-  const id = `subscriber.${createHash('sha256').update(email).digest('hex').slice(0, 32)}`
-  await client.createIfNotExists({ _id: id, _type: 'subscriber', email, createdAt, source })
+  if (client) {
+    const id = `subscriber.${createHash('sha256').update(email).digest('hex').slice(0, 32)}`
+    await client.createIfNotExists({ _id: id, _type: 'subscriber', email, createdAt, source })
+    return true
+  }
+  if (!usingSupabase()) return false
+  const { error } = await supabase('fresh')
+    .from('subscribers')
+    .upsert({ email: email.toLowerCase(), source, created_at: createdAt }, { onConflict: 'email', ignoreDuplicates: true })
+  if (error) throw new Error(`Supabase, keeping the sign-up: ${error.message}`)
   return true
 }
 
@@ -64,8 +77,14 @@ export interface Inquiry {
 
 export async function storeInquiry(inquiry: Inquiry): Promise<boolean> {
   const client = writeClient()
-  if (!client) return false
-  await client.create({ _id: `inquiry.${randomUUID()}`, _type: 'inquiry', ...inquiry, status: 'new' })
+  if (client) {
+    await client.create({ _id: `inquiry.${randomUUID()}`, _type: 'inquiry', ...inquiry, status: 'new' })
+    return true
+  }
+  if (!usingSupabase()) return false
+  const { createdAt, ...details } = inquiry
+  const { error } = await supabase('fresh').from('inquiries').insert({ ...details, created_at: createdAt, status: 'new' })
+  if (error) throw new Error(`Supabase, keeping the inquiry: ${error.message}`)
   return true
 }
 

@@ -2,10 +2,9 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { requireAdmin } from '@/lib/admin/session'
-import { adminStories, readAdminStore } from '@/lib/admin/store'
+import { listStories } from '@/lib/admin/data'
 import { storyFormValues } from '@/lib/admin/stories'
 import { getAuthors } from '@/lib/content'
-import { seedArticles } from '@/lib/content/seed'
 import { formatDateTime } from '@/lib/dates'
 import { DeleteStory } from '../DeleteStory'
 import { StoryForm } from '../StoryForm'
@@ -15,7 +14,7 @@ export const metadata: Metadata = { title: 'Edit story' }
 export default async function EditStoryPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin()
   const { id } = await params
-  const story = adminStories(seedArticles(), await readAdminStore()).find((s) => s.article._id === decodeURIComponent(id))
+  const story = (await listStories()).find((s) => s.article._id === decodeURIComponent(id))
   if (!story) notFound()
   const authors = await getAuthors()
   const a = story.article

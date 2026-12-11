@@ -1,7 +1,8 @@
 /**
- * Files uploaded in the admin (pictures and advertisers' videos), kept in .data/uploads and
- * served at /uploads/<name> until the database and its storage are connected. No import, so the
- * tests can load this file as it is (tests/admin.test.mjs).
+ * Files uploaded in the admin (pictures and advertisers' videos), served at /uploads/<name>: kept
+ * in the Supabase project's storage (the bucket "uploads"), or without it in .data/uploads (on
+ * Netlify, Netlify Blobs). No import, so the tests and the admin's pages in the browser can load
+ * this file as it is (tests/admin.test.mjs).
  */
 
 export const PICTURE_TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' }
@@ -12,6 +13,13 @@ export const VIDEO_TYPES: Record<string, string> = { 'video/mp4': 'mp4', 'video/
 export const VIDEO_MAX_BYTES = 200 * 1024 * 1024
 /** On Netlify, whose functions take a request of about 6 MB at most, until the database's storage takes the uploads. */
 export const NETLIFY_VIDEO_MAX_BYTES = 4 * 1024 * 1024
+
+/**
+ * How long browsers and the CDN of the Supabase storage keep a file, in seconds. An hour (the
+ * storage's default): on Supabase's Free plan the CDN is not told when a file is deleted, so a
+ * deleted picture or video stops being served within about an hour.
+ */
+export const STORAGE_CACHE_SECONDS = 3600
 
 /** What each kind of upload is served as. */
 export const SERVED_TYPES: Record<string, string> = {

@@ -1,6 +1,8 @@
 /**
- * What the newsroom changes in the admin: a stand-in for the database (Supabase) until it is
- * connected. The site shows the built-in stories with these changes laid over them.
+ * What the newsroom changes in the admin, when the site has no Supabase project set up
+ * (SUPABASE_URL, SUPABASE_SECRET_KEY): the site then shows the built-in stories with these changes
+ * laid over them. With Supabase set up, the admin saves there instead (./data.ts), and what was
+ * saved here before is copied into it once, from the admin's Stories page.
  *
  * - On a computer (npm run dev, npm start): a JSON file, .data/admin.json, with the uploaded
  *   pictures and videos beside it in .data/uploads (ADMIN_DATA_DIR moves the folder).
@@ -178,6 +180,45 @@ export async function readUploadBlob(name: string): Promise<Uint8Array<ArrayBuff
   if (!SAFE_NAME.test(name)) return null
   const data = await blobs('uploads').get(name, { type: 'arrayBuffer' })
   return data ? new Uint8Array(data) : null
+}
+
+/** An upload's bytes, from wherever this store keeps it; null when there is none. */
+export async function readUpload(name: string): Promise<Uint8Array<ArrayBuffer> | null> {
+  if (!SAFE_NAME.test(name)) return null
+  if (usingNetlifyBlobs()) return readUploadBlob(name)
+  try {
+    return new Uint8Array(await readFile(path.join(uploadsDir(), name)))
+  } catch {
+    return null
+  }
+}
+
+/** When what was saved here was copied into the Supabase project, and by whom. */
+export interface ImportMarker {
+  at: string
+  by: string
+}
+
+const markerFile = () => path.join(dataDir(), 'imported.json')
+
+/** Null until what was saved here has been copied into the Supabase project (see ./data.ts). */
+export async function readImportMarker(): Promise<ImportMarker | null> {
+  if (usingNetlifyBlobs()) return ((await blobs('admin').get('imported.json', { type: 'json' })) as ImportMarker | null) ?? null
+  try {
+    return JSON.parse(await readFile(markerFile(), 'utf8')) as ImportMarker
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null
+    throw error
+  }
+}
+
+export async function writeImportMarker(marker: ImportMarker): Promise<void> {
+  if (usingNetlifyBlobs()) {
+    await blobs('admin').setJSON('imported.json', marker)
+    return
+  }
+  await mkdir(dataDir(), { recursive: true })
+  await writeFile(markerFile(), `${JSON.stringify(marker, null, 2)}\n`, 'utf8')
 }
 
 /** Whether an upload is kept under `name`. */

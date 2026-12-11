@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { requireAdmin } from '@/lib/admin/session'
-import { readAdminStore } from '@/lib/admin/store'
+import { readLive } from '@/lib/admin/data'
 import { getLiveStatus } from '@/lib/content'
 import { noticeClass } from '../../ui'
 import { LiveForm } from './LiveForm'
@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: 'Live' }
 
 export default async function LivePage() {
   await requireAdmin()
-  const store = await readAdminStore()
+  const store = await readLive()
   const { youtubeChannelId } = await getLiveStatus()
   const setting = process.env.RBAC_FACEBOOK_LIVE_URL?.trim()
   const pageToken = Boolean(process.env.RBAC_FACEBOOK_PAGE_TOKEN?.trim())

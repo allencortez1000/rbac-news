@@ -5,8 +5,13 @@
 import { randomBytes } from 'node:crypto'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { cache } from 'react'
 import { signSession, verifySession } from './auth'
-import { findAdminUser, type AdminUser } from './users'
+import { findAccount } from './data'
+import type { AdminUser } from './users'
+
+/** The account, asked once per request (the layout and the page both check). */
+const account = cache((username: string) => findAccount(username))
 
 const COOKIE = 'rbac_admin'
 /** Twelve hours: a working day, then sign in again. */
@@ -40,10 +45,10 @@ export function sessionConfigured(): boolean {
 export const SIGN_IN_NOT_SET_UP =
   'Sign-in is not set up on this server yet: you would be signed out at the next page. Add ADMIN_SESSION_SECRET (any long random text) to the site’s environment variables (on Netlify: Site configuration → Environment variables), then deploy again.'
 
-/** The signed-in account, or null. */
+/** The signed-in account, or null. An account deleted since the sign-in signs its person out. */
 export async function currentAdmin(): Promise<AdminUser | null> {
   const username = verifySession((await cookies()).get(COOKIE)?.value, sessionSecret())
-  return username ? (findAdminUser(username) ?? null) : null
+  return username ? ((await account(username)) ?? null) : null
 }
 
 /** The signed-in account; anyone else is sent to the sign-in page. */

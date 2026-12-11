@@ -4,7 +4,8 @@
  * tags, pictures in the text) are kept as they are.
  */
 import { randomBytes } from 'node:crypto'
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
+import { SUPABASE_CACHE_TAG } from '../supabase/server'
 import { readingMinutes } from '../content/text'
 import type { Article, Author, BodyBlock, Section } from '../content/types'
 import { SECTION_LABELS, isSection } from '../sections'
@@ -272,8 +273,9 @@ export function storyFromForm(form: FormData, context: ParseContext): StoredArti
   return article
 }
 
-/** Shows the change everywhere at once instead of after the five-minute cache. */
+/** Shows the change everywhere at once instead of after the five-minute cache (of the pages, and of what they read from Supabase). */
 export function refreshSite(): void {
+  revalidateTag(SUPABASE_CACHE_TAG)
   revalidatePath('/', 'layout')
   for (const path of ['/feed.xml', '/sitemap.xml', '/news-sitemap.xml', '/search-index.json']) revalidatePath(path)
 }

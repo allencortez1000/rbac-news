@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowButton } from '@/components/ui/ArrowButton'
 import { requireAdmin } from '@/lib/admin/session'
-import { readAdminStore } from '@/lib/admin/store'
+import { listAds } from '@/lib/admin/data'
 import { cx } from '@/lib/cx'
 import { moveAd } from '../../actions'
 import { errorClass, noticeClass } from '../../ui'
@@ -34,7 +34,7 @@ function MoveButton({ id, direction, disabled }: { id: string; direction: 'up' |
 export default async function AdsPage({ searchParams }: AdsPageProps) {
   await requireAdmin()
   const { saved, deleted, problem } = await searchParams
-  const { ads } = await readAdminStore()
+  const ads = await listAds()
   const shown = ads.filter((ad) => ad.published).length
 
   return (

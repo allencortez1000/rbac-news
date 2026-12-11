@@ -9,6 +9,7 @@ import { currentAdmin } from '@/lib/admin/session'
 import { isReadOnlyError, saveUpload, uploadsDir, usingNetlifyBlobs } from '@/lib/admin/store'
 import { slugify } from '@/lib/admin/stories'
 import { NETLIFY_VIDEO_MAX_BYTES, VIDEO_MAX_BYTES, VIDEO_TYPES, looksLikeVideo } from '@/lib/admin/uploads'
+import { usingSupabase } from '@/lib/supabase/server'
 
 export const dynamic = 'force-dynamic'
 
@@ -33,12 +34,16 @@ const tooLarge = (max: number) =>
  * computer it is written to .data/uploads as it arrives, so a large video does not have to fit in
  * memory; on Netlify, whose functions take at most about 6 MB, it is kept in Netlify Blobs. The
  * admin's form shows the progress. Answers { url: "/uploads/<name>" }.
+ *
+ * Not used with the Supabase project: the admin's browser then sends the video straight to its
+ * storage (prepareVideoUpload in src/app/admin/actions.ts).
  */
 export async function POST(request: Request) {
   if (!(await currentAdmin())) return refuse(401, 'You are signed out: sign in again, then upload the video.')
   // Only the admin's own pages may send here.
   const origin = request.headers.get('origin')
   if (origin && hostOf(origin) !== request.headers.get('host')) return refuse(403, 'Refused.')
+  if (usingSupabase()) return refuse(409, 'This site now sends videos straight to its database’s storage: reload the page, then choose the video again.')
 
   const blobs = usingNetlifyBlobs()
   const max = blobs ? NETLIFY_VIDEO_MAX_BYTES : VIDEO_MAX_BYTES

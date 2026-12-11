@@ -2,8 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { requireAdmin } from '@/lib/admin/session'
-import { readAdminStore, usingNetlifyBlobs } from '@/lib/admin/store'
-import { NETLIFY_VIDEO_MAX_BYTES, VIDEO_MAX_BYTES } from '@/lib/admin/uploads'
+import { listAds, usingSupabase, videoMaxBytes } from '@/lib/admin/data'
 import { formatDateTime } from '@/lib/dates'
 import { AdForm } from '../AdForm'
 import { DeleteAd } from '../DeleteAd'
@@ -13,7 +12,7 @@ export const metadata: Metadata = { title: 'Edit video' }
 export default async function EditAdPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin()
   const { id } = await params
-  const ad = (await readAdminStore()).ads.find((a) => a.id === id)
+  const ad = (await listAds()).find((a) => a.id === id)
   if (!ad) notFound()
   return (
     <>
@@ -26,7 +25,8 @@ export default async function EditAdPage({ params }: { params: Promise<{ id: str
       </p>
       <AdForm
         values={{ id: ad.id, advertiser: ad.advertiser, title: ad.title === ad.advertiser ? '' : ad.title, description: ad.description ?? '', video: ad.video, poster: ad.poster, published: ad.published }}
-        maxVideoBytes={usingNetlifyBlobs() ? NETLIFY_VIDEO_MAX_BYTES : VIDEO_MAX_BYTES}
+        maxVideoBytes={videoMaxBytes()}
+        direct={usingSupabase()}
       />
       <DeleteAd id={ad.id} name={ad.advertiser} />
     </>

@@ -10,14 +10,17 @@
     "typecheck": "tsc --noEmit",
     "test:visual": "node tests/visual/compare.mjs",
     "test:visual:report": "node tests/visual/compare.mjs --json=tests/visual/__diff__/results.json && node tests/visual/report.mjs",
-    "test": "node tests/sanity-queries.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/sanity-schema.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/sanity-import.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/facebook-live.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/admin.test.mjs",
+    "test": "node tests/sanity-queries.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/sanity-schema.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/sanity-import.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/facebook-live.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/admin.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/supabase.test.mjs",
     "admin:password": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/admin-password.mjs",
-    "sanity:import": "node scripts/sanity-import.mjs"
+    "admin:user": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/admin-user.mjs",
+    "sanity:import": "node scripts/sanity-import.mjs",
+    "supabase:import": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/supabase-import.mjs"
   },
   "dependencies": {
     "@netlify/blobs": "8.2.0",
     "@portabletext/react": "6.2.0",
     "@sanity/vision": "4.22.1",
+    "@supabase/supabase-js": "2.120.0",
     "@vercel/analytics": "2.0.1",
     "fuse.js": "7.5.0",
     "motion": "12.43.0",

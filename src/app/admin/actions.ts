@@ -3,19 +3,35 @@
 import { randomBytes } from 'node:crypto'
 import { redirect } from 'next/navigation'
 import { verifyPassword } from '@/lib/admin/auth'
-import { endSession, requireAdmin, sessionConfigured, startSession } from '@/lib/admin/session'
-import { adminStories, isReadOnlyError, readAdminStore, removeUpload, saveUpload, updateAdminStore, uploadExists, type StoredAdVideo } from '@/lib/admin/store'
+import {
+  checkUploadedVideo,
+  directUploadAddress,
+  dropUpload,
+  findAccount,
+  importLegacyChanges,
+  keepUpload,
+  listAds,
+  listStories,
+  moveAd as moveAdBy,
+  putAd,
+  putLive,
+  putStory,
+  removeAd,
+  removeStory,
+  usingSupabase,
+  videoMaxBytes,
+} from '@/lib/admin/data'
+import { currentAdmin, endSession, requireAdmin, sessionConfigured, startSession } from '@/lib/admin/session'
+import { isReadOnlyError, type StoredAdVideo } from '@/lib/admin/store'
 import { refreshSite, slugify, storyFromForm, type StoryFormError } from '@/lib/admin/stories'
-import { PICTURE_MAX_BYTES, PICTURE_TYPES, uploadName } from '@/lib/admin/uploads'
-import { findAdminUser } from '@/lib/admin/users'
+import { PICTURE_MAX_BYTES, PICTURE_TYPES, VIDEO_TYPES, uploadName } from '@/lib/admin/uploads'
 import { getAuthors } from '@/lib/content'
-import { seedArticles } from '@/lib/content/seed'
 import { youtubeId } from '@/components/article/youtube'
 import { isFacebookShareLink, isFacebookVideoUrl } from '@/lib/facebook-live'
 import { checkYouTubeVideo, youtubeWatchUrl } from '@/lib/youtube-live'
 
 const READ_ONLY =
-  'This copy of the site cannot save. Until the database is connected, the admin keeps its changes in the .data folder of the computer that runs the site, and this server has no disk to write to (a host such as Netlify). Make the change on a computer that runs the site with npm run dev or npm start.'
+  'This copy of the site cannot save. Without its database (Supabase: SUPABASE_URL and SUPABASE_SECRET_KEY), the admin keeps its changes in the .data folder of the computer that runs the site, and this server has no disk to write to (a host such as Netlify). Set up the database, or make the change on a computer that runs the site with npm run dev or npm start.'
 
 function saveProblem(error: unknown): string {
   if (isReadOnlyError(error)) return READ_ONLY
@@ -36,7 +52,13 @@ export async function signIn(previous: SignInState, form: FormData): Promise<Sig
   const username = String(form.get('username') ?? '').trim()
   const password = String(form.get('password') ?? '')
   if (!sessionConfigured()) return { error: 'Sign-in is not set up on this server yet: see the note above.', username, attempt: previous.attempt + 1 }
-  const user = findAdminUser(username)
+  let user: Awaited<ReturnType<typeof findAccount>>
+  try {
+    user = await findAccount(username)
+  } catch (error) {
+    console.error('[admin] the accounts could not be read', error)
+    return { error: 'The accounts could not be read from the database. Try again in a moment.', username, attempt: previous.attempt + 1 }
+  }
   if (!username || !password || !verifyPassword(password, user?.passwordHash) || !user) {
     // A pause makes guessing passwords slow.
     await new Promise((resolve) => setTimeout(resolve, 600))
@@ -60,11 +82,11 @@ export async function saveStory(_previous: StoryFormState, form: FormData): Prom
   const id = String(form.get('id') ?? '') || null
   let savedId: string
   try {
-    const stories = adminStories(seedArticles(), await readAdminStore())
+    const stories = await listStories()
     const existing = id ? (stories.find((s) => s.article._id === id) ?? null) : null
     if (id && !existing) return { error: 'This story no longer exists: it may have been deleted.' }
 
-    // A picture sent with the form is kept in .data/uploads and served at /uploads/<name>.
+    // A picture sent with the form is kept with the uploads and served at /uploads/<name>.
     const file = form.get('imageFile')
     const picture = file instanceof File && file.size > 0 ? file : null
     let pictureName: string | null = null
@@ -78,10 +100,8 @@ export async function saveStory(_previous: StoryFormState, form: FormData): Prom
     const uploadedImage = pictureName ? `/uploads/${pictureName}` : null
     const result = storyFromForm(form, { existing, stories, authors: await getAuthors(), username: user.username, uploadedImage })
     if ('error' in result) return result
-    if (picture && pictureName) await saveUpload(pictureName, new Uint8Array(await picture.arrayBuffer()))
-    await updateAdminStore((store) => {
-      store.articles[result._id] = result
-    })
+    if (picture && pictureName) await keepUpload(pictureName, new Uint8Array(await picture.arrayBuffer()))
+    await putStory(result, existing)
     savedId = result._id
   } catch (error) {
     return { error: saveProblem(error) }
@@ -93,17 +113,26 @@ export async function saveStory(_previous: StoryFormState, form: FormData): Prom
 export async function deleteStory(_previous: StoryFormState, form: FormData): Promise<StoryFormState> {
   await requireAdmin()
   const id = String(form.get('id') ?? '')
-  const builtIn = seedArticles().some((a) => a._id === id)
   try {
-    await updateAdminStore((store) => {
-      delete store.articles[id]
-      if (builtIn && !store.deleted.includes(id)) store.deleted.push(id)
-    })
+    await removeStory(id)
   } catch (error) {
     return { error: saveProblem(error) }
   }
   refreshSite()
   redirect('/admin?deleted=1')
+}
+
+/** Copies what the admin saved before the site had its database (on Netlify, in Netlify Blobs) into the database. */
+export async function copyLegacyChanges(): Promise<void> {
+  const user = await requireAdmin()
+  let copied: Awaited<ReturnType<typeof importLegacyChanges>>
+  try {
+    copied = await importLegacyChanges(user.username)
+  } catch (error) {
+    redirect(`/admin?problem=${encodeURIComponent(saveProblem(error))}`)
+  }
+  refreshSite()
+  redirect(`/admin?copied=${copied.stories + copied.ads}`)
 }
 
 // ── Facebook live ─────────────────────────────────────────────────────────
@@ -117,7 +146,7 @@ export interface LiveFormState {
 
 /** Saves or ends the Facebook live ("platform" facebook) or the YouTube live ("platform" youtube) set by hand. */
 export async function saveLive(previous: LiveFormState, form: FormData): Promise<LiveFormState> {
-  await requireAdmin()
+  const user = await requireAdmin()
   const youtube = form.get('platform') === 'youtube'
   const name = youtube ? 'YouTube' : 'Facebook'
   const clear = form.get('intent') === 'clear'
@@ -152,10 +181,7 @@ export async function saveLive(previous: LiveFormState, form: FormData): Promise
   }
 
   try {
-    await updateAdminStore((store) => {
-      if (youtube) store.youtube = clear ? null : { url, title }
-      else store.live = clear ? null : { facebookUrl: url, facebookTitle: title }
-    })
+    await putLive(youtube ? 'youtube' : 'facebook', clear ? null : { url, title }, user.username)
   } catch (error) {
     return refuse(saveProblem(error))
   }
@@ -177,7 +203,29 @@ export async function saveLive(previous: LiveFormState, form: FormData): Promise
 
 export type AdFormState = StoryFormError | null
 
-/** Saves an advertiser's video: its details, the video already uploaded (see ads/upload/route.ts), and a picture shown before it plays. */
+const megabytes = (bytes: number) => `${Math.round(bytes / 1024 / 1024)} MB`
+
+/**
+ * With the database's storage: where the admin's browser sends a video, straight to the storage
+ * (see directUploadAddress in src/lib/admin/data.ts), and the address it will have on the site.
+ */
+export async function prepareVideoUpload(file: { type: string; name: string; size: number }): Promise<{ uploadUrl: string; url: string } | { error: string }> {
+  if (!(await currentAdmin())) return { error: 'You are signed out: sign in again, then upload the video.' }
+  if (!usingSupabase()) return { error: 'This copy of the site takes videos through its own server: reload the page and try again.' }
+  const extension = VIDEO_TYPES[file.type]
+  if (!extension) return { error: 'The video must be an MP4 or WebM file. Save or export it as MP4 first.' }
+  if (!(file.size > 0)) return { error: 'That file is empty: choose the video again.' }
+  if (file.size > videoMaxBytes()) return { error: `The video is larger than ${megabytes(videoMaxBytes())}: make it shorter or smaller and try again.` }
+  const name = `${slugify(String(file.name).replace(/\.[^.]*$/, '')).slice(0, 50) || 'video'}-${randomBytes(4).toString('hex')}.${extension}`
+  try {
+    return { uploadUrl: await directUploadAddress(name), url: `/uploads/${name}` }
+  } catch (error) {
+    console.error('[admin] the video upload could not start', error)
+    return { error: 'The upload could not start: the storage did not answer. Try again in a moment.' }
+  }
+}
+
+/** Saves an advertiser's video: its details, the video already uploaded (see ads/upload/route.ts or prepareVideoUpload), and a picture shown before it plays. */
 export async function saveAd(_previous: AdFormState, form: FormData): Promise<AdFormState> {
   const user = await requireAdmin()
   const text = (name: string) => String(form.get(name) ?? '').trim()
@@ -199,12 +247,16 @@ export async function saveAd(_previous: AdFormState, form: FormData): Promise<Ad
 
   const unused: (string | null)[] = []
   try {
-    const store = await readAdminStore()
-    const existing = id ? store.ads.find((ad) => ad.id === id) : undefined
+    const ads = await listAds()
+    const existing = id ? ads.find((ad) => ad.id === id) : undefined
     if (id && !existing) return { error: 'This video no longer exists: it may have been deleted.' }
     if (!existing && !video) return { error: 'Choose the video to upload.', field: 'videoFile' }
-    if (video && !(await uploadExists(video))) return { error: 'The uploaded video is missing: choose it again.', field: 'videoFile' }
-    if (poster && posterName) await saveUpload(posterName, new Uint8Array(await poster.arrayBuffer()))
+    if (video && video !== uploadName(existing?.video)) {
+      const check = await checkUploadedVideo(video)
+      if (check === 'missing') return { error: 'The uploaded video is missing: choose it again.', field: 'videoFile' }
+      if (check === 'not-video') return { error: 'That file is not a video the site can play. Save or export it as MP4 and try again.', field: 'videoFile' }
+    }
+    if (poster && posterName) await keepUpload(posterName, new Uint8Array(await poster.arrayBuffer()))
     const keepPoster = existing?.poster && form.get('removePoster') !== 'on' ? existing.poster : null
     const ad: StoredAdVideo = {
       id: existing?.id ?? `ad-${randomBytes(6).toString('hex')}`,
@@ -217,19 +269,14 @@ export async function saveAd(_previous: AdFormState, form: FormData): Promise<Ad
       savedAt: new Date().toISOString(),
       savedBy: user.username,
     }
-    await updateAdminStore((s) => {
-      const at = s.ads.findIndex((a) => a.id === ad.id)
-      // A new video goes first on the page.
-      if (at === -1) s.ads.unshift(ad)
-      else s.ads[at] = ad
-    })
+    await putAd(ad)
     // Files the video no longer uses.
     if (existing && existing.video !== ad.video) unused.push(uploadName(existing.video))
     if (existing?.poster && existing.poster !== ad.poster) unused.push(uploadName(existing.poster))
   } catch (error) {
     return { error: saveProblem(error) }
   }
-  await Promise.all(unused.map((name) => removeUpload(name).catch(() => undefined)))
+  await Promise.all(unused.map((name) => dropUpload(name).catch(() => undefined)))
   refreshSite()
   redirect('/admin/ads?saved=1')
 }
@@ -239,14 +286,11 @@ export async function deleteAd(_previous: AdFormState, form: FormData): Promise<
   const id = String(form.get('id') ?? '')
   let removed: StoredAdVideo | undefined
   try {
-    await updateAdminStore((s) => {
-      removed = s.ads.find((ad) => ad.id === id)
-      s.ads = s.ads.filter((ad) => ad.id !== id)
-    })
+    removed = await removeAd(id)
   } catch (error) {
     return { error: saveProblem(error) }
   }
-  if (removed) await Promise.all([removeUpload(uploadName(removed.video)), removeUpload(uploadName(removed.poster))].map((p) => p.catch(() => undefined)))
+  if (removed) await Promise.all([dropUpload(uploadName(removed.video)), dropUpload(uploadName(removed.poster))].map((p) => p.catch(() => undefined)))
   refreshSite()
   redirect('/admin/ads?deleted=1')
 }
@@ -255,14 +299,8 @@ export async function deleteAd(_previous: AdFormState, form: FormData): Promise<
 export async function moveAd(form: FormData): Promise<void> {
   await requireAdmin()
   const id = String(form.get('id') ?? '')
-  const step = form.get('direction') === 'up' ? -1 : 1
   try {
-    await updateAdminStore((s) => {
-      const at = s.ads.findIndex((ad) => ad.id === id)
-      const to = at + step
-      if (at === -1 || to < 0 || to >= s.ads.length) return
-      ;[s.ads[at], s.ads[to]] = [s.ads[to], s.ads[at]]
-    })
+    await moveAdBy(id, form.get('direction') === 'up' ? -1 : 1)
   } catch (error) {
     redirect(`/admin/ads?problem=${encodeURIComponent(saveProblem(error))}`)
   }

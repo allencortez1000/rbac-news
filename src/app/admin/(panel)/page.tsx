@@ -2,18 +2,42 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowButton } from '@/components/ui/ArrowButton'
+import { legacyChanges, listStories, type LegacyChanges } from '@/lib/admin/data'
 import { requireAdmin } from '@/lib/admin/session'
-import { adminStories, emptyStore, readAdminStore, type AdminStory } from '@/lib/admin/store'
-import { seedArticles } from '@/lib/content/seed'
+import type { AdminStory } from '@/lib/admin/store'
 import { cx } from '@/lib/cx'
 import { formatDateTime } from '@/lib/dates'
 import { SECTIONS, SECTION_LABELS, isSection } from '@/lib/sections'
+import { copyLegacyChanges } from '../actions'
 import { errorClass, fieldClass, noticeClass } from '../ui'
 
 export const metadata: Metadata = { title: 'Stories' }
 
 interface StoriesPageProps {
-  searchParams: Promise<{ q?: string; section?: string; saved?: string; deleted?: string }>
+  searchParams: Promise<{ q?: string; section?: string; saved?: string; deleted?: string; copied?: string; problem?: string }>
+}
+
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+
+/** What the admin saved before the site had its database, and the button that copies it there (once). */
+function LegacyNotice({ changes }: { changes: LegacyChanges }) {
+  const parts = [
+    changes.stories > 0 && count(changes.stories, 'story', 'stories'),
+    changes.deleted > 0 && count(changes.deleted, 'deleted story', 'deleted stories'),
+    changes.ads > 0 && count(changes.ads, 'advertiser’s video', 'advertisers’ videos'),
+    changes.live && 'the live addresses',
+  ].filter(Boolean)
+  return (
+    <form action={copyLegacyChanges} role="status" className={cx(noticeClass, 'flex flex-wrap items-center gap-x-4 gap-y-3')}>
+      <span className="min-w-[260px] flex-1">
+        Saved here before the site had its database, and not in it yet: {parts.join(', ')}
+        {changes.files.length > 0 && `, with ${count(changes.files.length, 'uploaded file', 'uploaded files')}`}. Copy them into the database to show them on the site.
+      </span>
+      <button type="submit" className="h-10 rounded-[2px] bg-ink px-4 text-[15px] text-white transition-colors hover:bg-rbac-red">
+        Copy into the database
+      </button>
+    </form>
+  )
 }
 
 function Badge({ children, tone = 'plain' }: { children: string; tone?: 'plain' | 'red' | 'dark' }) {
@@ -46,15 +70,16 @@ function badges(story: AdminStory) {
 
 export default async function StoriesPage({ searchParams }: StoriesPageProps) {
   await requireAdmin()
-  const { q = '', section = '', saved, deleted } = await searchParams
-  let problem: string | null = null
-  let store = emptyStore()
+  const { q = '', section = '', saved, deleted, copied, problem: given } = await searchParams
+  let problem: string | null = given ?? null
+  let all: AdminStory[] = []
   try {
-    store = await readAdminStore()
+    all = await listStories()
   } catch (error) {
-    problem = `The saved changes (.data/admin.json) could not be read: ${error instanceof Error ? error.message : error}. The list shows the built-in stories.`
+    console.error('[admin] the stories could not be read', error)
+    problem = `The stories could not be read: ${error instanceof Error ? error.message : error}. Reload the page in a moment.`
   }
-  const all = adminStories(seedArticles(), store).sort((a, b) => b.article.publishedAt.localeCompare(a.article.publishedAt))
+  const legacy = await legacyChanges().catch(() => null)
   const words = q.trim().toLowerCase()
   const shown = all.filter(
     (s) => (!isSection(section) || s.article.section === section) && (!words || `${s.article.title} ${s.article.kicker} ${s.article.dek}`.toLowerCase().includes(words)),
@@ -99,6 +124,12 @@ export default async function StoriesPage({ searchParams }: StoriesPageProps) {
             The story was deleted.
           </p>
         )}
+        {copied !== undefined && (
+          <p role="status" className={noticeClass}>
+            Copied into the database: what was saved here before shows on the site now.
+          </p>
+        )}
+        {legacy && <LegacyNotice changes={legacy} />}
       </div>
 
       <form method="get" className="mt-8 flex flex-wrap items-end gap-3" role="search">

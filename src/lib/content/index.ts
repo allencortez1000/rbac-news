@@ -1,13 +1,16 @@
 /**
  * The content API every page and route uses. It reads from Sanity when
- * NEXT_PUBLIC_SANITY_PROJECT_ID is set, and otherwise from the built-in content with the stories
- * the newsroom wrote or changed in the admin (/admin).
+ * NEXT_PUBLIC_SANITY_PROJECT_ID is set; otherwise from the Supabase project when SUPABASE_URL and
+ * SUPABASE_SECRET_KEY are set (./supabase: what the newsroom keeps there through the admin,
+ * /admin); and otherwise from the built-in content with the stories the newsroom wrote or changed
+ * in the admin's own store laid over it.
  * The site is small, so a source returns whole collections and the filtering happens here.
  */
 import { cache } from 'react'
 import { currentTime } from '../now'
 import { findSlots } from '../schedule'
 import { SECTIONS, type Section } from '../sections'
+import { usingSupabase } from '../supabase/server'
 import { programSummary, seedArticles, seedAuthors, seedLiveStatus, seedPrograms, seedSite, seedTags } from './seed'
 import type {
   AdVideo,
@@ -79,9 +82,9 @@ const seedSource: ContentSource = {
 export const usingSanity = Boolean(process.env.NEXT_PUBLIC_SANITY_PROJECT_ID)
 
 async function source(): Promise<ContentSource> {
-  if (!usingSanity) return seedSource
-  const { sanitySource } = await import('./sanity')
-  return sanitySource
+  if (usingSanity) return (await import('./sanity')).sanitySource
+  if (usingSupabase()) return (await import('./supabase')).supabaseSource
+  return seedSource
 }
 
 const byNewest = (a: { publishedAt: string }, b: { publishedAt: string }) => b.publishedAt.localeCompare(a.publishedAt)
@@ -182,10 +185,11 @@ export async function getOnAir(at: Date = currentTime()): Promise<{ onAir: OnAir
 
 export const getSiteSettings = cache(async (): Promise<SiteSettings> => (await source()).siteSettings())
 
-/** The advertisers' videos for the Advertise page, as the admin orders them (src/lib/admin/store.ts). */
+/** The advertisers' videos for the Advertise page, as the admin orders them (in Supabase, or in src/lib/admin/store.ts). */
 export const getAdVideos = cache(async (): Promise<AdVideo[]> => {
-  const { readAdminStore, siteAdVideos } = await import('../admin/store')
   try {
+    if (usingSupabase()) return await (await import('./supabase')).supabaseAdVideos()
+    const { readAdminStore, siteAdVideos } = await import('../admin/store')
     return siteAdVideos(await readAdminStore())
   } catch (error) {
     console.error(`The advertisers' videos could not be read: ${error instanceof Error ? error.message : error}`)
