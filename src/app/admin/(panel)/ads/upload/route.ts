@@ -15,7 +15,7 @@ export const dynamic = 'force-dynamic'
 
 const refuse = (status: number, error: string) => NextResponse.json({ error }, { status })
 
-// Not URL.parse: Netlify runs Node 20, which does not have it.
+// new URL() in a try: the same answer as URL.parse, which older Node versions do not have.
 function hostOf(address: string): string | null {
   try {
     return new URL(address).host

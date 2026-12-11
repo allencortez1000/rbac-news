@@ -13,7 +13,8 @@ against screenshots of the original. How that was done, and what was found, is i
 
 ## Run it locally
 
-Requires Node.js 20 or newer.
+Requires Node.js 22 or newer (the Supabase client needs it); Netlify builds and runs the site on
+Node.js 24 (`netlify.toml`).
 
 ```bash
 npm install
