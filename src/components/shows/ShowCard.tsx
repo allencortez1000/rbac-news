@@ -5,8 +5,8 @@ import { ProgramPlay } from './ProgramPlay'
 import type { ProgramSummary } from '@/lib/content/types'
 import { scheduleLabel } from './format'
 
-/** A programme in the /shows grid: cover, time slot, title, host and its play control. */
-export function ShowCard({ program, index, onAir }: { program: ProgramSummary; index: number; onAir: boolean }) {
+/** A programme in the /shows grid: cover, time slot, title, host and its play control; marked when on air, or when the admin features it. */
+export function ShowCard({ program, index, onAir, featured = false }: { program: ProgramSummary; index: number; onAir: boolean; featured?: boolean }) {
   return (
     <Reveal as="li" index={index} className="group relative">
       <Link href={`/shows/${program.slug}`} className="block">
@@ -20,11 +20,17 @@ export function ShowCard({ program, index, onAir }: { program: ProgramSummary; i
               className="object-cover"
             />
           )}
-          {onAir && (
+          {onAir ? (
             <span className="absolute left-4 top-4 flex items-center gap-2 bg-night/80 px-3 py-1.5">
               <span className="live-dot" style={{ width: 8, height: 8 }} aria-hidden="true" />
               <span className="kicker text-white">On air</span>
             </span>
+          ) : (
+            featured && (
+              <span className="absolute left-4 top-4 bg-night/80 px-3 py-1.5">
+                <span className="kicker text-white">Featured</span>
+              </span>
+            )
           )}
         </div>
         <p className="meta mt-4 text-night-soft">{scheduleLabel(program.schedule) || 'On YouTube'}</p>

@@ -170,9 +170,12 @@ export function seedPrograms(now: Date = currentTime()): Program[] {
   }))
 }
 
-export function programSummary(p: Program): ProgramSummary {
+export function programSummary(p: ProgramSummary): ProgramSummary {
   return { _id: p._id, title: p.title, slug: p.slug, coverArt: p.coverArt, host: p.host, streamUrl: p.streamUrl, schedule: p.schedule }
 }
+
+/** The slug of the show the built-in content features on the home page (Up next), if any. */
+export const seedFeaturedProgram: string | null = liveJson.nextProgram
 
 export function seedLiveStatus(programs: Program[]): LiveStatus {
   const next = programs.find((p) => p.slug === liveJson.nextProgram)

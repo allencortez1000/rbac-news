@@ -48,7 +48,7 @@ export default async function ShowsPage() {
         </div>
         <ul className="mt-12 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {ordered.map((program, index) => (
-            <ShowCard key={program._id} program={program} index={index} onAir={program.slug === onAirSlug} />
+            <ShowCard key={program._id} program={program} index={index} onAir={program.slug === onAirSlug} featured={program.slug === live.nextProgram?.slug} />
           ))}
         </ul>
         {ordered.some((p) => p.schedule.length > 0) && (

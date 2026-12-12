@@ -83,7 +83,12 @@ export const supabaseSource: ContentSource = {
       authorRows(),
     ])
     const hosts = new Map(authors.map((a): [string, AuthorSummary] => [a.slug, authorSummary(a)]))
-    return programs.map((p) => rowToProgram(p, episodes.filter((e) => e.program_id === p.id), hosts))
+    return programs.map((p) => {
+      const program = rowToProgram(p, episodes.filter((e) => e.program_id === p.id), hosts)
+      // A picture uploaded in the admin, from the storage.
+      const url = direct(program.coverArt.url)
+      return url === program.coverArt.url ? program : { ...program, coverArt: { ...program.coverArt, url } }
+    })
   },
 
   async liveStatus(programs) {

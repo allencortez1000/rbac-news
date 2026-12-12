@@ -61,15 +61,23 @@ const seedSource: ContentSource = {
     return seedTags
   },
   async programs() {
-    return seedPrograms()
+    // The built-in shows with what the newsroom changed in the admin laid over them.
+    const { readAdminStore, sitePrograms } = await import('../admin/store')
+    try {
+      return sitePrograms(seedPrograms(), await readAdminStore())
+    } catch (error) {
+      console.error(`The admin's saved shows could not be read; showing the built-in ones: ${error instanceof Error ? error.message : error}`)
+      return seedPrograms()
+    }
   },
   async liveStatus(programs) {
     const status = seedLiveStatus(programs)
     // A live set in the admin (Facebook first, then YouTube with that video): the site is live until it is ended there.
     try {
       const { readAdminStore } = await import('../admin/store')
-      const { live, youtube, seasonal } = await readAdminStore()
-      const withVideo = { ...status, seasonal: seasonalVideo(seasonal) }
+      const { live, youtube, seasonal, featuredProgram } = await readAdminStore()
+      const featured = featuredProgram === undefined ? status.nextProgram : (programs.find((p) => p.slug === featuredProgram) ?? null)
+      const withVideo = { ...status, nextProgram: featured && programSummary(featured), seasonal: seasonalVideo(seasonal) }
       if (live?.facebookUrl) return { ...withVideo, isLive: true, platform: 'facebook', title: live.facebookTitle || status.title }
       if (youtube?.url) return { ...withVideo, isLive: true, platform: 'youtube', youtubeUrl: youtube.url, title: youtube.title || status.title }
       return withVideo

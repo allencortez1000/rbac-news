@@ -181,6 +181,23 @@ await check('a programme reads back with its host and its episodes newest first'
   assert.deepEqual(named.host, { name: 'Junard Acapulco & Sir Manny', slug: '', role: 'Host', avatar: null, initials: 'JA' })
 })
 
+await check('a show saved in the admin fits its table and is the row it came from; a host with a profile stays linked to it', () => {
+  for (const row of built.programs) {
+    const { episodes: _episodes, ...show } = rows.rowToProgram(row, [], authorSummaries)
+    const saved = rows.programToRow(show, row.position)
+    fitsTable('programs', [saved])
+    assert.deepEqual(saved, row, row.id)
+  }
+  const author = built.authors[0]
+  const linked = rows.programToRow({ ...rows.rowToProgram({ ...built.programs[0], host_slug: author.slug, host_name: null }, [], authorSummaries), episodes: undefined }, 3)
+  assert.equal(linked.host_slug, author.slug)
+  assert.equal(linked.host_name, null)
+  const renamed = rows.programToRow({ ...rows.rowToProgram(built.programs[0], [], authorSummaries), host: rows.namedHost('DJ Babes') }, 0)
+  assert.equal(renamed.host_name, 'DJ Babes')
+  assert.equal(renamed.host_slug, null)
+  assert.equal(rows.programToRow({ ...rows.rowToProgram(built.programs[0], [], authorSummaries), host: null }, 0).host_name, null)
+})
+
 await check('the live settings read back as the built-in ones, and a YouTube live set in the admin puts the site live', async () => {
   const live = await seed('live.json')
   const row = { ...built.live_settings[0], facebook_url: null, facebook_title: null, youtube_url: null, youtube_title: null, updated_at: null, updated_by: null }

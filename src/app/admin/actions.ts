@@ -11,21 +11,27 @@ import {
   importLegacyChanges,
   keepUpload,
   listAds,
+  listPrograms,
   listStories,
   moveAd as moveAdBy,
   putAd,
+  putFeaturedProgram,
   putLive,
+  putProgram,
   putSeasonal,
   putStory,
+  readFeaturedProgram,
   readLive,
   setPickOrder,
   removeAd,
+  removeProgram,
   removeStory,
   usingSupabase,
   videoMaxBytes,
 } from '@/lib/admin/data'
 import { currentAdmin, endSession, requireAdmin, sessionConfigured, startSession } from '@/lib/admin/session'
 import { isReadOnlyError, type StoredAdVideo } from '@/lib/admin/store'
+import { showFromForm, type ShowFormError } from '@/lib/admin/shows'
 import { backToList } from '@/lib/admin/storyList'
 import { fiveToday, manilaDayOf, refreshSite, slugify, storyFromForm, type StoryFormError } from '@/lib/admin/stories'
 import { inPickOrder } from '@/components/home/todayPicks'
@@ -376,6 +382,83 @@ export async function saveSeasonal(previous: SeasonalFormState, form: FormData):
       : 'Saved, switched off: the home page does not show it until you switch it on.',
     seasonal,
   }
+}
+
+// ── shows ─────────────────────────────────────────────────────────────────
+
+export type ShowFormState = ShowFormError | null
+
+const SHOW_GONE = 'This show no longer exists: it may have been deleted.'
+
+/**
+ * Saves a show (the head's review, R9): its name, host, description, times on air and picture,
+ * and whether the home page features it. One show is featured at a time: featuring this one stops
+ * featuring the one before.
+ */
+export async function saveShow(_previous: ShowFormState, form: FormData): Promise<ShowFormState> {
+  const user = await requireAdmin()
+  const id = String(form.get('id') ?? '') || null
+
+  const file = form.get('pictureFile')
+  const picture = file instanceof File && file.size > 0 ? file : null
+  let pictureName: string | null = null
+  if (picture) {
+    const extension = PICTURE_TYPES[picture.type]
+    if (!extension) return { error: 'The picture must be a JPEG, PNG, WebP or GIF file.', field: 'pictureFile' }
+    if (picture.size > PICTURE_MAX_BYTES) return { error: 'The picture is larger than 4 MB: make it smaller and try again.', field: 'pictureFile' }
+    pictureName = `${slugify(String(form.get('title') ?? '')).slice(0, 50) || 'show'}-${randomBytes(4).toString('hex')}.${extension}`
+  }
+
+  let savedId: string
+  const unused: (string | null)[] = []
+  try {
+    const programs = await listPrograms()
+    const existing = id ? (programs.find((p) => p.program._id === id) ?? null) : null
+    if (id && !existing) return { error: SHOW_GONE }
+    const show = showFromForm(form, {
+      existing,
+      programs,
+      username: user.username,
+      uploadedPicture: pictureName ? `/uploads/${pictureName}` : null,
+      slugify,
+      newId: `program-${randomBytes(6).toString('hex')}`,
+      now: currentTime(),
+    })
+    if ('error' in show) return show
+    if (picture && pictureName) await keepUpload(pictureName, new Uint8Array(await picture.arrayBuffer()))
+    await putProgram(show)
+    const featured = await readFeaturedProgram()
+    const feature = form.get('featured') === 'on'
+    if (feature && featured !== show.slug) await putFeaturedProgram(show.slug, user.username)
+    if (!feature && featured === show.slug) await putFeaturedProgram(null, user.username)
+    // The picture it no longer uses (never one that came with the site).
+    if (existing && existing.program.coverArt.url !== show.coverArt.url) unused.push(uploadName(existing.program.coverArt.url))
+    savedId = show._id
+  } catch (error) {
+    return { error: saveProblem(error) }
+  }
+  await Promise.all(unused.map((name) => dropUpload(name).catch(() => undefined)))
+  refreshSite()
+  redirect(`/admin/shows?saved=${encodeURIComponent(savedId)}`)
+}
+
+/** Deletes a show for good, with its past episodes; the home page stops featuring it. */
+export async function deleteShow(_previous: ShowFormState, form: FormData): Promise<ShowFormState> {
+  const user = await requireAdmin()
+  const id = String(form.get('id') ?? '')
+  let title: string
+  try {
+    const existing = (await listPrograms()).find((p) => p.program._id === id)
+    if (!existing) return { error: SHOW_GONE }
+    title = existing.program.title
+    await removeProgram(id)
+    if ((await readFeaturedProgram()) === existing.program.slug) await putFeaturedProgram(null, user.username)
+    await dropUpload(uploadName(existing.program.coverArt.url)).catch(() => undefined)
+  } catch (error) {
+    return { error: saveProblem(error) }
+  }
+  refreshSite()
+  redirect(`/admin/shows?deleted=${encodeURIComponent(title)}`)
 }
 
 // ── advertisers' videos ───────────────────────────────────────────────────

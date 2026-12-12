@@ -66,3 +66,8 @@ export function findSlots<T extends { schedule: Slot[] }>(
   }
   return { onAir, next: null }
 }
+
+/** A show and its next time on air by its own schedule; no time for a show that is not on the weekly schedule. */
+export function nextAiring<T extends { schedule: Slot[] }>(program: T, date: Date): { program: T; slot: Slot | null; startsAt: string | null } {
+  return findSlots([program], date).next ?? { program, slot: null, startsAt: null }
+}

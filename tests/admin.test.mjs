@@ -371,4 +371,162 @@ await check('the list of stories: its filters, its order, and the addresses of i
   }
 })
 
+// ── shows (the head's review, R9) ───────────────────────────────────────────
+
+const shows = await import('../src/lib/admin/shows.ts')
+const host = (name) => ({ name, slug: '', role: 'Host', avatar: null, initials: '' })
+const program = (id, extra = {}) => ({
+  _id: id,
+  title: `Show ${id}`,
+  slug: id,
+  host: host('Tito J'),
+  coverArt: { url: `/shows/${id}.jpg`, alt: `Show ${id} with Tito J on RBAC News`, crop: '16:9', width: 1280, height: 720 },
+  streamUrl: '',
+  description: '',
+  schedule: [],
+  episodes: [{ _key: 'e1', title: 'One', date: '2026-12-01', audioUrl: null, duration: null }],
+  ...extra,
+})
+const entry = (p) => ({ program: p, savedAt: null, savedBy: null })
+const showForm = (fields, rows = []) => {
+  const form = new FormData()
+  for (const [name, value] of Object.entries(fields)) form.set(name, value)
+  form.set('rows', String(rows.length))
+  rows.forEach((row, n) => {
+    for (const day of row.days) form.append(`day-${n}`, day)
+    form.set(`start-${n}`, row.start)
+    form.set(`end-${n}`, row.end)
+  })
+  return form
+}
+const slugify = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+const NOW = new Date('2026-12-12T03:00:00.000Z')
+
+await check('the site shows the built-in shows with the admin’s changes, their episodes kept, without deleted ones; added ones come last', () => {
+  const builtIn = [program('a'), program('b'), program('c')]
+  const changes = {
+    ...store.emptyStore(),
+    programs: {
+      a: { ...program('a', { title: 'Show a, new name' }), episodes: undefined, savedAt: '2026-12-12T00:00:00.000Z', savedBy: 'rbacadmin' },
+      n: { ...program('n'), episodes: undefined, savedAt: '2026-12-12T00:00:00.000Z', savedBy: 'rbacadmin' },
+    },
+    deletedPrograms: ['c'],
+  }
+  for (const p of Object.values(changes.programs)) delete p.episodes
+  const site = store.sitePrograms(builtIn, changes)
+  assert.deepEqual(site.map((p) => p._id), ['a', 'b', 'n'])
+  assert.equal(site[0].title, 'Show a, new name')
+  assert.deepEqual(site[0].episodes, builtIn[0].episodes, 'a changed show keeps its episodes')
+  assert.deepEqual(site[2].episodes, [], 'a new show has none yet')
+  for (const p of site) for (const field of ['savedAt', 'savedBy']) assert.ok(!(field in p), `${field} stays in the admin`)
+  const admin = store.adminPrograms(builtIn, changes)
+  assert.deepEqual(admin.map((e) => e.savedBy), ['rbacadmin', null, 'rbacadmin'])
+  assert.deepEqual(store.sitePrograms(builtIn, store.emptyStore()), builtIn, 'nothing saved: as built in')
+})
+
+await check('a show’s times on air: the days that share a time make one line of the form, and come back as the same schedule', () => {
+  const schedule = [
+    { day: 'fri', start: '09:00', end: '10:00' },
+    { day: 'mon', start: '09:00', end: '10:00' },
+    { day: 'sat', start: '14:00', end: '15:00' },
+    { day: 'wed', start: '09:00', end: '10:00' },
+  ]
+  const rows = shows.airingRows(schedule)
+  assert.deepEqual(rows, [
+    { days: ['mon', 'wed', 'fri'], start: '09:00', end: '10:00' },
+    { days: ['sat'], start: '14:00', end: '15:00' },
+  ])
+  const existing = entry(program('h', { schedule }))
+  const saved = shows.showFromForm(showForm({ title: 'Show h', host: 'Tito J' }, rows), { existing, programs: [existing], username: 'rbacadmin', uploadedPicture: null, slugify, newId: 'x', now: NOW })
+  assert.deepEqual(saved.schedule, [
+    { day: 'mon', start: '09:00', end: '10:00' },
+    { day: 'wed', start: '09:00', end: '10:00' },
+    { day: 'fri', start: '09:00', end: '10:00' },
+    { day: 'sat', start: '14:00', end: '15:00' },
+  ])
+  const values = shows.showFormValues(existing, 'h')
+  assert.equal(values.featured, true)
+  assert.equal(values.pictureAlt, '', 'a picture described as the form would by itself shows an empty box')
+  assert.equal(values.picture, '/shows/h.jpg')
+})
+
+await check('changing a show’s host keeps its address, episodes and picture; a new show gets an address of its own and the studio picture', () => {
+  const ratsada = entry(program('ratsada-24', { title: 'Ratsada 24', schedule: [{ day: 'mon', start: '09:00', end: '10:00' }] }))
+  const context = { existing: ratsada, programs: [ratsada], username: 'rbacadmin', uploadedPicture: null, slugify, newId: 'program-new', now: NOW }
+  const changed = shows.showFromForm(showForm({ title: '  Ratsada   24 ', host: 'DJ Babes', description: 'Morning news.' }, [{ days: ['mon'], start: '09:00', end: '10:00' }]), context)
+  assert.equal(changed._id, 'ratsada-24')
+  assert.equal(changed.slug, 'ratsada-24')
+  assert.equal(changed.title, 'Ratsada 24')
+  assert.deepEqual(changed.host, { name: 'DJ Babes', slug: '', role: 'Host', avatar: null, initials: 'DB' })
+  assert.equal(changed.coverArt.url, '/shows/ratsada-24.jpg')
+  assert.equal(changed.coverArt.width, 1280, 'the picture’s size is kept')
+  assert.equal(changed.coverArt.alt, 'Ratsada 24 with DJ Babes on RBAC News', 'described anew from the new host')
+  assert.equal(changed.description, 'Morning news.')
+  assert.equal(changed.savedBy, 'rbacadmin')
+  assert.equal(changed.savedAt, NOW.toISOString())
+  assert.ok(!('episodes' in changed), 'episodes are not the form’s')
+
+  const uploaded = shows.showFromForm(showForm({ title: 'Ratsada 24', host: 'DJ Babes', pictureAlt: 'The studio' }, []), { ...context, uploadedPicture: '/uploads/ratsada-1234abcd.jpg' })
+  assert.deepEqual(uploaded.coverArt, { url: '/uploads/ratsada-1234abcd.jpg', alt: 'The studio', crop: '16:9' })
+  assert.deepEqual(uploaded.schedule, [], 'no time: off the weekly schedule')
+
+  const fresh = shows.showFromForm(showForm({ title: 'Ratsada 24', host: '' }, []), { ...context, existing: null })
+  assert.equal(fresh._id, 'program-new')
+  assert.equal(fresh.slug, 'ratsada-24-2', 'the address of another show is not taken')
+  assert.equal(fresh.host, null)
+  assert.deepEqual(fresh.coverArt, { url: shows.PLACEHOLDER_COVER, alt: 'Ratsada 24 on RBAC News', crop: '16:9' })
+  assert.equal(shows.showFormValues(entry({ ...fresh, episodes: [] }), null).picture, null, 'the studio picture is not offered as its own')
+})
+
+await check('a show’s times are refused when they are not whole, end before they start, overlap, or take another show’s time (naming it)', () => {
+  const kabarangay = entry(program('kabarangay', { title: 'Kabarangay', schedule: [{ day: 'mon', start: '09:00', end: '10:00' }] }))
+  const hangout = entry(program('hangout', { title: 'Hangout Session', schedule: [{ day: 'mon', start: '12:00', end: '13:00' }] }))
+  const context = { existing: hangout, programs: [kabarangay, hangout], username: 'rbacadmin', uploadedPicture: null, slugify, newId: 'x', now: NOW }
+  const refused = (rows, fields = {}) => shows.showFromForm(showForm({ title: 'Hangout Session', host: 'DJ Babes', ...fields }, rows), context)
+
+  assert.deepEqual(refused([], { title: ' ' }), { error: 'Write the show’s name.', field: 'title' })
+  assert.equal(refused([{ days: [], start: '09:00', end: '10:00' }]).field, 'day-0-mon')
+  assert.equal(refused([{ days: ['tue'], start: '', end: '10:00' }]).field, 'start-0')
+  assert.equal(refused([{ days: ['tue'], start: '09:00', end: '' }]).field, 'end-0')
+  assert.equal(refused([{ days: ['tue'], start: '9am', end: '10:00' }]).field, 'start-0')
+  assert.match(refused([{ days: ['tue'], start: '10:00', end: '09:00' }]).error, /must end after it starts/)
+  assert.match(refused([{ days: ['tue'], start: '10:00', end: '10:00' }]).error, /must end after it starts/)
+  const own = refused([
+    { days: ['tue'], start: '12:00', end: '13:00' },
+    { days: ['tue', 'thu'], start: '12:30', end: '13:30' },
+  ])
+  assert.deepEqual(own, { error: 'Two of its times overlap on Tuesday: 12:00 PM–1:00 PM and 12:30 PM–1:30 PM.', field: 'start-1' })
+  const taken = refused([{ days: ['mon', 'wed'], start: '09:30', end: '10:30' }])
+  assert.deepEqual(taken, {
+    error: '“Kabarangay” is on air on Monday from 9:00 AM to 10:00 AM. Change or remove its time first, or choose another time.',
+    field: 'start-0',
+  })
+  // Back to back is not an overlap, and the show's own old time is its to keep.
+  const fine = refused([{ days: ['mon'], start: '10:00', end: '13:00' }])
+  assert.deepEqual(fine.schedule, [{ day: 'mon', start: '10:00', end: '13:00' }])
+  // An empty line is left out.
+  assert.deepEqual(refused([{ days: [], start: '', end: '' }]).schedule, [])
+})
+
+await check('the admin’s saved shows and featured show are kept in .data/admin.json; unset, the built-in featured show stands', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'rbac-admin-'))
+  process.env.ADMIN_DATA_DIR = dir
+  try {
+    const empty = await store.readAdminStore()
+    assert.deepEqual(empty.programs, {})
+    assert.deepEqual(empty.deletedPrograms, [])
+    assert.ok(!('featuredProgram' in empty), 'not set: as built in')
+    await store.updateAdminStore((s) => {
+      s.featuredProgram = null
+      s.deletedPrograms.push('c')
+    })
+    const saved = await store.readAdminStore()
+    assert.equal(saved.featuredProgram, null, 'none featured is kept as such')
+    assert.deepEqual(saved.deletedPrograms, ['c'])
+  } finally {
+    delete process.env.ADMIN_DATA_DIR
+    await rm(dir, { recursive: true, force: true })
+  }
+})
+
 console.log(`\n${passed} admin checks passed.`)

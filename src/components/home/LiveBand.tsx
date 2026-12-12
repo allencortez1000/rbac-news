@@ -9,17 +9,27 @@ import { trackEvent } from '@/lib/analytics'
 import { formatClock } from '@/lib/dates'
 import { currentTime } from '@/lib/now'
 import { DAY_LABELS } from '@/lib/sections'
-import type { LiveStatus, NextSlot, OnAirSlot } from '@/lib/content/types'
+import type { LiveStatus, OnAirSlot, ProgramSummary, ScheduleSlot } from '@/lib/content/types'
 import { Illustration } from '@/components/ui/Illustration'
 import { useYouTubeLive } from '@/components/live/LiveStage'
 import { cx } from '@/lib/cx'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 import { SeasonalPlayer } from './SeasonalPlayer'
 
+/** The show in the Up next card: the next on the schedule, or the one the admin features (with its next time on air, if it has one). */
+export interface UpNext {
+  program: ProgramSummary
+  slot: ScheduleSlot | null
+  /** ISO instant its next time on air starts. */
+  startsAt: string | null
+}
+
 interface LiveBandProps {
   live: LiveStatus
   onAir: OnAirSlot | null
-  next: NextSlot | null
+  next: UpNext | null
+  /** `next` is the show the admin features (the head's review, R9), not the next on the schedule. */
+  featured?: boolean
   /** Still of the stream; without one the panel shows the broadcast drawing. */
   thumbnail?: string | null
   /** The company's own line, shown when nothing is streaming. */
@@ -33,7 +43,7 @@ interface LiveBandProps {
 }
 
 /** "1h 05m" until the next show, or "4:09" in its last hour; empty until mounted. */
-function useCountdown(startsAt: string | undefined): string {
+function useCountdown(startsAt: string | null | undefined): string {
   const [text, setText] = useState('')
   useEffect(() => {
     if (!startsAt) return
@@ -57,11 +67,12 @@ const PLATFORM = { facebook: 'Facebook', youtube: 'YouTube' } as const
 /**
  * The home page's night band. Left, the live slot: while RBAC is live, the way to the stream (with
  * the LIVE badge); otherwise the seasonal greeting video when the admin has one on (R7, no badge),
- * or "Watch replays", with no badge. Right, the programme on the schedule
+ * or "Watch replays", with no badge. Right, the programme on the schedule now, or the show the admin
+ * features, or the next on the schedule. Right, the programme on the schedule
  * now, or next. Only the live status (set in the admin, polled every 10 seconds) turns on a live
  * mark here, never the schedule (the head's review, R8).
  */
-export function LiveBand({ live: initialLive, onAir, next, thumbnail, text, watchYouTube = true, replays, poll = true }: LiveBandProps) {
+export function LiveBand({ live: initialLive, onAir, next, featured = false, thumbnail, text, watchYouTube = true, replays, poll = true }: LiveBandProps) {
   const sectionRef = useRef<HTMLElement>(null)
   const [live, setLive] = useState(initialLive)
   const countdown = useCountdown(next?.startsAt)
@@ -187,6 +198,8 @@ export function LiveBand({ live: initialLive, onAir, next, thumbnail, text, watc
                 </>
               ) : onAir ? (
                 <span className="marker">Scheduled now on RBAC News</span>
+              ) : featured ? (
+                <span className="marker">Featured on RBAC News</span>
               ) : (
                 <span className="marker">Up next on RBAC News</span>
               )}

@@ -201,7 +201,7 @@ export interface ProgramRow {
 }
 
 /** A host who has no author profile, shown by name: "Junard Acapulco & Sir Manny" → "JA". */
-function namedHost(name: string): AuthorSummary {
+export function namedHost(name: string): AuthorSummary {
   const initials = name
     .split(/\s+/)
     .filter((w) => /^[A-Z]/.test(w))
@@ -236,6 +236,26 @@ export function rowToProgram(row: ProgramRow, episodes: EpisodeRow[], authors: M
         ...(e.video_id ? { videoId: e.video_id } : {}),
       }),
     ),
+  }
+}
+
+/**
+ * A show's row, as the admin saves it: its host is an author's profile (host_slug) or a name
+ * (host_name). Its past episodes are rows of their own, which saving a show leaves as they are.
+ */
+export function programToRow(program: Omit<Program, 'episodes'>, position: number): ProgramRow {
+  const host = program.host
+  return {
+    id: program._id,
+    slug: program.slug,
+    title: program.title,
+    host_slug: host?.slug || null,
+    host_name: host && !host.slug ? host.name : null,
+    cover_art: program.coverArt,
+    description: program.description,
+    schedule: program.schedule,
+    stream_url: program.streamUrl,
+    position,
   }
 }
 

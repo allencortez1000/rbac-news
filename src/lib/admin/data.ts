@@ -7,26 +7,30 @@
  *
  * The admin's pages and actions use this file only, never ./store directly.
  */
-import { seedArticles } from '../content/seed'
+import { seedArticles, seedFeaturedProgram, seedPrograms } from '../content/seed'
 import { readingMinutes } from '../content/text'
 import {
   adToRow,
   articleToRow,
   authorSummary,
   iso,
+  programToRow,
   rowToAdminLive,
   rowToArticle,
+  rowToProgram,
   rowToStoredAd,
   storyOrigin,
   type AdRow,
   type ArticleRow,
   type AuthorRow,
+  type EpisodeRow,
   type LiveRow,
+  type ProgramRow,
   type TagRow,
 } from '../supabase/rows'
 import { SUPABASE_UPLOAD_MAX_BYTES, UPLOADS_BUCKET, allRows as every, must, publicUploadUrl, supabase, usingSupabase } from '../supabase/server'
 import * as legacy from './store'
-import type { AdminStore, AdminStory, StoredAdVideo, StoredArticle } from './store'
+import type { AdminProgram, AdminStore, AdminStory, StoredAdVideo, StoredArticle, StoredProgram } from './store'
 import { NETLIFY_VIDEO_MAX_BYTES, SERVED_TYPES, STORAGE_CACHE_SECONDS, VIDEO_MAX_BYTES, looksLikeVideo, uploadName } from './uploads'
 import { findAdminUser, type AdminUser } from './users'
 
@@ -117,6 +121,74 @@ export async function removeStory(id: string): Promise<void> {
     return
   }
   must(await db().from('articles').delete().eq('id', id), 'deleting the story')
+}
+
+// ── shows ─────────────────────────────────────────────────────────────────
+
+async function programRows(): Promise<ProgramRow[]> {
+  return every<ProgramRow>((from, to) => db().from('programs').select('*').order('position').order('slug').range(from, to), 'reading the shows')
+}
+
+/** Every show, with its past episodes, in the order they were added. */
+export async function listPrograms(): Promise<AdminProgram[]> {
+  if (!usingSupabase()) return legacy.adminPrograms(seedPrograms(), await legacy.readAdminStore())
+  const [programs, episodes, authors] = await Promise.all([
+    programRows(),
+    every<EpisodeRow>((from, to) => db().from('episodes').select('*').order('program_id').order('key').range(from, to), 'reading the episodes'),
+    every<AuthorRow>((from, to) => db().from('authors').select('*').order('slug').range(from, to), 'reading the authors'),
+  ])
+  const hosts = new Map(authors.map((a) => [a.slug, authorSummary(a)] as const))
+  // The database keeps no record of who saved a show, or when.
+  return programs.map((row) => ({ program: rowToProgram(row, episodes.filter((e) => e.program_id === row.id), hosts), savedAt: null, savedBy: null }))
+}
+
+/** Saves a show written or changed in the admin (its past episodes stay as they are). A new one comes last. */
+export async function putProgram(program: StoredProgram): Promise<void> {
+  if (!usingSupabase()) {
+    await legacy.updateAdminStore((store) => {
+      store.programs[program._id] = program
+    })
+    return
+  }
+  const rows = await programRows()
+  const existing = rows.find((row) => row.id === program._id)
+  const position = existing ? existing.position : rows.length ? Math.max(...rows.map((row) => row.position)) + 1 : 0
+  const { savedAt: _savedAt, savedBy: _savedBy, ...show } = program
+  must(await db().from('programs').upsert(programToRow(show, position)), 'saving the show')
+}
+
+/** Deletes a show for good, with its past episodes (one that came with the site too). */
+export async function removeProgram(id: string): Promise<void> {
+  if (!usingSupabase()) {
+    const builtIn = seedPrograms().some((p) => p._id === id)
+    await legacy.updateAdminStore((store) => {
+      delete store.programs[id]
+      if (builtIn && !store.deletedPrograms.includes(id)) store.deletedPrograms.push(id)
+    })
+    return
+  }
+  must(await db().from('programs').delete().eq('id', id), 'deleting the show')
+}
+
+/** The slug of the show the home page features (Up next), or null for none. */
+export async function readFeaturedProgram(): Promise<string | null> {
+  if (!usingSupabase()) {
+    const { featuredProgram } = await legacy.readAdminStore()
+    return featuredProgram === undefined ? seedFeaturedProgram : featuredProgram
+  }
+  const row = must(await db().from('live_settings').select('next_program_slug').eq('id', 1).maybeSingle<Pick<LiveRow, 'next_program_slug'>>(), 'reading the featured show')
+  return row?.next_program_slug ?? null
+}
+
+/** Features a show on the home page, by its slug, or with null features none (the next show on the schedule shows instead). */
+export async function putFeaturedProgram(slug: string | null, username: string): Promise<void> {
+  if (!usingSupabase()) {
+    await legacy.updateAdminStore((store) => {
+      store.featuredProgram = slug
+    })
+    return
+  }
+  must(await db().from('live_settings').upsert({ id: 1, next_program_slug: slug, updated_at: new Date().toISOString(), updated_by: username }), 'saving the featured show')
 }
 
 // ── live ──────────────────────────────────────────────────────────────────

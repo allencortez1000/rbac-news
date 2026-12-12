@@ -15,7 +15,7 @@
 import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { getStore } from '@netlify/blobs'
-import type { AdVideo, Article } from '../content/types'
+import type { AdVideo, Article, Program } from '../content/types'
 
 export interface StoredAdVideo extends AdVideo {
   /** False: kept in the admin, off the Advertise page. */
@@ -27,6 +27,13 @@ export interface StoredAdVideo extends AdVideo {
 export interface StoredArticle extends Article {
   /** False: kept in the admin, off the site. */
   published: boolean
+  /** When it was last saved in the admin, and by whom (an admin username). */
+  savedAt: string
+  savedBy: string
+}
+
+/** A show as the admin keeps it: the site's programme without its past episodes, which stay as they are. */
+export interface StoredProgram extends Omit<Program, 'episodes'> {
   /** When it was last saved in the admin, and by whom (an admin username). */
   savedAt: string
   savedBy: string
@@ -45,9 +52,15 @@ export interface AdminStore {
   seasonal: { url: string; title: string; on: boolean } | null
   /** Advertisers' videos for the Advertise page, in the order they are shown. */
   ads: StoredAdVideo[]
+  /** Shows added in the admin, and admin copies of built-in shows that were changed, by _id. */
+  programs: Record<string, StoredProgram>
+  /** Built-in shows deleted in the admin, by _id. */
+  deletedPrograms: string[]
+  /** The slug of the show the home page features (the head's review, R9); null for none. Not set: as built in. */
+  featuredProgram?: string | null
 }
 
-export const emptyStore = (): AdminStore => ({ articles: {}, deleted: [], live: null, youtube: null, seasonal: null, ads: [] })
+export const emptyStore = (): AdminStore => ({ articles: {}, deleted: [], live: null, youtube: null, seasonal: null, ads: [], programs: {}, deletedPrograms: [] })
 
 export function dataDir(): string {
   return process.env.ADMIN_DATA_DIR?.trim() || path.join(process.cwd(), '.data')
@@ -96,6 +109,9 @@ export async function readAdminStore(): Promise<AdminStore> {
     youtube: saved.youtube ?? null,
     seasonal: saved.seasonal ?? null,
     ads: saved.ads ?? [],
+    programs: saved.programs ?? {},
+    deletedPrograms: saved.deletedPrograms ?? [],
+    ...(saved.featuredProgram !== undefined ? { featuredProgram: saved.featuredProgram } : {}),
   }
 }
 
@@ -164,6 +180,41 @@ export function adminStories(builtIn: Article[], store: AdminStore): AdminStory[
     stories.push({ article: toArticle(stored), origin: 'new', published: stored.published, savedAt: stored.savedAt, savedBy: stored.savedBy })
   }
   return stories
+}
+
+/** A show the admin manages; when it was last saved there, and by whom (null for one never saved in the admin). */
+export interface AdminProgram {
+  program: Program
+  savedAt: string | null
+  savedBy: string | null
+}
+
+/** Removes the admin's own fields from a saved show and gives it its past episodes. */
+export function toProgram(stored: StoredProgram, episodes: Program['episodes']): Program {
+  const { savedAt: _savedAt, savedBy: _savedBy, ...program } = stored
+  return { ...program, episodes }
+}
+
+/** Every show: the built-in ones with the admin's changes (their episodes kept), without deleted ones, then those added in the admin. */
+export function adminPrograms(builtIn: Program[], store: AdminStore): AdminProgram[] {
+  const deleted = new Set(store.deletedPrograms)
+  const builtInIds = new Set(builtIn.map((p) => p._id))
+  const programs: AdminProgram[] = []
+  for (const program of builtIn) {
+    if (deleted.has(program._id)) continue
+    const stored = store.programs[program._id]
+    programs.push(stored ? { program: toProgram(stored, program.episodes), savedAt: stored.savedAt, savedBy: stored.savedBy } : { program, savedAt: null, savedBy: null })
+  }
+  for (const stored of Object.values(store.programs)) {
+    if (builtInIds.has(stored._id) || deleted.has(stored._id)) continue
+    programs.push({ program: toProgram(stored, []), savedAt: stored.savedAt, savedBy: stored.savedBy })
+  }
+  return programs
+}
+
+/** The shows the site shows: the built-in ones with the admin's changes, without deleted ones, then those added in the admin. */
+export function sitePrograms(builtIn: Program[], store: AdminStore): Program[] {
+  return adminPrograms(builtIn, store).map((entry) => entry.program)
 }
 
 /** The advertisers' videos the Advertise page shows, in order, without the admin's own fields. */

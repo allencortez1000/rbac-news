@@ -11,6 +11,7 @@ import { TopFive } from '@/components/home/TopFive'
 import { JsonLd } from '@/components/site/StructuredData'
 import { getArticleSummaries, getLiveStatus, getOnAir, getSiteSettings } from '@/lib/content'
 import { currentTime } from '@/lib/now'
+import { nextAiring } from '@/lib/schedule'
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, absoluteUrl } from '@/lib/site'
 
 const OG_IMAGE = '/brand/og-default.png'
@@ -42,6 +43,9 @@ function replaysOn(socials: { platform: string; url: string }[], youtubeChannel:
 export default async function HomePage() {
   const [articles, live, { onAir, next }, site] = await Promise.all([getArticleSummaries(), getLiveStatus(), getOnAir(), getSiteSettings()])
   const now = currentTime()
+  // The show the admin features takes the Up next card while no programme is on air (the head's review, R9).
+  const featured = !onAir && live.nextProgram ? nextAiring(live.nextProgram, now) : null
+  const upNext = featured ?? next
   const stories = selectHomeStories(articles, now)
   const topStories = stories ? stories.today.items : []
   return (
@@ -49,13 +53,14 @@ export default async function HomePage() {
       <h1 className="sr-only">RBAC News: the latest stories</h1>
       <LiveHero channelId={live.youtubeChannelId || null} ticker={selectTicker(articles, site.ticker?.labels)} />
       {stories && <TodayStrip strip={stories.today} now={now} />}
-      {/* The radio band appears once there is a programme on air or next. */}
-      {(onAir || next) && (
+      {/* The radio band appears once there is a programme on air, featured or next. */}
+      {(onAir || upNext) && (
         <LiveBand
           live={live}
           onAir={onAir}
-          next={next}
-          thumbnail={(onAir ?? next)?.program.coverArt?.url ?? '/media/on-air.jpg'}
+          next={upNext}
+          featured={Boolean(featured)}
+          thumbnail={(onAir ?? upNext)?.program.coverArt?.url ?? '/media/on-air.jpg'}
           text={site.promise}
           watchYouTube={false}
           replays={replaysOn(site.socials, live.youtubeUrl)}
