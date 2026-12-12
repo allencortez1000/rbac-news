@@ -64,11 +64,12 @@ const seedSource: ContentSource = {
   },
   async liveStatus(programs) {
     const status = seedLiveStatus(programs)
-    // A YouTube live set in the admin: the site is live with that video until it is ended there.
+    // A live set in the admin (Facebook first, then YouTube with that video): the site is live until it is ended there.
     try {
       const { readAdminStore } = await import('../admin/store')
-      const youtube = (await readAdminStore()).youtube
-      if (youtube?.url) return { ...status, isLive: true, youtubeUrl: youtube.url, title: youtube.title || status.title }
+      const { live, youtube } = await readAdminStore()
+      if (live?.facebookUrl) return { ...status, isLive: true, platform: 'facebook', title: live.facebookTitle || status.title }
+      if (youtube?.url) return { ...status, isLive: true, platform: 'youtube', youtubeUrl: youtube.url, title: youtube.title || status.title }
     } catch (error) {
       console.error(`The admin's YouTube live could not be read: ${error instanceof Error ? error.message : error}`)
     }
@@ -175,10 +176,15 @@ export const getLiveStatus = cache(async (): Promise<LiveStatus> => {
   return (await source()).liveStatus(programs)
 })
 
-/** What is on air now and what starts next, by the Manila schedule. */
+/**
+ * What is on air now and what starts next, by the Manila schedule. A programme counts as on air
+ * only while RBAC is live (a live set in the admin): the schedule alone never turns on an "On air"
+ * or a red dot anywhere (the head's review, R8). Off air, `onAir` is null and `next` is the next slot.
+ */
 export async function getOnAir(at: Date = currentTime()): Promise<{ onAir: OnAirSlot | null; next: NextSlot | null }> {
-  const programs = await getProgramSummaries()
-  return findSlots(programs, at)
+  const [programs, live] = await Promise.all([getProgramSummaries(), getLiveStatus()])
+  const slots = findSlots(programs, at)
+  return live.isLive ? slots : { onAir: null, next: slots.next }
 }
 
 // ── site ───────────────────────────────────────────────────────────────────

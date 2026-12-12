@@ -92,7 +92,7 @@ export function LiveGate({ channelId, youtubeUrl, next }: LiveGateProps) {
               Off air
             </p>
             <h2 id="live-gate-title" className="headline mt-2 text-[32px] leading-[1.02]">
-              We’re not live right now.
+              We’re not live right now
             </h2>
             <p className="mt-3 text-[16px] leading-snug text-ink-soft">There is no live broadcast on Facebook or YouTube at the moment. Come back when the next programme starts.</p>
             {next && (

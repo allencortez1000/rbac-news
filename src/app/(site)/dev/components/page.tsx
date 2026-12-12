@@ -19,6 +19,7 @@ import { HouseAd } from '@/components/ui/HouseAd'
 import { Logo } from '@/components/ui/Logo'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 import { getArticleSummaries, getAuthors, getBreakingArticle, getLiveStatus, getOnAir, getProgramSummaries, getSiteSettings } from '@/lib/content'
+import { currentTime } from '@/lib/now'
 
 export const metadata: Metadata = {
   title: 'Component demos',
@@ -50,7 +51,7 @@ export default async function ComponentsPage() {
     getProgramSummaries(),
     getAuthors(),
   ])
-  const home = selectHomeStories(articles)
+  const home = selectHomeStories(articles, currentTime())
   const [first, second, third, fourth] = articles
   const count = (section: string) => articles.filter((a) => a.section === section).length
 
@@ -121,7 +122,7 @@ export default async function ComponentsPage() {
         </div>
       </Demo>
 
-      <Demo title="TopFive">{home && <TopFive items={home.topFive} />}</Demo>
+      <Demo title="TopFive">{home && <TopFive items={home.latest} title="Latest news" label="Latest" />}</Demo>
 
       <Demo title="FeatureRail">{home && <FeatureRail items={home.documentaries} />}</Demo>
 

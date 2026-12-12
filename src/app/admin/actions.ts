@@ -27,6 +27,7 @@ import { backToList } from '@/lib/admin/storyList'
 import { refreshSite, slugify, storyFromForm, type StoryFormError } from '@/lib/admin/stories'
 import { PICTURE_MAX_BYTES, PICTURE_TYPES, VIDEO_TYPES, uploadName } from '@/lib/admin/uploads'
 import { getAuthors } from '@/lib/content'
+import { currentTime } from '@/lib/now'
 import { youtubeId } from '@/components/article/youtube'
 import { isFacebookShareLink, isFacebookVideoUrl } from '@/lib/facebook-live'
 import { checkYouTubeVideo, youtubeWatchUrl } from '@/lib/youtube-live'
@@ -99,7 +100,7 @@ export async function saveStory(_previous: StoryFormState, form: FormData): Prom
     }
 
     const uploadedImage = pictureName ? `/uploads/${pictureName}` : null
-    const result = storyFromForm(form, { existing, stories, authors: await getAuthors(), username: user.username, uploadedImage })
+    const result = storyFromForm(form, { existing, stories, authors: await getAuthors(), username: user.username, uploadedImage, now: currentTime() })
     if ('error' in result) return result
     if (picture && pictureName) await keepUpload(pictureName, new Uint8Array(await picture.arrayBuffer()))
     await putStory(result, existing)

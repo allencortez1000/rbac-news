@@ -251,17 +251,22 @@ export interface LiveRow {
   updated_by: string | null
 }
 
-/** What the home banner and the Live page show. A YouTube live set in the admin makes the site live with that video. */
+/**
+ * What the home banner and the Live page show. A live set in the admin makes the site live: on
+ * Facebook (which comes first, as on the site's players), or on YouTube with that video.
+ */
 export function rowToLiveStatus(row: LiveRow, nextProgram: ProgramSummary | null): LiveStatus {
   const status: LiveStatus = {
     isLive: false,
+    platform: null,
     youtubeUrl: row.youtube_channel_url,
     youtubeChannelId: row.youtube_channel_id,
     title: row.title || 'RBAC News Live',
     nextProgram,
     lastStreamUrl: row.last_stream_url,
   }
-  return row.youtube_url ? { ...status, isLive: true, youtubeUrl: row.youtube_url, title: row.youtube_title || status.title } : status
+  if (row.facebook_url) return { ...status, isLive: true, platform: 'facebook', title: row.facebook_title || status.title }
+  return row.youtube_url ? { ...status, isLive: true, platform: 'youtube', youtubeUrl: row.youtube_url, title: row.youtube_title || status.title } : status
 }
 
 /** The Facebook and YouTube lives set in the admin, in the shape of the admin's store. */

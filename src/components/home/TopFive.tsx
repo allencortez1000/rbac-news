@@ -5,13 +5,13 @@ import { ArrowButton } from '@/components/ui/ArrowButton'
 import type { ArticleSummary } from '@/lib/content/types'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 
-/** "5 things today": the desk's ranked list of the stories to know, as numbered rows. */
+/** A numbered list of stories, as rows: the home page's "Latest news". */
 export function TopFive({
   items,
   id = 'top-five-title',
-  title = '5 things today.',
-  label = 'Today',
-  intro = 'The five stories to know before the day gets going, picked by the RBAC News desk.',
+  title = 'Latest news',
+  label = 'Latest',
+  intro,
   href,
 }: {
   items: ArticleSummary[]
@@ -23,7 +23,7 @@ export function TopFive({
   href?: string
 }) {
   return (
-    <section aria-labelledby={id} className="bg-paper py-20 md:py-32">
+    <section aria-labelledby={id} className="bg-paper py-14 md:py-20">
       <div className="site-container">
         <SectionHeader
           id={id}
@@ -34,7 +34,7 @@ export function TopFive({
           moreLabel="All news"
           count={`${items.length} ${items.length === 1 ? 'story' : 'stories'}`}
         />
-        <ol className="mt-12 border border-rule md:mt-16">
+        <ol className="mt-10 border border-rule md:mt-12">
           {items.map((article, i) => (
             <Reveal key={article._id} as="li" index={i} className="border-b border-rule last:border-b-0">
               <article className="group relative grid grid-cols-[56px_1fr] md:min-h-[150px] md:grid-cols-[88px_1fr_1fr_auto]">

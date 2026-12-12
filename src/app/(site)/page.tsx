@@ -1,15 +1,16 @@
 import type { Metadata } from 'next'
 import { AdvertiseBand } from '@/components/home/AdvertiseBand'
-import { BigStory } from '@/components/home/BigStory'
 import { DocumentariesBand } from '@/components/home/DocumentariesBand'
-import { selectHomeStories } from '@/components/home/homeStories'
+import { selectHomeStories, selectTicker } from '@/components/home/homeStories'
 import { LiveBand } from '@/components/home/LiveBand'
 import { LiveHero } from '@/components/home/LiveHero'
 import { NewsletterBand } from '@/components/home/NewsletterBand'
 import { SectionShowcase } from '@/components/home/SectionShowcase'
+import { TodayStrip } from '@/components/home/TodayStrip'
 import { TopFive } from '@/components/home/TopFive'
 import { JsonLd } from '@/components/site/StructuredData'
 import { getArticleSummaries, getLiveStatus, getOnAir, getSiteSettings } from '@/lib/content'
+import { currentTime } from '@/lib/now'
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, absoluteUrl } from '@/lib/site'
 
 const OG_IMAGE = '/brand/og-default.png'
@@ -30,25 +31,41 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', title: SITE_TITLE, description: SITE_DESCRIPTION, images: [OG_IMAGE] },
 }
 
+/** Where past broadcasts are: the Facebook page first (RBAC streams there first), else YouTube. */
+function replaysOn(socials: { platform: string; url: string }[], youtubeChannel: string): { url: string; platform: 'facebook' | 'youtube' } | null {
+  const facebook = socials.find((s) => s.platform.toLowerCase() === 'facebook')?.url
+  if (facebook) return { url: facebook, platform: 'facebook' }
+  const youtube = socials.find((s) => s.platform.toLowerCase() === 'youtube')?.url || youtubeChannel
+  return youtube ? { url: youtube, platform: 'youtube' } : null
+}
+
 export default async function HomePage() {
   const [articles, live, { onAir, next }, site] = await Promise.all([getArticleSummaries(), getLiveStatus(), getOnAir(), getSiteSettings()])
-  const stories = selectHomeStories(articles)
-  const topStories = stories ? [stories.bigStory, ...stories.cells, ...stories.topFive] : []
+  const now = currentTime()
+  const stories = selectHomeStories(articles, now)
+  const topStories = stories ? stories.today.items : []
   return (
     <>
       <h1 className="sr-only">RBAC News: the latest stories</h1>
-      <LiveHero channelId={live.youtubeChannelId || null} youtubeUrl={live.youtubeUrl} ticker={site.ticker} />
-      {stories && <BigStory story={stories.bigStory} cells={stories.cells} />}
+      <LiveHero channelId={live.youtubeChannelId || null} ticker={selectTicker(articles, site.ticker?.labels)} />
+      {stories && <TodayStrip strip={stories.today} now={now} />}
       {/* The radio band appears once there is a programme on air or next. */}
       {(onAir || next) && (
-        <LiveBand live={live} onAir={onAir} next={next} thumbnail={(onAir ?? next)?.program.coverArt?.url ?? '/media/on-air.jpg'} text={site.promise} watchYouTube={false} />
+        <LiveBand
+          live={live}
+          onAir={onAir}
+          next={next}
+          thumbnail={(onAir ?? next)?.program.coverArt?.url ?? '/media/on-air.jpg'}
+          text={site.promise}
+          watchYouTube={false}
+          replays={replaysOn(site.socials, live.youtubeUrl)}
+        />
       )}
-      {stories && stories.topFive.length > 0 && <TopFive items={stories.topFive} />}
       {stories?.sections.map((block) => (
         <SectionShowcase key={block.section} {...block} />
       ))}
       {stories && stories.latest.length > 0 && (
-        <TopFive items={stories.latest} id="latest-title" title="Latest news." label="Latest" intro={site.promise} href="/news" />
+        <TopFive items={stories.latest} id="latest-title" title="Latest news" label="Latest" intro={site.promise} href="/news" />
       )}
       {stories && stories.documentaries.length > 0 && <DocumentariesBand items={stories.documentaries} />}
       <AdvertiseBand site={site} />
@@ -57,7 +74,7 @@ export default async function HomePage() {
         data={{
           '@context': 'https://schema.org',
           '@type': 'ItemList',
-          name: 'Top stories',
+          name: stories?.today.allToday ? '5 things today' : 'Top stories',
           itemListElement: topStories.map((article, i) => ({
             '@type': 'ListItem',
             position: i + 1,

@@ -14,8 +14,8 @@ export async function fetchYouTubeSetLive(): Promise<LiveFound | null | undefine
   try {
     const response = await fetch('/api/live-status', { cache: 'no-store' })
     if (!response.ok) return undefined
-    const status = (await response.json()) as { isLive?: boolean; title?: string; youtubeUrl?: string }
-    const videoId = status.isLive ? youtubeId(status.youtubeUrl) : null
+    const status = (await response.json()) as { isLive?: boolean; platform?: string | null; title?: string; youtubeUrl?: string }
+    const videoId = status.isLive && status.platform === 'youtube' ? youtubeId(status.youtubeUrl) : null
     return videoId ? { videoId, title: status.title || 'RBAC News Live', source: 'youtube' } : null
   } catch {
     return undefined

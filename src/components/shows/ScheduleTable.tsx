@@ -12,11 +12,13 @@ interface ScheduleTableProps {
   tone?: 'light' | 'dark'
   /** The moment whose day and slot are highlighted; now by default. */
   at?: Date
+  /** RBAC is live: only then is the slot of the moment marked on air (the head's review, R8). */
+  live?: boolean
   className?: string
 }
 
-/** The week's radio schedule: one column per day, today's column and the slot on air highlighted. */
-export function ScheduleTable({ programs, tone = 'light', at = currentTime(), className }: ScheduleTableProps) {
+/** The week's schedule: one column per day, today's column highlighted, and the slot on air while RBAC is live. */
+export function ScheduleTable({ programs, tone = 'light', at = currentTime(), live = false, className }: ScheduleTableProps) {
   const dark = tone === 'dark'
   const soft = dark ? 'text-night-soft' : 'text-ink-soft'
   const strong = dark ? 'text-white' : 'text-rbac-red-deep'
@@ -47,7 +49,7 @@ export function ScheduleTable({ programs, tone = 'light', at = currentTime(), cl
                 {slots.length ? (
                   <ul className={cx('divide-y', dark ? 'divide-night-rule' : 'divide-rule')}>
                     {slots.map(({ program, slot }) => {
-                      const current = day === today && slot.start <= time && time < slot.end
+                      const current = live && day === today && slot.start <= time && time < slot.end
                       return (
                         <li key={`${program.slug}-${slot.start}`} className="py-2.5" aria-current={current ? 'time' : undefined}>
                           <p className={cx('mono flex items-center gap-1.5 text-[12px]', current ? strong : soft)}>

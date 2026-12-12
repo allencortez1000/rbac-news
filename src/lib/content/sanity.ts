@@ -159,6 +159,7 @@ export const sanitySource: ContentSource = {
     const next = raw?.nextProgram ? programs.find((p) => p.slug === raw.nextProgram) : undefined
     const status: LiveStatus = {
       isLive: Boolean(raw?.isLive),
+      platform: raw?.isLive ? 'youtube' : null,
       youtubeUrl: raw?.youtubeUrl ?? '',
       youtubeChannelId: raw?.youtubeChannelId ?? '',
       title: raw?.title ?? 'RBAC News Live',

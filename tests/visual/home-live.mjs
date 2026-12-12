@@ -1,4 +1,5 @@
-// Checks the home page's banner: the picture, "Watch Live!" and the ticker off air; the stream by itself on air.
+// Checks the home page's banner: the picture and the ticker off air, with no "Watch Live!" (the head's review,
+// R8); the stream by itself on air.
 // "On air" points the embed at a channel that broadcasts around the clock, in the test browser only.
 import { chromium } from 'playwright-core'
 import path from 'node:path'
@@ -24,7 +25,7 @@ for (const onAir of [false, true]) {
     frameVisible: (() => { const f = el.querySelector('iframe'); return f ? getComputedStyle(f.parentElement).opacity === '1' && f.getBoundingClientRect().width > 300 : false })(),
     poster: Boolean(el.querySelector('img[src*="on-air"]')),
     button: [...el.querySelectorAll('a.btn-watch')].filter((a) => a.offsetParent !== null).length,
-    ticker: [...el.querySelectorAll('.ticker')].filter((t) => t.offsetParent !== null).reduce((n, t) => n + t.querySelectorAll('.ticker-item').length, 0),
+    ticker: [...el.querySelectorAll('.ticker')].filter((t) => t.offsetParent !== null).reduce((n, t) => n + t.querySelectorAll('a.ticker-item').length, 0),
     chip: el.querySelector('.chip')?.textContent?.trim() || null,
     headline: el.getAttribute('aria-label'),
   }))
@@ -35,7 +36,7 @@ for (const onAir of [false, true]) {
     note(state.chip === 'Live now', `on air: "Live now" and the broadcast title: ${state.headline}`)
   } else {
     note(state.poster && state.frames === 0, 'off air: the banner is shown and no player is left behind')
-    note(state.button === 1 && state.ticker === 8, `off air: one Watch Live! button and the ticker with its 4 items (twice, for the loop): ${state.button}, ${state.ticker}`)
+    note(state.button === 0 && state.ticker > 0 && state.ticker % 2 === 0, `off air: no Watch Live! button, and the ticker's stories (twice, for the loop): ${state.button}, ${state.ticker}`)
   }
   note(errors.length === 0, `${onAir ? 'on' : 'off'} air: no script errors ${errors.join(' ')}`)
   await page.close()

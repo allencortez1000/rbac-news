@@ -16,7 +16,7 @@ export default function StudioPage() {
     return (
       <main className="site-container min-h-screen py-20">
         <p className="kicker text-ink-soft">RBAC News admin</p>
-        <h1 className="headline mt-2 text-[44px] leading-[0.95] text-ink md:text-[72px]">The admin is at /admin.</h1>
+        <h1 className="headline mt-2 text-[44px] leading-[0.95] text-ink md:text-[72px]">The admin is at /admin</h1>
         <p className="mt-6 text-[17px]">
           <Link href="/admin" className="underline underline-offset-4">
             Go to the admin

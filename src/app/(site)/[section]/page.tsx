@@ -58,7 +58,7 @@ export default async function SectionPage({ params }: SectionPageProps) {
   return (
     <div className="pb-24">
       <div className="site-container pt-12 md:pt-20">
-        <SectionHeader as="h1" size={label.length > 8 ? 'xl-long' : 'xl'} label={`RBAC ${label}`} title={`${label}.`} intro={INTROS[section]} count={`${total} ${total === 1 ? 'story' : 'stories'}`} />
+        <SectionHeader as="h1" size={label.length > 8 ? 'xl-long' : 'xl'} label={`RBAC ${label}`} title={label} intro={INTROS[section]} count={`${total} ${total === 1 ? 'story' : 'stories'}`} />
         <div className="mt-12">
           <HouseAd />
         </div>
@@ -102,7 +102,7 @@ export default async function SectionPage({ params }: SectionPageProps) {
       )}
       <div className="site-container mt-20 grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-6">
         <div className="lg:col-span-8">
-          <h2 className="headline mb-8 text-[34px] leading-none text-ink md:text-[48px]">{`All ${section}.`}</h2>
+          <h2 className="headline mb-8 text-[34px] leading-none text-ink md:text-[48px]">{`All ${section}`}</h2>
           <SectionFeed section={section} initial={rest} total={total} tags={tags} skip={1} columns={2} />
         </div>
         <aside className="hidden lg:col-span-4 lg:block" aria-label="Sidebar">

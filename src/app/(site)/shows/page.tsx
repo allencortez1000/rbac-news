@@ -6,7 +6,7 @@ import { OnAirWidget } from '@/components/shows/OnAirWidget'
 import { RadioSeriesJsonLd } from '@/components/shows/RadioSeriesJsonLd'
 import { ScheduleTable } from '@/components/shows/ScheduleTable'
 import { ShowCard } from '@/components/shows/ShowCard'
-import { getOnAir, getProgramSummaries } from '@/lib/content'
+import { getLiveStatus, getOnAir, getProgramSummaries } from '@/lib/content'
 
 export async function generateMetadata(): Promise<Metadata> {
   const programs = byAiringOrder(await getProgramSummaries())
@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ShowsPage() {
-  const [programs, slots] = await Promise.all([getProgramSummaries(), getOnAir()])
+  const [programs, slots, live] = await Promise.all([getProgramSummaries(), getOnAir(), getLiveStatus()])
   const ordered = byAiringOrder(programs)
   const onAirSlug = slots.onAir?.program.slug
   if (!ordered.length) {
@@ -26,10 +26,12 @@ export default async function ShowsPage() {
       <div className="bg-night text-white" data-surface="night">
         <div className="site-container py-10 md:py-14">
           <h1 className="headline border-b border-night-rule pb-4 text-[56px] leading-[0.9] md:text-[120px]">Shows</h1>
-          <p className="lead-text mt-8 max-w-xl text-night-soft">The programme schedule has not been published yet. In the meantime, RBAC News streams live on YouTube.</p>
-          <a href="/live" className="btn-live mt-8">
-            Watch live
-          </a>
+          <p className="lead-text mt-8 max-w-xl text-night-soft">The programme schedule has not been published yet.</p>
+          {live.isLive && (
+            <a href="/live" className="btn-live mt-8">
+              Watch live
+            </a>
+          )}
         </div>
       </div>
     )
@@ -55,7 +57,7 @@ export default async function ShowsPage() {
             Weekly schedule
           </h2>
           <div className="mt-6">
-            <ScheduleTable programs={ordered} tone="dark" />
+            <ScheduleTable programs={ordered} tone="dark" live={live.isLive} />
           </div>
           <p className="meta mt-4 text-night-soft">All times Philippine Standard Time (Asia/Manila), as announced by each programme. Programmes not listed here have no published schedule.</p>
         </section>

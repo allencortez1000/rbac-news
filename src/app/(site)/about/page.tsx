@@ -28,7 +28,7 @@ export default function AboutPage() {
   return (
     <div>
       <header className="site-container pb-16 pt-12 md:pb-24 md:pt-20">
-        <SectionHeader as="h1" label="About RBAC" title="Get to know us." intro={first} />
+        <SectionHeader as="h1" label="About RBAC" title="Get to know us" intro={first} />
         <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
           {more.map((paragraph, index) => (
             <p key={paragraph} className={index === 0 ? 'lead-text text-ink-soft lg:col-span-4 lg:col-start-5' : 'lead-text text-ink-soft lg:col-span-4'}>
@@ -69,7 +69,7 @@ export default function AboutPage() {
 
       <section aria-labelledby="about-services" className="py-20 md:py-28">
         <div className="site-container">
-          <SectionHeader id="about-services" label="What we do" title="Core services." href="/advertise" moreLabel="Work with us" />
+          <SectionHeader id="about-services" label="What we do" title="Core services" href="/advertise" moreLabel="Work with us" />
         </div>
         <ul className="site-container mt-12 grid grid-cols-1 md:mt-16 md:grid-cols-3">
           {company.services.map((service, index) => (
@@ -93,7 +93,7 @@ export default function AboutPage() {
 
       <section aria-labelledby="about-coverage" className="bg-night py-20 text-white md:py-28" data-surface="night">
         <div className="site-container">
-          <SectionHeader id="about-coverage" tone="dark" label="Where we report" title="Coverage area." />
+          <SectionHeader id="about-coverage" tone="dark" label="Where we report" title="Coverage area" />
           <div className="mt-12 grid grid-cols-1 gap-6 md:mt-16 md:grid-cols-2">
             {[
               { label: 'Primary', places: company.coverage.primary },
@@ -116,7 +116,7 @@ export default function AboutPage() {
 
       <section aria-labelledby="about-values" className="py-20 md:py-28">
         <div className="site-container">
-          <SectionHeader id="about-values" label="What we stand for" title="Corporate values." />
+          <SectionHeader id="about-values" label="What we stand for" title="Corporate values" />
         </div>
         <ol className="site-container mt-12 grid grid-cols-2 border-l border-t border-rule md:mt-16 md:grid-cols-3 lg:grid-cols-6">
           {company.values.map((value, index) => (
@@ -130,7 +130,7 @@ export default function AboutPage() {
 
       <section aria-labelledby="about-people" className="bg-paper-raised py-20 md:py-28">
         <div className="site-container">
-          <SectionHeader id="about-people" label="Organizational structure" title="Our people." />
+          <SectionHeader id="about-people" label="Organizational structure" title="Our people" />
           <div className="mt-12 grid grid-cols-1 gap-x-6 gap-y-12 md:mt-16 md:grid-cols-2 lg:grid-cols-4">
             {company.organization.map((group) => (
               <div key={group.department} className="border-t-2 border-ink pt-4">
@@ -184,7 +184,7 @@ export default function AboutPage() {
 
       <section aria-labelledby="about-contact" className="bg-night py-20 text-white md:py-28" data-surface="night">
         <div className="site-container">
-          <SectionHeader id="about-contact" tone="dark" label="Contact" title="Reach us anytime." intro="Reach us anytime for questions or support." href="/contact" moreLabel="Message us" />
+          <SectionHeader id="about-contact" tone="dark" label="Contact" title="Reach us anytime" intro="Reach us anytime for questions or support." href="/contact" moreLabel="Message us" />
           <div className="mt-12 grid grid-cols-1 border-y border-night-rule md:grid-cols-2">
             {company.offices.map((office, index) => (
               <div key={office.name} className={index === 0 ? 'py-6 md:border-r md:border-night-rule md:pr-6' : 'border-t border-night-rule py-6 md:border-t-0 md:pl-6'}>

@@ -178,6 +178,7 @@ export function seedLiveStatus(programs: Program[]): LiveStatus {
   const next = programs.find((p) => p.slug === liveJson.nextProgram)
   return {
     isLive: liveJson.isLive,
+    platform: liveJson.isLive ? 'youtube' : null,
     youtubeUrl: liveJson.youtubeUrl,
     youtubeChannelId: liveJson.youtubeChannelId,
     title: liveJson.title,

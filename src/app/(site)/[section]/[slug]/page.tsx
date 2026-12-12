@@ -215,7 +215,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
       {related.length > 0 && (
         <section aria-labelledby="related-title" className="mt-24 bg-night py-20 text-white md:py-28" data-surface="night">
           <div className="site-container">
-            <SectionHeader id="related-title" title="Related stories." label="Keep reading" tone="dark" />
+            <SectionHeader id="related-title" title="Related stories" label="Keep reading" tone="dark" />
             <ul className="mt-12 grid grid-cols-1 border-l border-t border-night-rule md:grid-cols-3">
               {related.map((story) => (
                 <li key={story._id} className="border-b border-r border-night-rule p-5">

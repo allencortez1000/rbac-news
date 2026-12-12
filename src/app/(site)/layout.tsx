@@ -37,6 +37,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
     ? {
         state: onAir ? ('on' as const) : ('next' as const),
         title: slot.program.title,
+        // On air only while RBAC is live (see getOnAir), so then to the stream.
         href: onAir ? '/live' : `/shows/${slot.program.slug}`,
         cover: slot.program.coverArt?.url ?? null,
         when: onAir ? `${formatClock(slot.slot.start)}–${formatClock(slot.slot.end)}` : `${next ? dayWord(next.startsAt) : dayShort(slot.slot.day)} ${formatClock(slot.slot.start)}`,
@@ -56,12 +57,13 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
           <BreakingStrip article={breaking} />
           <SiteHeader
             megaMenu={megaMenu}
-            isLive={live.isLive}
+            livePlatform={live.platform}
             hasShows={programs.length > 0}
             status={status}
             contact={{ email: site.email, phone: site.phone, socials: site.socials }}
           />
           <SectionStrip
+            livePlatform={live.platform}
             items={[
               { label: 'Home', href: '/' },
               ...sections,

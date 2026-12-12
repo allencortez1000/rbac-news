@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { cx } from '@/lib/cx'
 import { SECTION_LABELS, type Section } from '@/lib/sections'
 import type { ArticleSummary } from '@/lib/content/types'
-import type { LiveFound } from '../live/liveStore'
+import { useLiveNow } from '../live/liveStore'
 import { StoryCard } from '../cards/StoryCard'
 import { EASE } from '../motion/ease'
 import { ArrowIcon } from '../ui/ArrowButton'
@@ -34,7 +34,8 @@ interface SiteHeaderProps {
   megaMenu: Record<Section, ArticleSummary[]>
   /** Shows is linked only once there are programmes. */
   hasShows: boolean
-  isLive: boolean
+  /** The live the newsroom set in the admin, if any (see useLiveNow). */
+  livePlatform: 'facebook' | 'youtube' | null
   /** The programme on air or next, by the schedule, for the status pill. */
   status?: HeaderStatus | null
   /** Email, phone and social accounts, for the phone menu. */
@@ -59,20 +60,13 @@ function SearchGlyph({ size = 20 }: { size?: number }) {
   )
 }
 
-export function SiteHeader({ megaMenu, isLive: liveInCms, hasShows, status, contact }: SiteHeaderProps) {
+export function SiteHeader({ megaMenu, livePlatform, hasShows, status, contact }: SiteHeaderProps) {
   // Every section is in the menu, as in the classic design; Shows once there are programmes.
   const nav = NAV.filter((item) => item.href !== '/shows' || hasShows)
-  // The home banner and the Live page report when they find RBAC live, on Facebook or YouTube; the live dot follows it.
-  const [detected, setDetected] = useState<'facebook' | 'youtube' | null>(null)
-  useEffect(() => {
-    const onLive = (event: Event) => {
-      const detail = (event as CustomEvent<LiveFound | false>).detail
-      setDetected(detail ? (detail.source === 'facebook' ? 'facebook' : 'youtube') : null)
-    }
-    window.addEventListener('rbac:live', onLive)
-    return () => window.removeEventListener('rbac:live', onLive)
-  }, [])
-  const isLive = liveInCms || Boolean(detected)
+  // Where RBAC is live now (set in the admin, or found by a player on this page). Every live mark
+  // follows it alone: off air there is no red dot, no Live pill and no Watch Live!.
+  const live = useLiveNow(livePlatform)
+  const isLive = Boolean(live)
   const pathname = usePathname()
   const [scrolled, setScrolled] = useState(false)
   const [showFull, setShowFull] = useState(true)
@@ -255,36 +249,40 @@ export function SiteHeader({ megaMenu, isLive: liveInCms, hasShows, status, cont
         </div>
 
         <div className="ml-auto flex items-center gap-1.5 pr-3 md:gap-3 md:pr-5 xl:ml-0">
-          {/* What is on air, or next; LIVE NOW while the YouTube channel is live. */}
-          {(detected || status) && (
+          {/* LIVE NOW while RBAC is live; otherwise the programme on the radio now, or next, by the schedule. */}
+          {(live || status) && (
             <Link
-              href={detected ? '/live' : status!.href}
+              href={live ? '/live' : status!.href}
               className="group hidden h-11 max-w-[300px] items-center gap-3 rounded-[3px] bg-night-raised py-1.5 pl-1.5 pr-3.5 transition-colors hover:bg-night-rule 2xl:flex"
             >
-              {!detected && status?.cover ? (
+              {live ? (
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[2px] bg-rbac-red">
+                  <span className="live-dot !bg-white" style={{ width: 8, height: 8 }} aria-hidden="true" />
+                </span>
+              ) : status?.cover ? (
                 <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-[2px] bg-night">
                   <Image src={status.cover} alt="" fill sizes="32px" className="object-cover" />
                 </span>
               ) : (
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[2px] bg-rbac-red">
-                  <span className="live-dot !bg-white" style={{ width: 8, height: 8 }} aria-hidden="true" />
-                </span>
+                <span className="h-8 w-8 shrink-0 rounded-[2px] bg-night" aria-hidden="true" />
               )}
               <span className="min-w-0 leading-tight">
                 <span className="kicker flex items-center gap-1.5 !text-[10px] text-night-soft">
-                  {detected || status?.state === 'on' ? <span className="live-dot" style={{ width: 6, height: 6 }} aria-hidden="true" /> : null}
-                  {detected ? `Live now on ${detected === 'facebook' ? 'Facebook' : 'YouTube'}` : status?.state === 'on' ? `On air · ${status.when}` : `Up next · ${status?.when}`}
+                  {live && <span className="live-dot" style={{ width: 6, height: 6 }} aria-hidden="true" />}
+                  {live ? `Live now on ${live === 'facebook' ? 'Facebook' : 'YouTube'}` : status?.state === 'on' ? `On air · ${status.when}` : `Up next · ${status?.when}`}
                 </span>
-                <span className="block truncate text-[14px] font-medium text-white group-hover:underline">{detected ? 'RBAC News Live' : status?.title}</span>
+                <span className="block truncate text-[14px] font-medium text-white group-hover:underline">{live ? 'RBAC News Live' : status?.title}</span>
               </span>
             </Link>
           )}
-          <Link href="/live" aria-label={isLive ? 'Watch live: on air now' : 'Watch live'} className="flex h-11 items-center lg:hidden">
-            <span className="inline-flex h-9 items-center gap-2 rounded-full border-2 border-rbac-red px-3 text-[14px] font-semibold text-white">
-              {isLive ? <span className="live-dot" style={{ width: 8, height: 8 }} aria-hidden="true" /> : <span className="h-2 w-2 rounded-full bg-rbac-red" aria-hidden="true" />}
-              Live
-            </span>
-          </Link>
+          {isLive && (
+            <Link href="/live" aria-label="Watch live: on air now" className="flex h-11 items-center lg:hidden">
+              <span className="inline-flex h-9 items-center gap-2 rounded-full border-2 border-rbac-red px-3 text-[14px] font-semibold text-white">
+                <span className="live-dot" style={{ width: 8, height: 8 }} aria-hidden="true" />
+                Live
+              </span>
+            </Link>
+          )}
           <button type="button" onClick={openSearch} aria-label="Search (Ctrl+K)" className="grid h-11 w-11 place-items-center text-white/85 transition-colors hover:text-white max-[359px]:hidden xl:hidden">
             <SearchGlyph />
           </button>
@@ -336,7 +334,7 @@ export function SiteHeader({ megaMenu, isLive: liveInCms, hasShows, status, cont
           >
             <div className="grid grid-cols-12">
               <div className="col-span-3 flex flex-col justify-between border-r border-night-rule px-6 py-8">
-                <p className="headline text-[56px] leading-[0.95] text-white">{SECTION_LABELS[openSection]}.</p>
+                <p className="headline text-[56px] leading-[0.95] text-white">{SECTION_LABELS[openSection]}</p>
                 <Link href={`/${openSection}`} className="btn-arrow btn-light mt-8 self-start">
                   <span>All {SECTION_LABELS[openSection].toLowerCase()}</span>
                   <span className="btn-arrow-box">
@@ -432,13 +430,16 @@ export function SiteHeader({ megaMenu, isLive: liveInCms, hasShows, status, cont
                   </m.li>
                 ))}
               </ul>
-              <div className="mt-8 border-t border-night-rule pt-6">
-                <Link href="/live" className="inline-flex min-h-12 items-center gap-2.5 rounded-full border-[3px] border-rbac-red px-6 text-[16px] font-semibold text-white">
-                  {isLive ? <span className="live-dot" style={{ width: 8, height: 8 }} aria-hidden="true" /> : <span className="h-2 w-2 rounded-full bg-rbac-red" aria-hidden="true" />}
-                  Watch Live!
-                </Link>
+              {(isLive || status) && (
+              <div className="mt-8 space-y-4 border-t border-night-rule pt-6">
+                {isLive && (
+                  <Link href="/live" className="flex w-fit min-h-12 items-center gap-2.5 rounded-full border-[3px] border-rbac-red px-6 text-[16px] font-semibold text-white">
+                    <span className="live-dot" style={{ width: 8, height: 8 }} aria-hidden="true" />
+                    Watch Live!
+                  </Link>
+                )}
                 {status && (
-                  <Link href={status.href} className="mt-4 flex items-center gap-3">
+                  <Link href={status.href} className="flex items-center gap-3">
                     {status.cover && (
                       <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-[2px] bg-night-raised">
                         <Image src={status.cover} alt="" fill sizes="40px" className="object-cover" />
@@ -451,6 +452,7 @@ export function SiteHeader({ megaMenu, isLive: liveInCms, hasShows, status, cont
                   </Link>
                 )}
               </div>
+              )}
               {contact && (
                 <div className="mt-8 border-t border-night-rule pt-6">
                   <p className="kicker text-night-soft">Contact</p>

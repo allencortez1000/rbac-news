@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test:visual": "node tests/visual/compare.mjs",
     "test:visual:report": "node tests/visual/compare.mjs --json=tests/visual/__diff__/results.json && node tests/visual/report.mjs",
-    "test": "node tests/sanity-queries.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/sanity-schema.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/sanity-import.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/facebook-live.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/admin.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/supabase.test.mjs",
+    "test": "node tests/sanity-queries.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/sanity-schema.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/sanity-import.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/facebook-live.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/admin.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/supabase.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/home.test.mjs",
     "admin:password": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/admin-password.mjs",
     "admin:user": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/admin-user.mjs",
     "sanity:import": "node scripts/sanity-import.mjs",

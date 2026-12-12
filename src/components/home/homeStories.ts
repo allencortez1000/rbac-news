@@ -1,5 +1,8 @@
 import { SECTIONS, type Section } from '@/lib/sections'
 import type { ArticleSummary } from '@/lib/content/types'
+import { selectToday, type TodayStrip } from './todayPicks'
+
+export { selectTicker, selectToday, type TickerStories, type TodayStrip } from './todayPicks'
 
 export interface SectionStories {
   section: Section
@@ -13,10 +16,10 @@ export interface SectionStories {
 }
 
 export interface HomeStories {
-  bigStory: ArticleSummary
-  /** The 02, 03 and 04 cells under the big story. */
-  cells: ArticleSummary[]
-  topFive: ArticleSummary[]
+  /** The strip under the banner. */
+  today: TodayStrip
+  /** The story marked The Big Story, newest first; it leads its section's block. */
+  bigStory: ArticleSummary | null
   sections: SectionStories[]
   documentaries: ArticleSummary[]
   /** The next stories not placed above, for the "Latest" list. */
@@ -25,32 +28,30 @@ export interface HomeStories {
 
 /**
  * Which story goes where on the home page, from the newest-first summaries and their flags:
- * - The big story is the newest story marked "featured" (the Studio's "Eligible for The Big Story").
- * - The three cells under it are the newest of the others, whatever their flags.
- * - "5 things today" is the stories marked "top5", newest first.
- * - Each section block leads with its newest story that is not already in that top band, then
- *   lists the section's other stories in order: two under the lead, two as cards.
+ * - The strip under the banner is "5 things today" (see selectToday).
+ * - The Big Story is the newest story marked "featured"; it leads its section's block.
+ * - Each other section block leads with its newest story not already in the strip, then lists
+ *   the section's other stories in order: two under the lead, two as cards.
  * - The rail holds every story marked "documentary".
  */
-export function selectHomeStories(articles: ArticleSummary[]): HomeStories | null {
+export function selectHomeStories(articles: ArticleSummary[], now: Date): HomeStories | null {
   if (!articles.length) return null
-  const bigStory = articles.find((a) => a.featured) ?? articles[0]
-  const cells = articles.filter((a) => a._id !== bigStory._id).slice(0, 3)
-  const topBand = new Set([bigStory, ...cells].map((a) => a._id))
+  const bigStory = articles.find((a) => a.featured) ?? null
+  const today = selectToday(articles, now, bigStory?._id ?? null)
+  const inStrip = new Set(today.items.map((a) => a._id))
   const sections = SECTIONS.flatMap((section): SectionStories[] => {
     const stories = articles.filter((a) => a.section === section)
-    const lead = stories.find((a) => !topBand.has(a._id)) ?? stories[0]
+    const lead = (bigStory?.section === section ? bigStory : null) ?? stories.find((a) => !inStrip.has(a._id)) ?? stories[0]
     if (!lead) return []
-    const rest = stories.filter((a) => a._id !== lead._id && !topBand.has(a._id))
+    const rest = stories.filter((a) => a._id !== lead._id && !inStrip.has(a._id))
     return [{ section, lead, list: rest.slice(0, 2), grid: rest.slice(2, 4), total: stories.length }]
   })
-  const placed = new Set([...topBand, ...sections.flatMap((s) => [s.lead, ...s.list, ...s.grid].map((a) => a._id))])
+  const placed = new Set([...inStrip, ...sections.flatMap((s) => [s.lead, ...s.list, ...s.grid].map((a) => a._id))])
   return {
-    latest: articles.filter((a) => !placed.has(a._id)).slice(0, 5),
+    today,
     bigStory,
-    cells,
-    topFive: articles.filter((a) => a.top5).slice(0, 5),
     sections,
+    latest: articles.filter((a) => !placed.has(a._id)).slice(0, 5),
     documentaries: articles.filter((a) => a.documentary),
   }
 }

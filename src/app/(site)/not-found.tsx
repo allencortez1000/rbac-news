@@ -25,7 +25,7 @@ export default async function NotFound() {
   return (
     <div className="site-container py-16 md:py-24">
       <p className="kicker marker text-ink">404</p>
-      <h1 className="headline mt-3 text-[48px] leading-[0.95] text-ink md:text-[96px]">This page is off air.</h1>
+      <h1 className="headline mt-3 text-[48px] leading-[0.95] text-ink md:text-[96px]">This page is off air</h1>
       <p className="dek mt-5 max-w-lg">The link may be old, or the story may have moved. Try the search, or start with the latest stories below.</p>
       <div className="mt-8 flex flex-wrap gap-3">
         <ArrowButton href="/" variant="dark">

@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef } from 'react'
+import { useLiveNow } from '@/components/live/liveStore'
 import { cx } from '@/lib/cx'
 
 export interface StripItem {
@@ -12,9 +13,11 @@ export interface StripItem {
 
 /**
  * The sections, one tap away on a phone or tablet: a strip under the masthead that scrolls sideways,
- * the current section marked in red. It is not sticky, so only the 56px bar stays on screen.
+ * the current section marked in red. It is not sticky, so only the 56px bar stays on screen. Live
+ * has a red dot only while RBAC is live (livePlatform: the live set in the admin; see useLiveNow).
  */
-export function SectionStrip({ items }: { items: StripItem[] }) {
+export function SectionStrip({ items, livePlatform }: { items: StripItem[]; livePlatform: 'facebook' | 'youtube' | null }) {
+  const isLive = Boolean(useLiveNow(livePlatform))
   const pathname = usePathname()
   const list = useRef<HTMLUListElement>(null)
   const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`))
@@ -41,8 +44,9 @@ export function SectionStrip({ items }: { items: StripItem[] }) {
                   active ? 'text-white after:block' : 'text-white/70 after:hidden hover:text-white',
                 )}
               >
-                {item.href === '/live' && <span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-rbac-red" aria-hidden="true" />}
+                {item.href === '/live' && isLive && <span className="live-dot mr-1.5" style={{ width: 6, height: 6 }} aria-hidden="true" />}
                 {item.label}
+                {item.href === '/live' && isLive && <span className="sr-only"> (on air now)</span>}
               </Link>
             </li>
           )

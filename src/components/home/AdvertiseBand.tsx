@@ -6,11 +6,11 @@ import type { SiteSettings } from '@/lib/content/types'
 /** The call to advertisers: the company's services, in its own words from the official site. */
 export function AdvertiseBand({ site }: { site: SiteSettings }) {
   return (
-    <section aria-labelledby="advertise-band-title" className="bg-paper py-20 md:py-32">
+    <section aria-labelledby="advertise-band-title" className="bg-paper py-14 md:py-20">
       <div className="site-container text-center">
         <p className="kicker text-ink-soft">{'// Advertise with RBAC'}</p>
         <h2 id="advertise-band-title" className="headline mx-auto mt-5 max-w-4xl text-[40px] leading-[0.98] text-ink md:text-[64px]">
-          Our services.
+          Our services
         </h2>
         <p className="lead-text mx-auto mt-6 max-w-xl text-ink-soft">{site.promise}</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">

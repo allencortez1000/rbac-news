@@ -23,6 +23,7 @@ import {
   type Placement,
   type Status,
 } from '@/lib/admin/storyList'
+import { manilaDayOf } from '@/lib/admin/stories'
 import { cx } from '@/lib/cx'
 import { formatDate, formatTime, relativeTime } from '@/lib/dates'
 import { currentTime } from '@/lib/now'
@@ -126,32 +127,43 @@ function savedLine(story: AdminStory, now: Date): string {
 interface Tile {
   key: Placement
   count: number
+  /** What the count is of: "on the site" unless said. */
+  unit?: string
   note: string
 }
 
 /** The home page's places, as the stories on the site fill them (see src/components/home/homeStories.ts). */
-function placementTiles(all: AdminStory[]): Tile[] {
+function placementTiles(all: AdminStory[], now: Date): Tile[] {
   const onSite = sortStories(
     all.filter((s) => s.published),
     'newest',
   )
   const ticked = (key: Placement) => onSite.filter((s) => s.article[key])
-  const [big, five, breaking, documentaries] = [ticked('featured'), ticked('top5'), ticked('breaking'), ticked('documentary')]
+  const [big, breaking, documentaries] = [ticked('featured'), ticked('breaking'), ticked('documentary')]
+  // "5 things today" counts today's picks alone: the strip shows no other (see selectToday).
+  const today = manilaDayOf(now.toISOString())
+  const five = ticked('top5').filter((s) => manilaDayOf(s.article.publishedAt) === today)
   return [
     {
       key: 'featured',
       count: big.length,
-      note: big[0] ? `Leads the home page: “${big[0].article.title}”` : 'None ticked: the newest story leads the home page.',
+      note: big[0] ? `Leads its section on the home page: “${big[0].article.title}”` : 'None ticked: each section leads with its newest story.',
     },
     {
       key: 'top5',
       count: five.length,
-      note: five.length === 0 ? 'None ticked: the list is not on the home page.' : five.length > 5 ? 'The newest 5 are listed on the home page.' : 'Listed on the home page, under the top stories.',
+      unit: 'picked today',
+      note:
+        five.length === 0
+          ? 'None picked today: today’s newest stories fill the strip under the banner.'
+          : five.length >= 5
+            ? 'The strip under the banner is full: 5 picked today.'
+            : `In the strip under the banner; today’s newest fill the other ${5 - five.length}.`,
     },
     {
       key: 'breaking',
       count: breaking.length,
-      note: breaking[0] ? `In the red strip of every page: “${breaking[0].article.title}”` : 'None ticked: no red strip.',
+      note: breaking[0] ? `In the red strip of every page and the home page’s ticker: “${breaking[0].article.title}”` : 'None ticked: no red strip; the ticker shows the latest stories.',
     },
     {
       key: 'documentary',
@@ -377,7 +389,7 @@ export default async function StoriesPage({ searchParams }: StoriesPageProps) {
   const find = (id?: string) => (id ? all.find((s) => s.article._id === id) : undefined)
   const savedStory = find(params.saved)
   const actedOn = params.did === 'hid' || params.did === 'showed' ? find(params.story) : undefined
-  const tiles = placementTiles(all)
+  const tiles = placementTiles(all, currentTime())
   const hiddenTotal = all.filter((s) => !s.published).length
   const dateSort = query.sort === 'newest' ? 'down' : query.sort === 'oldest' ? 'up' : null
   const clearAll = listHref(EVERY_STORY, { sort: query.sort }, { per })
@@ -483,7 +495,7 @@ export default async function StoriesPage({ searchParams }: StoriesPageProps) {
                   </span>
                   <span className="mt-3 flex items-baseline gap-2">
                     <span className={cx('text-[30px] font-medium leading-none tabular-nums', tile.count === 0 && 'text-ink-soft')}>{tile.count}</span>
-                    <span className="text-[14px] text-ink-soft">on the site</span>
+                    <span className="text-[14px] text-ink-soft">{tile.unit ?? 'on the site'}</span>
                   </span>
                   <span className="mt-2 line-clamp-2 text-[13.5px] leading-snug text-ink-soft">{tile.note}</span>
                 </Link>

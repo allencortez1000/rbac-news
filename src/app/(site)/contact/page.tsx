@@ -25,7 +25,7 @@ export default async function ContactPage() {
           as="h1"
           size="xl"
           label="Contact"
-          title="Talk to the newsroom."
+          title="Talk to the newsroom"
           intro={site.contactLine}
         />
       </header>
@@ -84,7 +84,7 @@ export default async function ContactPage() {
           id="contact-form-title"
           kind="contact"
           label="Send a message"
-          title="Got a story? Talk to RBAC."
+          title="Got a story? Talk to RBAC"
           intro={site.contactLine}
         />
       </div>

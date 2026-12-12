@@ -40,7 +40,8 @@ export const metadata: Metadata = {
 export default async function LivePage() {
   const [live, { onAir, next }, programs, articles, site] = await Promise.all([getLiveStatus(), getOnAir(), getProgramSummaries(), getAllArticles(), getSiteSettings()])
   const liveStory = articles.find((a) => a.type === 'liveblog')
-  const videoId = live.isLive ? youtubeId(live.youtubeUrl) : null
+  // A YouTube live set in the admin plays at once; a Facebook one is found by the stage itself.
+  const videoId = live.platform === 'youtube' ? youtubeId(live.youtubeUrl) : null
   const channelId = live.youtubeChannelId || null
   const hasAside = Boolean(onAir || next || liveStory)
 
@@ -50,7 +51,7 @@ export default async function LivePage() {
         channelId={channelId}
         youtubeUrl={live.youtubeUrl}
         text={site.promise}
-        forced={live.isLive ? { videoId, title: live.title || 'RBAC News Live' } : null}
+        forced={videoId ? { videoId, title: live.title || 'RBAC News Live' } : null}
         aside={
           hasAside ? (
             <aside aria-label="On air and live updates">
@@ -84,7 +85,7 @@ export default async function LivePage() {
               </Link>
             </div>
             <div className="mt-6">
-              <ScheduleTable programs={programs} tone="dark" />
+              <ScheduleTable programs={programs} tone="dark" live={live.isLive} />
             </div>
             <p className="meta mt-4 text-night-soft">All times Philippine Standard Time (Asia/Manila), as announced by each programme.</p>
           </section>

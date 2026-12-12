@@ -52,11 +52,11 @@ export function SectionShowcase({
   const rule = dark ? 'border-night-rule' : 'border-rule'
   const image = lead.heroImage
   return (
-    <section aria-labelledby={`home-${section}`} className={cx('py-20 md:py-32', dark ? 'bg-night text-white' : 'bg-paper text-ink')} data-surface={dark ? 'night' : undefined}>
+    <section aria-labelledby={`home-${section}`} className={cx('py-14 md:py-20', dark ? 'bg-night text-white' : 'bg-paper text-ink')} data-surface={dark ? 'night' : undefined}>
       <div className="site-container">
-        <SectionHeader id={`home-${section}`} title={`${SECTION_LABELS[section]}.`} label={label} intro={intro} tone={tone} />
+        <SectionHeader id={`home-${section}`} title={SECTION_LABELS[section]} label={label} intro={intro} tone={tone} />
       </div>
-      <div className="mt-12 md:mt-16">
+      <div className="mt-10 md:mt-12">
         <div className="relative">
           <Link href={storyHref(lead)} prefetch={false} className="group relative block" tabIndex={-1} aria-hidden="true">
             <div className="media-zoom relative aspect-[4/3] w-full overflow-hidden bg-night md:aspect-[16/9] lg:aspect-auto lg:h-[720px]">

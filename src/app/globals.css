@@ -643,6 +643,14 @@ html.preloader-out #preloader {
   box-shadow: 0 0 12px #ffc800e6;
 }
 
+/* No story is marked Breaking: the newest headlines, under a white label that does not pulse. */
+.ticker-label.is-latest {
+  color: #000;
+  background: #fff;
+  box-shadow: none;
+  animation: none;
+}
+
 .ticker-window {
   flex: 1;
   min-width: 0;
@@ -655,6 +663,9 @@ html.preloader-out #preloader {
   width: max-content;
   animation: marquee 20s linear infinite;
   display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .ticker-track.is-fast {
@@ -673,6 +684,12 @@ html.preloader-out #preloader {
   padding: 0 30px;
   font-family: Arial, sans-serif;
   font-size: 15px;
+  display: block;
+}
+
+.ticker-item:hover, .ticker-item:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 @keyframes ticker-sweep {
@@ -696,8 +713,18 @@ html.preloader-out #preloader {
   .ticker-item { font-size: 14px; }
 }
 
+/* Standing still: one row, each item once (the loop's copy hidden), to scroll by hand; only the
+   right edge fades, where more items wait. */
 @media (prefers-reduced-motion: reduce) {
-  .ticker-track { width: auto; flex-wrap: wrap; animation: none; }
+  .ticker-window {
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, #000 90%, transparent);
+    mask-image: linear-gradient(to right, #000 90%, transparent);
+  }
+  .ticker-window::-webkit-scrollbar { display: none; }
+  .ticker-track { animation: none; }
+  .ticker-entry.is-copy { display: none; }
   .ticker:before, .ticker-label { animation: none; }
 }
 

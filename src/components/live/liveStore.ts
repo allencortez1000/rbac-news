@@ -1,6 +1,6 @@
 'use client'
 
-import { useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 
 /**
  * Who is playing the live stream right now, so that only one player plays at a time:
@@ -25,6 +25,23 @@ let announced: LiveFound | null = null
 
 /** The broadcast a player on this page last found, if it has not ended since. */
 export const currentLive = (): LiveFound | null => announced
+
+/**
+ * Where RBAC is live now, or null: the one thing every live mark follows (the red dots, "Live
+ * now", Watch Live!). A broadcast a player on this page found comes first; otherwise the live the
+ * newsroom set in the admin, as the server read it (setByHand).
+ */
+export function useLiveNow(setByHand: 'facebook' | 'youtube' | null): 'facebook' | 'youtube' | null {
+  const [found, setFound] = useState<'facebook' | 'youtube' | null>(null)
+  useEffect(() => {
+    const where = (live: LiveFound | null) => (live ? (live.source === 'facebook' ? 'facebook' : 'youtube') : null)
+    setFound(where(currentLive()))
+    const onLive = (event: Event) => setFound(where((event as CustomEvent<LiveFound | false>).detail || null))
+    window.addEventListener('rbac:live', onLive)
+    return () => window.removeEventListener('rbac:live', onLive)
+  }, [])
+  return found ?? setByHand
+}
 
 /** Tells the masthead and the mini player that a broadcast was found (or has ended), and remembers it for the visit. */
 export function announceLive(found: LiveFound | false) {

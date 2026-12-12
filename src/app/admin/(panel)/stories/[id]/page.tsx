@@ -3,9 +3,10 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { requireAdmin } from '@/lib/admin/session'
 import { listStories } from '@/lib/admin/data'
-import { storyFormValues } from '@/lib/admin/stories'
+import { fiveToday, storyFormValues } from '@/lib/admin/stories'
 import { getAuthors } from '@/lib/content'
 import { formatDateTime } from '@/lib/dates'
+import { currentTime } from '@/lib/now'
 import { DeleteStory } from '../DeleteStory'
 import { StoryForm } from '../StoryForm'
 
@@ -14,7 +15,8 @@ export const metadata: Metadata = { title: 'Edit story' }
 export default async function EditStoryPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin()
   const { id } = await params
-  const story = (await listStories()).find((s) => s.article._id === decodeURIComponent(id))
+  const stories = await listStories()
+  const story = stories.find((s) => s.article._id === decodeURIComponent(id))
   if (!story) notFound()
   const authors = await getAuthors()
   const a = story.article
@@ -32,7 +34,7 @@ export default async function EditStoryPage({ params }: { params: Promise<{ id: 
           </a>
         )}
       </p>
-      <StoryForm values={storyFormValues(story, authors)} authors={authors.map(({ slug, name }) => ({ slug, name }))} />
+      <StoryForm values={storyFormValues(story, authors)} authors={authors.map(({ slug, name }) => ({ slug, name }))} fiveToday={fiveToday(stories, a._id, currentTime())} />
       <DeleteStory id={a._id} title={a.title} builtIn={story.origin !== 'new'} />
     </>
   )

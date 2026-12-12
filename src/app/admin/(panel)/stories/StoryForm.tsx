@@ -13,6 +13,8 @@ import { errorClass, fieldClass, hintClass, labelClass, panelClass } from '../..
 interface StoryFormProps {
   values: StoryFormValues
   authors: { slug: string; name: string }[]
+  /** Today's Manila date ("2026-12-12") and how many other stories on the site are picked for "5 things today" today. */
+  fiveToday: { today: string; others: number }
 }
 
 function Field({ id, label, hint, children }: { id: string; label: string; hint?: ReactNode; children: ReactNode }) {
@@ -27,21 +29,54 @@ function Field({ id, label, hint, children }: { id: string; label: string; hint?
   )
 }
 
-function Check({ name, label, hint, defaultChecked }: { name: string; label: string; hint?: string; defaultChecked: boolean }) {
+interface CheckProps {
+  name: string
+  label: string
+  /** One line saying where the story will appear (the head's review, R12). */
+  hint: string
+  defaultChecked?: boolean
+  /** Given with onChange, the box follows the form's own state. */
+  checked?: boolean
+  onChange?: (checked: boolean) => void
+  disabled?: boolean
+}
+
+function Check({ name, label, hint, defaultChecked, checked, onChange, disabled }: CheckProps) {
   return (
-    <label className="flex cursor-pointer items-start gap-3">
-      <input type="checkbox" name={name} defaultChecked={defaultChecked} className="mt-1 size-4 shrink-0 accent-[var(--color-rbac-red)]" />
+    <label className={cx('flex items-start gap-3', disabled ? 'cursor-not-allowed' : 'cursor-pointer')}>
+      <input
+        id={name}
+        type="checkbox"
+        name={name}
+        {...(checked === undefined ? { defaultChecked } : { checked, onChange: (event) => onChange?.(event.target.checked) })}
+        disabled={disabled}
+        aria-describedby={`${name}-hint`}
+        className="mt-1 size-4 shrink-0 accent-[var(--color-rbac-red)] disabled:opacity-50"
+      />
       <span>
-        <span className="block text-[15.5px] leading-snug">{label}</span>
-        {hint && <span className="block text-[13.5px] leading-snug text-ink-soft">{hint}</span>}
+        <span className={cx('block text-[15.5px] leading-snug', disabled && 'text-ink-soft')}>{label}</span>
+        <span id={`${name}-hint`} className="block text-[13.5px] leading-snug text-ink-soft">
+          {hint}
+        </span>
       </span>
     </label>
   )
 }
 
-export function StoryForm({ values, authors }: StoryFormProps) {
+/** The "5 things today" box: open only to a story dated today (Manila time), while fewer than 5 are picked. */
+function fiveTodayState(date: string, ticked: boolean, { today, others }: StoryFormProps['fiveToday']): { disabled: boolean; hint: string } {
+  if (date.slice(0, 10) !== today) return { disabled: true, hint: 'Only for a story dated today (Manila time): the strip under the home page’s banner shows today’s stories alone.' }
+  if (others >= 5) return { disabled: true, hint: 'Already 5 picked today: untick one of them to pick this one.' }
+  return { disabled: false, hint: `The numbered strip under the home page’s banner, today’s stories only. ${others + (ticked ? 1 : 0)} of 5 picked today.` }
+}
+
+export function StoryForm({ values, authors, fiveToday }: StoryFormProps) {
   const [state, dispatch, pending] = useActionState(saveStory, null)
   const [preview, setPreview] = useState<string | null>(null)
+  // The date as typed, and the "5 things today" tick, which only a story dated today can have.
+  const [date, setDate] = useState(values.publishedAt)
+  const [top5, setTop5] = useState(values.top5)
+  const five = fiveTodayState(date, top5, fiveToday)
 
   // Send the form ourselves: a form given an action directly is emptied after each try, which would lose the text on an error.
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -113,7 +148,7 @@ export function StoryForm({ values, authors }: StoryFormProps) {
           <div className={cx(panelClass, 'space-y-5')}>
             <Check name="published" label="Show on the site" hint="Unticked: the story is kept here, hidden from visitors." defaultChecked={values.published} />
             <Field id="publishedAt" label="Date and time (Manila) *">
-              <input id="publishedAt" name="publishedAt" type="datetime-local" required defaultValue={values.publishedAt} className={cx(fieldClass, 'h-11')} />
+              <input id="publishedAt" name="publishedAt" type="datetime-local" required defaultValue={values.publishedAt} onChange={(event) => setDate(event.target.value)} className={cx(fieldClass, 'h-11')} />
             </Field>
             {save}
           </div>
@@ -186,9 +221,9 @@ export function StoryForm({ values, authors }: StoryFormProps) {
 
           <div className={cx(panelClass, 'space-y-4')}>
             <p className="kicker text-ink">Placement</p>
-            <Check name="breaking" label="Breaking" hint="The red strip at the top of every page." defaultChecked={values.breaking} />
-            <Check name="featured" label="The Big Story" hint="The large story on the home page." defaultChecked={values.featured} />
-            <Check name="top5" label="5 things today" hint="Its own numbered list on the home page, under the top stories (the newest 5 ticked)." defaultChecked={values.top5} />
+            <Check name="breaking" label="Breaking" hint="The red strip at the top of every page, and the ticker on the home page’s banner." defaultChecked={values.breaking} />
+            <Check name="featured" label="The Big Story" hint="Leads its section on the home page, in large (the newest ticked)." defaultChecked={values.featured} />
+            <Check name="top5" label="5 things today" hint={five.hint} checked={top5 && !five.disabled} onChange={setTop5} disabled={five.disabled} />
             <Check name="documentary" label="Documentary" hint="The Documentaries band on the home page." defaultChecked={values.documentary} />
           </div>
         </aside>

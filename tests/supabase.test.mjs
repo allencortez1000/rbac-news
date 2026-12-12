@@ -170,11 +170,17 @@ await check('a programme reads back with its host and its episodes newest first'
 await check('the live settings read back as the built-in ones, and a YouTube live set in the admin puts the site live', async () => {
   const live = await seed('live.json')
   const row = { ...built.live_settings[0], facebook_url: null, facebook_title: null, youtube_url: null, youtube_title: null, updated_at: null, updated_by: null }
-  assert.deepEqual(rows.rowToLiveStatus(row, null), { ...live, nextProgram: null })
+  assert.deepEqual(rows.rowToLiveStatus(row, null), { ...live, platform: null, nextProgram: null })
   const onAir = rows.rowToLiveStatus({ ...row, youtube_url: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', youtube_title: 'Morning news' }, null)
   assert.equal(onAir.isLive, true)
+  assert.equal(onAir.platform, 'youtube')
   assert.equal(onAir.youtubeUrl, 'https://www.youtube.com/watch?v=aqz-KE-bpKQ')
   assert.equal(onAir.title, 'Morning news')
+  // Facebook comes first, and the channel link stays the channel's.
+  const both = rows.rowToLiveStatus({ ...row, facebook_url: 'https://www.facebook.com/rbacnews/videos/123/', facebook_title: 'Ratsada 24', youtube_url: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ' }, null)
+  assert.equal(both.platform, 'facebook')
+  assert.equal(both.title, 'Ratsada 24')
+  assert.equal(both.youtubeUrl, row.youtube_channel_url)
   assert.deepEqual(rows.rowToAdminLive({ ...row, facebook_url: 'https://www.facebook.com/rbacnews/videos/123/', facebook_title: '' }), {
     live: { facebookUrl: 'https://www.facebook.com/rbacnews/videos/123/', facebookTitle: '' },
     youtube: null,

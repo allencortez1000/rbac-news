@@ -25,6 +25,8 @@ interface LiveBandProps {
   text: string
   /** Watch the YouTube channel and play the stream here when it is live. Off where the page already does (the home banner). */
   watchYouTube?: boolean
+  /** Where past broadcasts are, for "Watch replays" while nothing is live. Default: the YouTube channel. */
+  replays?: { url: string; platform: 'facebook' | 'youtube' } | null
   /** Refresh the live state from /api/live-status every 10 seconds. */
   poll?: boolean
 }
@@ -49,8 +51,15 @@ function useCountdown(startsAt: string | undefined): string {
   return text
 }
 
-/** The home page's night band: the YouTube stream on the left, the radio program on air (or next) on the right. */
-export function LiveBand({ live: initialLive, onAir, next, thumbnail, text, watchYouTube = true, poll = true }: LiveBandProps) {
+const PLATFORM = { facebook: 'Facebook', youtube: 'YouTube' } as const
+
+/**
+ * The home page's night band. Left, the live slot: while RBAC is live, the way to the stream (with
+ * the LIVE badge); otherwise "Watch replays", with no badge. Right, the programme on the schedule
+ * now, or next. Only the live status (set in the admin, polled every 10 seconds) turns on a live
+ * mark here, never the schedule (the head's review, R8).
+ */
+export function LiveBand({ live: initialLive, onAir, next, thumbnail, text, watchYouTube = true, replays, poll = true }: LiveBandProps) {
   const sectionRef = useRef<HTMLElement>(null)
   const [live, setLive] = useState(initialLive)
   const countdown = useCountdown(next?.startsAt)
@@ -76,55 +85,82 @@ export function LiveBand({ live: initialLive, onAir, next, thumbnail, text, watc
 
   const program = onAir?.program ?? next?.program ?? null
   const slot = onAir?.slot ?? next?.slot ?? null
+  const liveNow = live.isLive || Boolean(detected)
+  const livePlatform = live.platform ?? 'youtube'
+  // The programme's slot is now and RBAC is live: then, and only then, it is on air.
+  const onAirLive = Boolean(onAir) && liveNow
+  const replay = replays ?? { url: live.youtubeUrl, platform: 'youtube' as const }
+  const slotPicture = thumbnail ? (
+    <Image src={thumbnail} alt="" fill sizes="(min-width: 1280px) 800px, 100vw" className="object-cover opacity-80" />
+  ) : (
+    <Illustration name="broadcast" size={140} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />
+  )
+  const playMark = (
+    <span className="absolute bottom-0 right-0 grid h-14 w-14 place-items-center bg-rbac-red text-white transition-colors duration-300 group-hover:bg-rbac-red-deep">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" className="translate-x-0.5">
+        <path d="M7 4.5v15l12-7.5z" fill="currentColor" />
+      </svg>
+    </span>
+  )
 
   return (
-    <section ref={sectionRef} aria-labelledby="live-band-title" className="bg-night py-20 text-white md:py-32" data-surface="night">
+    <section ref={sectionRef} aria-labelledby="live-band-title" className="bg-night py-14 text-white md:py-20" data-surface="night">
       <div className="site-container">
         <SectionHeader
           id="live-band-title"
-          title={live.isLive ? 'On air now.' : 'Live & on air.'}
+          title={liveNow ? 'On air now' : 'Live & on air'}
           label="RBAC Live"
           tone="dark"
           intro={text}
         />
       </div>
-      <div className="mt-12 grid grid-cols-1 border-y border-night-rule md:mt-16 lg:grid-cols-12">
+      <div className="mt-10 grid grid-cols-1 border-y border-night-rule md:mt-12 lg:grid-cols-12">
         <div className="lg:col-span-7 lg:border-r lg:border-night-rule">
           <div className="group p-5 md:p-6">
-            {/* When the channel goes live on YouTube the stream plays right here, muted; until then, the picture. */}
+            {/* A YouTube live the channel check finds plays right here, muted (where the band watches the channel). */}
             <div className="media-zoom relative aspect-video overflow-hidden bg-night-raised">
               <div ref={holder} className={cx('absolute inset-0', !detected && 'pointer-events-none opacity-0')} />
-              {!detected && (
-                <Link href="/live" className="absolute inset-0 block" onClick={() => trackEvent('outbound_live', { state: live.isLive ? 'live' : 'offline' })} aria-label="Watch RBAC News live">
-                  {thumbnail ? (
-                    <Image src={thumbnail} alt="" fill sizes="(min-width: 1280px) 800px, 100vw" className="object-cover opacity-80" />
-                  ) : (
-                    <Illustration name="broadcast" size={140} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />
-                  )}
-                  <span className="absolute left-0 top-0 flex items-center gap-2 bg-night px-3 py-2">
-                    <span className="kicker text-night-soft">Watch on the Live page</span>
-                  </span>
-                  <span className="absolute bottom-0 right-0 grid h-14 w-14 place-items-center bg-rbac-red text-white transition-colors duration-300 group-hover:bg-rbac-red-deep">
-                    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" className="translate-x-0.5">
-                      <path d="M7 4.5v15l12-7.5z" fill="currentColor" />
-                    </svg>
-                  </span>
-                </Link>
-              )}
-              {detected && (
+              {detected ? (
                 <span className="chip pointer-events-none absolute left-3 top-3">
                   <span className="live-dot" aria-hidden="true" />
                   Live now
                 </span>
+              ) : liveNow ? (
+                <Link href="/live" className="absolute inset-0 block" onClick={() => trackEvent('outbound_live', { state: 'live' })} aria-label={`Watch RBAC News live on ${PLATFORM[livePlatform]}`}>
+                  {slotPicture}
+                  <span className="chip absolute left-3 top-3">
+                    <span className="live-dot" aria-hidden="true" />
+                    Live now on {PLATFORM[livePlatform]}
+                  </span>
+                  {playMark}
+                </Link>
+              ) : (
+                <a href={replay.url} target="_blank" rel="noopener noreferrer" className="absolute inset-0 block" onClick={() => trackEvent('outbound_replays', { platform: replay.platform })} aria-label={`Watch replays on ${PLATFORM[replay.platform]} (opens in a new tab)`}>
+                  {slotPicture}
+                  <span className="absolute left-0 top-0 flex items-center gap-2 bg-night px-3 py-2">
+                    <span className="kicker text-night-soft">Replays on {PLATFORM[replay.platform]}</span>
+                  </span>
+                  {playMark}
+                </a>
               )}
             </div>
             <p className="headline mt-6 text-[30px] leading-[1.02] md:text-[40px]">
-              <Link href="/live" className="underline-draw">
-                {detected ? detected.title : 'Watch live on YouTube'}
-              </Link>
+              {detected || liveNow ? (
+                <Link href="/live" className="underline-draw">
+                  {detected ? detected.title : live.title || 'RBAC News Live'}
+                </Link>
+              ) : (
+                <a href={replay.url} target="_blank" rel="noopener noreferrer" className="underline-draw">
+                  Watch replays
+                </a>
+              )}
             </p>
             <p className="mt-2 max-w-xl text-[16px] leading-snug text-night-soft">
-              {detected ? 'Live now from RBAC News. The stream starts muted: use the player’s volume control to hear it.' : 'The stream plays here by itself whenever RBAC News is live on YouTube.'}
+              {detected
+                ? 'Live now from RBAC News. The stream starts muted: use the player’s volume control to hear it.'
+                : liveNow
+                  ? `RBAC News is live on ${PLATFORM[livePlatform]} now. Watch it on the Live page.`
+                  : `Nothing is live right now. Our past broadcasts are on ${PLATFORM[replay.platform]}.`}
             </p>
           </div>
         </div>
@@ -132,12 +168,14 @@ export function LiveBand({ live: initialLive, onAir, next, thumbnail, text, watc
           <div>
             <p className="kicker flex items-center gap-2.5 text-night-soft">
               {!program ? (
-                <span className="marker">RBAC News on YouTube</span>
-              ) : onAir ? (
+                <span className="marker">RBAC News</span>
+              ) : onAirLive ? (
                 <>
                   <span className="live-dot" style={{ width: 8, height: 8 }} aria-hidden="true" />
                   {' On air now on RBAC News'}
                 </>
+              ) : onAir ? (
+                <span className="marker">Scheduled now on RBAC News</span>
               ) : (
                 <span className="marker">Up next on RBAC News</span>
               )}
@@ -170,8 +208,8 @@ export function LiveBand({ live: initialLive, onAir, next, thumbnail, text, watc
                 <p className="headline text-[34px] leading-[0.98] md:text-[48px]">Uncovering truth. Delivering stories.</p>
                 <p className="mt-4 max-w-md text-[16px] leading-snug text-night-soft">{text}</p>
                 <div className="mt-8">
-                  <ArrowButton href={live.youtubeUrl} variant="light" external>
-                    Open our YouTube channel
+                  <ArrowButton href={replay.url} variant="light" external>
+                    {`Open our ${PLATFORM[replay.platform]} page`}
                   </ArrowButton>
                 </div>
               </div>
@@ -179,8 +217,8 @@ export function LiveBand({ live: initialLive, onAir, next, thumbnail, text, watc
           </div>
           {program && (
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <ProgramPlay size="lg" tone="dark" program={program} onAir={Boolean(onAir)} label={onAir ? `${program.title} live` : program.title} />
-              <p className="text-[16px] font-medium">{onAir ? 'Watch live' : 'Watch the latest episodes'}</p>
+              <ProgramPlay size="lg" tone="dark" program={program} onAir={onAirLive} label={onAirLive ? `${program.title} live` : program.title} />
+              <p className="text-[16px] font-medium">{onAirLive ? 'Watch live' : 'Watch the latest episodes'}</p>
               <ArrowButton href="/shows" variant="light" className="ml-auto">
                 Full schedule
               </ArrowButton>

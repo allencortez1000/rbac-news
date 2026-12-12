@@ -110,22 +110,20 @@ export function StoryCard({ article, variant = 'lead', index, priority, classNam
 
   if (variant === 'cell') {
     return (
-      <article className={cx('group relative flex h-full flex-col justify-between border-l-2 border-rbac-red px-5 py-6 md:min-h-[400px]', className)}>
-        <div>
-          <span className="headline block text-[56px] leading-none text-white md:text-[72px]" aria-hidden="true">
-            {String(index ?? 1).padStart(2, '0')}
-          </span>
-          <StoryKicker article={article} tone="dark" className="mt-3" />
-        </div>
-        <div className="mt-10">
-          <Title as={as} className="text-[19px] font-semibold leading-snug tracking-[-0.01em] text-white">
-            <Link href={href} prefetch={false} className="after:absolute after:inset-0">
-              <span className="underline-draw">{article.title}</span>
-            </Link>
-          </Title>
-          {!hideDek && <p className="mt-2 text-[15.5px] leading-snug text-night-soft">{article.dek}</p>}
-          <StoryMeta article={article} tone="dark" className="mt-4" />
-        </div>
+      // The headline sits a fixed space under the number and the kicker, so headlines side by side
+      // start at the same height; the byline keeps to the foot.
+      <article className={cx('group relative flex h-full flex-col border-l-2 border-rbac-red px-5 py-6 md:min-h-[360px]', className)}>
+        <span className="headline block text-[56px] leading-none text-white md:text-[72px]" aria-hidden="true">
+          {String(index ?? 1).padStart(2, '0')}
+        </span>
+        <StoryKicker article={article} tone="dark" className="mt-3 min-w-0 whitespace-nowrap" />
+        <Title as={as} className="mt-8 text-[19px] font-semibold leading-snug tracking-[-0.01em] text-white">
+          <Link href={href} prefetch={false} className="after:absolute after:inset-0">
+            <span className="underline-draw">{article.title}</span>
+          </Link>
+        </Title>
+        {!hideDek && <p className="mt-2 line-clamp-4 text-[15.5px] leading-snug text-night-soft">{article.dek}</p>}
+        <StoryMeta article={article} tone="dark" className="mt-auto pt-5" />
       </article>
     )
   }

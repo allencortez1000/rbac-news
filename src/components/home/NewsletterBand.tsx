@@ -10,7 +10,7 @@ export function NewsletterBand() {
       >
         <p className="kicker text-white">{'// Newsletter'}</p>
         <h2 id="newsletter-title" className="headline relative z-10 mt-4 text-[44px] leading-[0.95] md:text-[64px]">
-          Stay connected.
+          Stay connected
         </h2>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img

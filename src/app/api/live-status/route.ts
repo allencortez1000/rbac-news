@@ -9,6 +9,7 @@ export async function GET() {
   const [live, { onAir, next }] = await Promise.all([getLiveStatus(), getOnAir()])
   return NextResponse.json({
     isLive: live.isLive,
+    platform: live.platform,
     title: live.title,
     youtubeUrl: live.youtubeUrl,
     onAir: onAir ? { title: onAir.program.title, slug: onAir.program.slug, until: onAir.slot.end } : null,

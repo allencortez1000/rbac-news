@@ -50,6 +50,18 @@ export function toManilaInput(iso: string): string {
   return new Date(new Date(iso).getTime() + 8 * 3600_000).toISOString().slice(0, 16)
 }
 
+/** The Manila date of an instant, "2026-12-12". */
+export function manilaDayOf(iso: string): string {
+  return toManilaInput(iso).slice(0, 10)
+}
+
+/** "5 things today" as it stands: today's Manila date, and how many other stories on the site are picked for it today. */
+export function fiveToday(stories: AdminStory[], exceptId: string | null, now: Date): { today: string; others: number } {
+  const today = manilaDayOf(now.toISOString())
+  const others = stories.filter((s) => s.published && s.article.top5 && s.article._id !== exceptId && manilaDayOf(s.article.publishedAt) === today).length
+  return { today, others }
+}
+
 function fromManilaInput(value: string): string | null {
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return null
   const date = new Date(`${value}:00${MANILA_OFFSET}`)
@@ -195,6 +207,13 @@ export function storyFromForm(form: FormData, context: ParseContext): StoredArti
   const publishedInput = text('publishedAt')
   const publishedAt = fromManilaInput(publishedInput)
   if (!publishedAt) return { error: 'Give the date and time of the story.', field: 'publishedAt' }
+
+  // "5 things today" takes only stories of today, Manila time, five a day at most (the head's review, R5).
+  if (checked('top5')) {
+    const { today, others } = fiveToday(stories, existing?.article._id ?? null, now)
+    if (manilaDayOf(publishedAt) !== today) return { error: '“5 things today” takes only a story dated today (Manila time). Untick it, or change the date.', field: 'top5' }
+    if (others >= 5) return { error: '“5 things today” already has 5 stories today. Untick one of them first.', field: 'top5' }
+  }
 
   const videoUrl = text('videoUrl')
   if (videoUrl && !isWebAddress(videoUrl)) return { error: 'The video address must be a web address (https://…).', field: 'videoUrl' }

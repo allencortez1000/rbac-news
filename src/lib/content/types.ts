@@ -128,7 +128,10 @@ export interface Program extends ProgramSummary {
 }
 
 export interface LiveStatus {
+  /** RBAC is live: the newsroom set a Facebook or YouTube live in the admin (and has not ended it). */
   isLive: boolean
+  /** Where that live is; null when none is set. */
+  platform: 'facebook' | 'youtube' | null
   youtubeUrl: string
   youtubeChannelId: string
   title: string
@@ -179,7 +182,10 @@ export interface SiteSettings {
   services: { list: string[]; cards: { title: string; text: string; image: { url: string; alt: string } }[] }
   newsletter: { title: string; text: string }
   contactLine: string
-  /** The breaking-news ticker on the home banner, as the official site has it. */
+  /**
+   * The home banner's ticker. Only its labels are used now (BREAKING, BREAKING NEWS, ALERT, shown
+   * while stories are marked Breaking); the ticker lists those stories, not the items kept here.
+   */
   ticker?: { labels: string[]; items: string[] }
 }
 

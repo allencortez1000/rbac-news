@@ -23,7 +23,7 @@ export default async function AdvertisePage() {
         <SectionHeader
           as="h1"
           label="Advertise with RBAC"
-          title="Our services."
+          title="Our services"
           intro={site.about.intro[1] ?? site.description}
           href="#inquiry"
           moreLabel="Message us"
@@ -36,7 +36,7 @@ export default async function AdvertisePage() {
             id="services-title"
             tone="dark"
             label="What we do"
-            title="What we do."
+            title="What we do"
             intro={site.promise}
           />
         </div>
@@ -57,7 +57,7 @@ export default async function AdvertisePage() {
         <SectionHeader
           id="advertisers-title"
           label="Our advertisers"
-          title="On air with RBAC."
+          title="On air with RBAC"
           intro="Videos from the businesses and brands that advertise with us."
           href="#inquiry"
           moreLabel="Advertise with us"
@@ -71,7 +71,7 @@ export default async function AdvertisePage() {
         <SectionHeader
           id="packages-title"
           label="Rate cards"
-          title="Packages."
+          title="Packages"
           intro="Prices are quoted per campaign. Ask for the media kit for full rate cards."
         />
         <div className="mt-12 overflow-x-auto border border-rule">
@@ -142,7 +142,7 @@ export default async function AdvertisePage() {
             id="audience-title"
             tone="dark"
             label="Reach"
-            title="Audience."
+            title="Audience"
             intro="Listeners, readers and followers across RBAC Radio, rbacnews.com and our social channels."
           />
         </div>
@@ -164,7 +164,7 @@ export default async function AdvertisePage() {
           id="inquiry-title"
           kind="advertise"
           label="Start a campaign"
-          title="Message us."
+          title="Message us"
           intro={`${site.contactLine} Email ${site.email} or call ${site.phone}.`}
         />
       </div>
