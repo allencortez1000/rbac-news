@@ -23,6 +23,7 @@ import {
 } from '@/lib/admin/data'
 import { currentAdmin, endSession, requireAdmin, sessionConfigured, startSession } from '@/lib/admin/session'
 import { isReadOnlyError, type StoredAdVideo } from '@/lib/admin/store'
+import { backToList } from '@/lib/admin/storyList'
 import { refreshSite, slugify, storyFromForm, type StoryFormError } from '@/lib/admin/stories'
 import { PICTURE_MAX_BYTES, PICTURE_TYPES, VIDEO_TYPES, uploadName } from '@/lib/admin/uploads'
 import { getAuthors } from '@/lib/content'
@@ -120,6 +121,51 @@ export async function deleteStory(_previous: StoryFormState, form: FormData): Pr
   }
   refreshSite()
   redirect('/admin?deleted=1')
+}
+
+// The buttons on the list of stories. Each goes back to the view of the list it was pressed in.
+
+const GONE = 'This story no longer exists: it may have been deleted.'
+
+/** Hides a story from the site, or shows it again. */
+export async function setStoryShown(form: FormData): Promise<void> {
+  const user = await requireAdmin()
+  const id = String(form.get('id') ?? '')
+  const show = form.get('show') === '1'
+  let notice: Record<string, string>
+  try {
+    const existing = (await listStories()).find((s) => s.article._id === id)
+    if (!existing) notice = { problem: GONE }
+    else {
+      if (existing.published !== show) {
+        await putStory({ ...existing.article, published: show, savedAt: new Date().toISOString(), savedBy: user.username }, existing)
+        refreshSite()
+      }
+      notice = { did: show ? 'showed' : 'hid', story: id }
+    }
+  } catch (error) {
+    notice = { problem: saveProblem(error) }
+  }
+  redirect(backToList(form.get('back'), notice))
+}
+
+/** Deletes a story for good (the button asks first; see DeleteStoryButton). */
+export async function deleteStoryFromList(form: FormData): Promise<void> {
+  await requireAdmin()
+  const id = String(form.get('id') ?? '')
+  let notice: Record<string, string>
+  try {
+    const existing = (await listStories()).find((s) => s.article._id === id)
+    if (!existing) notice = { problem: GONE }
+    else {
+      await removeStory(id)
+      refreshSite()
+      notice = { deleted: existing.article.title }
+    }
+  } catch (error) {
+    notice = { problem: saveProblem(error) }
+  }
+  redirect(backToList(form.get('back'), notice))
 }
 
 /** Copies what the admin saved before the site had its database (on Netlify, in Netlify Blobs) into the database. */

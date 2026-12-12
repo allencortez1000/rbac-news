@@ -188,8 +188,8 @@ export function StoryForm({ values, authors }: StoryFormProps) {
             <p className="kicker text-ink">Placement</p>
             <Check name="breaking" label="Breaking" hint="The red strip at the top of every page." defaultChecked={values.breaking} />
             <Check name="featured" label="The Big Story" hint="The large story on the home page." defaultChecked={values.featured} />
-            <Check name="top5" label="5 things today" defaultChecked={values.top5} />
-            <Check name="documentary" label="Documentary" defaultChecked={values.documentary} />
+            <Check name="top5" label="5 things today" hint="Its own numbered list on the home page, under the top stories (the newest 5 ticked)." defaultChecked={values.top5} />
+            <Check name="documentary" label="Documentary" hint="The Documentaries band on the home page." defaultChecked={values.documentary} />
           </div>
         </aside>
       </div>

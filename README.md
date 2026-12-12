@@ -67,10 +67,15 @@ In it, editors can:
   story**. Breaking, The Big Story, "5 things today" and documentaries are switches under
   Placement.
 - **Change, hide or delete any story**, including the ones that came with the site. Untick
-  **Show on the site** to keep a story but hide it.
-- **Find a story**: Stories lists them newest first, 10 to a page, with **← Previous**, **Next →**
-  and the page numbers under the list. Search the headlines or pick a section, or pick **20, 50
-  or 100 per page** to see more at once; that browser keeps the choice for the next visit.
+  **Show on the site** to keep a story but hide it, or use the buttons on its row in Stories
+  (below).
+- **Find and manage the stories**: Stories shows them as a table, newest first, 10 to a page
+  (**20, 50 or 100 per page** at its foot; that browser keeps the choice for the next visit).
+  Search them, filter them by section, placement or date, or by **All**, **On the site** and
+  **Hidden**; press **Story** or **Date** to order the table by it. The tiles above it show what
+  the home page has (The Big Story, 5 things today, Breaking, Documentary) and list those stories
+  when pressed. Each row has **Edit**, a button to see the story on the site, **Hide** or
+  **Show**, and **Delete**, which asks first.
 - **Put a live on the site**: Live → under **Facebook** or **YouTube**, paste the live video's
   address (Facebook: from the browser bar while the video is open, `…/videos/1234…/`; YouTube:
   `youtube.com/watch?v=…`, `youtube.com/live/…` or `youtu.be/…`) → **Put it on the site**.
@@ -109,7 +114,7 @@ without it, sign-ins end when the server restarts, and on Netlify at any time.
 matches, that the sign-in cookie cannot be changed, made up or used after it expires, and that
 the site shows the admin's new, changed, hidden and deleted stories as it should, that only
 real MP4 and WebM files are kept as advertisers' videos, and that the admin's list of stories
-shows the page asked for. With no database either, it checks that
+filters, orders and pages them as asked. With no database either, it checks that
 every row the import and the admin write fits the tables, and that stories, programmes, the live,
 the site settings and advertisers' videos read back from them as the site has them.
 

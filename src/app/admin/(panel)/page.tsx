@@ -2,96 +2,54 @@ import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
 import Image from 'next/image'
 import Link from 'next/link'
+import type { ReactNode } from 'react'
 import { ArrowButton } from '@/components/ui/ArrowButton'
 import { legacyChanges, listStories, type LegacyChanges } from '@/lib/admin/data'
-import { PER_PAGE_COOKIE, pageLinks, paginate, perPage } from '@/lib/admin/paging'
+import { PER_PAGE_CHOICES, PER_PAGE_COOKIE, pageLinks, paginate, perPage } from '@/lib/admin/paging'
 import { requireAdmin } from '@/lib/admin/session'
 import type { AdminStory } from '@/lib/admin/store'
+import {
+  EVERY_STORY,
+  PLACEMENTS,
+  SORTS,
+  STATUSES,
+  TIMES,
+  filterStories,
+  isFiltered,
+  listHref,
+  readListQuery,
+  sortStories,
+  type ListQuery,
+  type Placement,
+  type Status,
+} from '@/lib/admin/storyList'
 import { cx } from '@/lib/cx'
-import { formatDateTime } from '@/lib/dates'
-import { SECTIONS, SECTION_LABELS, isSection } from '@/lib/sections'
-import { copyLegacyChanges } from '../actions'
-import { errorClass, fieldClass, noticeClass } from '../ui'
-import { PerPageSelect } from './PerPageSelect'
+import { formatDate, formatTime, relativeTime } from '@/lib/dates'
+import { currentTime } from '@/lib/now'
+import { SECTIONS, SECTION_LABELS, type Section } from '@/lib/sections'
+import { copyLegacyChanges, setStoryShown } from '../actions'
+import { controlClass, errorClass, noticeClass } from '../ui'
+import { AutoSubmitSelect } from './AutoSubmitSelect'
+import { DeleteStoryButton } from './DeleteStoryButton'
+import { FormButton } from './FormButton'
+import { CloseIcon, EditIcon, ExternalIcon, EyeIcon, EyeOffIcon, SearchIcon, SortIcon } from './icons'
 
 export const metadata: Metadata = { title: 'Stories' }
 
+type Param = 'q' | 'section' | 'status' | 'place' | 'when' | 'sort' | 'page' | 'per' | 'saved' | 'deleted' | 'copied' | 'problem' | 'did' | 'story'
+
 interface StoriesPageProps {
-  searchParams: Promise<{
-    q?: string
-    section?: string
-    page?: string
-    per?: string
-    saved?: string
-    deleted?: string
-    copied?: string
-    problem?: string
-  }>
+  searchParams: Promise<Partial<Record<Param, string>>>
 }
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
-const pagerItem = 'flex h-10 min-w-10 items-center justify-center rounded-[2px] px-3 text-[15px] tabular-nums transition-colors'
-
-/** Previous and Next, and the numbers of the first, the last and the nearby pages (on a phone: "Page 2 of 8"). */
-function Pager({ page, pages, href }: { page: number; pages: number; href: (page: number) => string }) {
-  const previous = (
-    <>
-      <span aria-hidden="true">←</span>
-      <span className="sr-only sm:not-sr-only sm:ml-1.5">Previous</span>
-    </>
-  )
-  const next = (
-    <>
-      <span className="sr-only sm:not-sr-only sm:mr-1.5">Next</span>
-      <span aria-hidden="true">→</span>
-    </>
-  )
-  return (
-    <nav aria-label="Pages of stories" className="mt-6 flex items-center justify-between gap-2 sm:justify-start sm:gap-1">
-      {page > 1 ? (
-        <Link href={href(page - 1)} rel="prev" className={cx(pagerItem, 'hover:bg-paper-raised')}>
-          {previous}
-        </Link>
-      ) : (
-        <span aria-hidden="true" className={cx(pagerItem, 'text-ink-soft/40')}>
-          {previous}
-        </span>
-      )}
-      <span className="meta text-ink-soft sm:hidden">
-        Page {page} of {pages}
-      </span>
-      <span className="hidden items-center gap-1 sm:flex">
-        {pageLinks(page, pages).map((n, i) =>
-          n === null ? (
-            <span key={`gap-${i}`} aria-hidden="true" className="px-1 text-ink-soft">
-              …
-            </span>
-          ) : (
-            <Link
-              key={n}
-              href={href(n)}
-              aria-label={`Page ${n}`}
-              aria-current={n === page ? 'page' : undefined}
-              className={cx(pagerItem, n === page ? 'bg-ink text-white' : 'hover:bg-paper-raised')}
-            >
-              {n}
-            </Link>
-          ),
-        )}
-      </span>
-      {page < pages ? (
-        <Link href={href(page + 1)} rel="next" className={cx(pagerItem, 'hover:bg-paper-raised')}>
-          {next}
-        </Link>
-      ) : (
-        <span aria-hidden="true" className={cx(pagerItem, 'text-ink-soft/40')}>
-          {next}
-        </span>
-      )}
-    </nav>
-  )
-}
+/** A row's labelled button (Edit). */
+const rowButton =
+  'inline-flex h-9 items-center gap-1.5 rounded-[2px] border border-ink/25 bg-paper-raised px-3 text-[14px] text-ink transition-colors hover:border-ink hover:bg-white'
+/** A row's button with only an icon (View, Hide, Show, Delete): aria-label names it, title explains it on hover. */
+const iconButton =
+  'grid size-9 place-items-center rounded-[2px] border border-transparent text-ink-soft transition-colors hover:border-ink/25 hover:bg-white hover:text-ink disabled:cursor-wait disabled:opacity-50'
 
 /** What the admin saved before the site had its database, and the button that copies it there (once). */
 function LegacyNotice({ changes }: { changes: LegacyChanges }) {
@@ -129,24 +87,253 @@ function Badge({ children, tone = 'plain' }: { children: string; tone?: 'plain' 
   )
 }
 
-function badges(story: AdminStory) {
+function placementBadges(story: AdminStory) {
   const a = story.article
   return [
-    !story.published && <Badge key="hidden" tone="dark">Hidden</Badge>,
     a.breaking && <Badge key="breaking" tone="red">Breaking</Badge>,
-    a.featured && <Badge key="featured">Big Story</Badge>,
+    a.featured && <Badge key="featured" tone="dark">Big Story</Badge>,
     a.top5 && <Badge key="top5">5 things</Badge>,
     a.documentary && <Badge key="documentary">Documentary</Badge>,
-    story.origin === 'new' && <Badge key="new">Written here</Badge>,
-    story.origin === 'changed' && <Badge key="changed">Edited</Badge>,
   ].filter(Boolean)
+}
+
+function StatusPill({ published }: { published: boolean }) {
+  return published ? (
+    <span className="inline-flex items-center gap-2 whitespace-nowrap text-[14px] text-ink">
+      <span className="size-2 rounded-full bg-ink" aria-hidden="true" />
+      On the site
+    </span>
+  ) : (
+    <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-dashed border-ink/45 px-2.5 py-0.5 text-[13.5px] text-ink-soft">
+      <span className="size-2 rounded-full border border-ink-soft" aria-hidden="true" />
+      Hidden
+    </span>
+  )
+}
+
+/** Who last saved the story here, and when; or that it came with the site. */
+function savedLine(story: AdminStory, now: Date): string {
+  if (!story.savedAt) return 'Came with the site'
+  const when = relativeTime(story.savedAt, now)
+  const who = story.savedBy ? ` by ${story.savedBy}` : ''
+  return story.origin === 'new' ? `Written here ${when}${who}` : `Edited ${when}${who}`
+}
+
+interface Tile {
+  key: Placement
+  count: number
+  note: string
+}
+
+/** The home page's places, as the stories on the site fill them (see src/components/home/homeStories.ts). */
+function placementTiles(all: AdminStory[]): Tile[] {
+  const onSite = sortStories(
+    all.filter((s) => s.published),
+    'newest',
+  )
+  const ticked = (key: Placement) => onSite.filter((s) => s.article[key])
+  const [big, five, breaking, documentaries] = [ticked('featured'), ticked('top5'), ticked('breaking'), ticked('documentary')]
+  return [
+    {
+      key: 'featured',
+      count: big.length,
+      note: big[0] ? `Leads the home page: “${big[0].article.title}”` : 'None ticked: the newest story leads the home page.',
+    },
+    {
+      key: 'top5',
+      count: five.length,
+      note: five.length === 0 ? 'None ticked: the list is not on the home page.' : five.length > 5 ? 'The newest 5 are listed on the home page.' : 'Listed on the home page, under the top stories.',
+    },
+    {
+      key: 'breaking',
+      count: breaking.length,
+      note: breaking[0] ? `In the red strip of every page: “${breaking[0].article.title}”` : 'None ticked: no red strip.',
+    },
+    {
+      key: 'documentary',
+      count: documentaries.length,
+      note: documentaries.length ? 'In the Documentaries band of the home page.' : 'None ticked: no Documentaries band.',
+    },
+  ]
+}
+
+/** Removes one filter. */
+function Chip({ href, label, children }: { href: string; label: string; children: ReactNode }) {
+  return (
+    <Link
+      href={href}
+      aria-label={`Remove the filter: ${label}`}
+      className="inline-flex items-center gap-1.5 rounded-full border border-ink/30 bg-paper-raised py-1 pl-3 pr-2 text-[14px] text-ink transition-colors hover:border-ink hover:bg-white"
+    >
+      {children}
+      <CloseIcon size={14} />
+    </Link>
+  )
+}
+
+/** A column's title that orders the list by it, with an arrow when it does. */
+function SortHeader({ href, direction, children }: { href: string; direction: 'up' | 'down' | null; children: ReactNode }) {
+  return (
+    <Link href={href} className={cx('inline-flex items-center gap-1 transition-colors hover:text-ink', direction && 'text-ink')}>
+      {children}
+      <SortIcon direction={direction} size={14} />
+    </Link>
+  )
+}
+
+const pagerItem = 'flex h-9 min-w-9 items-center justify-center rounded-[2px] px-2.5 text-[14px] tabular-nums transition-colors'
+
+/** Previous and Next, and the numbers of the first, the last and the nearby pages (on a phone: "Page 2 of 8"). */
+function Pager({ page, pages, href }: { page: number; pages: number; href: (page: number) => string }) {
+  const previous = (
+    <>
+      <span aria-hidden="true">←</span>
+      <span className="sr-only sm:not-sr-only sm:ml-1.5">Previous</span>
+    </>
+  )
+  const next = (
+    <>
+      <span className="sr-only sm:not-sr-only sm:mr-1.5">Next</span>
+      <span aria-hidden="true">→</span>
+    </>
+  )
+  return (
+    <nav aria-label="Pages of stories" className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-start sm:gap-1">
+      {page > 1 ? (
+        <Link href={href(page - 1)} rel="prev" className={cx(pagerItem, 'hover:bg-white')}>
+          {previous}
+        </Link>
+      ) : (
+        <span aria-hidden="true" className={cx(pagerItem, 'text-ink-soft/40')}>
+          {previous}
+        </span>
+      )}
+      <span className="meta text-ink-soft sm:hidden">
+        Page {page} of {pages}
+      </span>
+      <span className="hidden items-center gap-1 sm:flex">
+        {pageLinks(page, pages).map((n, i) =>
+          n === null ? (
+            <span key={`gap-${i}`} aria-hidden="true" className="px-1 text-ink-soft">
+              …
+            </span>
+          ) : (
+            <Link
+              key={n}
+              href={href(n)}
+              aria-label={`Page ${n}`}
+              aria-current={n === page ? 'page' : undefined}
+              className={cx(pagerItem, n === page ? 'bg-ink text-white' : 'hover:bg-white')}
+            >
+              {n}
+            </Link>
+          ),
+        )}
+      </span>
+      {page < pages ? (
+        <Link href={href(page + 1)} rel="next" className={cx(pagerItem, 'hover:bg-white')}>
+          {next}
+        </Link>
+      ) : (
+        <span aria-hidden="true" className={cx(pagerItem, 'text-ink-soft/40')}>
+          {next}
+        </span>
+      )}
+    </nav>
+  )
+}
+
+/** One story of the list: a row of the table on a computer, a card on a phone. */
+function StoryRow({ story, back, now }: { story: AdminStory; back: string; now: Date }) {
+  const a = story.article
+  const edit = `/admin/stories/${encodeURIComponent(a._id)}`
+  const date = (
+    <>
+      {formatDate(a.publishedAt)}, {formatTime(a.publishedAt)}
+    </>
+  )
+  return (
+    <tr className={cx('block border-b border-rule transition-colors last:border-b-0 hover:bg-paper-raised md:table-row', !story.published && 'bg-paper/50')}>
+      <td className="block px-4 pt-4 md:table-cell md:py-3.5 md:pl-5 md:pr-4 md:align-middle">
+        <div className="flex items-center gap-4">
+          <Link href={edit} tabIndex={-1} aria-hidden="true" className="relative hidden h-[54px] w-24 shrink-0 overflow-hidden rounded-[2px] bg-rule sm:block">
+            <Image src={a.heroImage.url} alt="" fill sizes="96px" className={cx('object-cover', !story.published && 'opacity-60 grayscale')} />
+          </Link>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="kicker text-ink-soft">{a.kicker}</span>
+              {placementBadges(story)}
+            </div>
+            <Link href={edit} className="mt-1 line-clamp-2 text-[16.5px] font-medium leading-snug text-ink hover:underline hover:underline-offset-4">
+              {a.title}
+            </Link>
+            <p className="meta mt-1 text-ink-soft">
+              By {a.author.name} · {savedLine(story, now)}
+            </p>
+          </div>
+        </div>
+      </td>
+      <td className="hidden px-4 py-3.5 align-middle text-[15px] md:table-cell">{SECTION_LABELS[a.section]}</td>
+      <td className="hidden px-4 py-3.5 align-middle md:table-cell">
+        <StatusPill published={story.published} />
+      </td>
+      <td className="hidden whitespace-nowrap px-4 py-3.5 align-middle md:table-cell">
+        <span className="block text-[15px]">{formatDate(a.publishedAt)}</span>
+        <span className="meta text-ink-soft">{formatTime(a.publishedAt)}</span>
+      </td>
+      <td className="block px-4 pb-4 pt-3 md:table-cell md:py-3.5 md:pl-4 md:pr-5 md:align-middle">
+        <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-[14px] text-ink-soft md:hidden">
+          <StatusPill published={story.published} />
+          <span>{SECTION_LABELS[a.section]}</span>
+          <span>{date}</span>
+        </div>
+        <div className="flex items-center gap-1 md:justify-end">
+          <Link href={edit} className={rowButton}>
+            <EditIcon />
+            Edit
+          </Link>
+          {story.published ? (
+            <a
+              href={`/${a.section}/${a.slug}`}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`See “${a.title}” on the site (opens a new tab)`}
+              title="See it on the site"
+              className={iconButton}
+            >
+              <ExternalIcon />
+            </a>
+          ) : (
+            <span aria-hidden="true" className={cx(iconButton, 'pointer-events-none opacity-30')}>
+              <ExternalIcon />
+            </span>
+          )}
+          <form action={setStoryShown}>
+            <input type="hidden" name="id" value={a._id} />
+            <input type="hidden" name="show" value={story.published ? '0' : '1'} />
+            <input type="hidden" name="back" value={back} />
+            <FormButton
+              label={story.published ? `Hide “${a.title}” from the site` : `Show “${a.title}” on the site`}
+              title={story.published ? 'Hide from the site' : 'Show on the site'}
+              className={iconButton}
+            >
+              {story.published ? <EyeOffIcon /> : <EyeIcon />}
+            </FormButton>
+          </form>
+          <DeleteStoryButton id={a._id} title={a.title} back={back} className={cx(iconButton, 'hover:border-rbac-red/40 hover:text-rbac-red-deep')} />
+        </div>
+      </td>
+    </tr>
+  )
 }
 
 export default async function StoriesPage({ searchParams }: StoriesPageProps) {
   await requireAdmin()
-  const { q = '', section = '', page: askedPage, per: askedPer, saved, deleted, copied, problem: given } = await searchParams
-  const per = perPage(askedPer, (await cookies()).get(PER_PAGE_COOKIE)?.value)
-  let problem: string | null = given ?? null
+  const params = await searchParams
+  const query = readListQuery(params, SECTIONS)
+  const per = perPage(params.per, (await cookies()).get(PER_PAGE_COOKIE)?.value)
+  const now = currentTime()
+  let problem: string | null = params.problem ?? null
   let all: AdminStory[] = []
   try {
     all = await listStories()
@@ -155,29 +342,47 @@ export default async function StoriesPage({ searchParams }: StoriesPageProps) {
     problem = `The stories could not be read: ${error instanceof Error ? error.message : error}. Reload the page in a moment.`
   }
   const legacy = await legacyChanges().catch(() => null)
-  const words = q.trim().toLowerCase()
-  const shown = all.filter(
-    (s) => (!isSection(section) || s.article.section === section) && (!words || `${s.article.title} ${s.article.kicker} ${s.article.dek}`.toLowerCase().includes(words)),
-  )
-  const { page, pages, from, to, items: onPage } = paginate(shown, askedPage, per)
-  // A page of the list as it is now (the search, the section and the stories per page kept).
-  const pageHref = (n: number) => {
-    const query = new URLSearchParams()
-    if (words) query.set('q', q)
-    if (isSection(section)) query.set('section', section)
-    query.set('per', String(per))
-    if (n > 1) query.set('page', String(n))
-    return `/admin?${query}`
+
+  // The stories the filters ask for, whether on the site or hidden (the tabs count both), then those of the tab.
+  const anyStatus = filterStories(all, query, now, 'status')
+  const statusCount: Record<Status | '', number> = {
+    '': anyStatus.length,
+    live: anyStatus.filter((s) => s.published).length,
+    hidden: anyStatus.filter((s) => !s.published).length,
   }
-  const savedStory = saved ? all.find((s) => s.article._id === saved) : undefined
-  const hidden = all.filter((s) => !s.published).length
+  const shown = sortStories(query.status ? anyStatus.filter((s) => (query.status === 'live') === s.published) : anyStatus, query.sort)
+  const { page, pages, from, to, items } = paginate(shown, params.page, per)
+  /** This view of the list, for the buttons on it to come back to. */
+  const here = listHref(query, {}, { per, page })
+  /** Another view of the list, from its first page. */
+  const view = (change: Partial<ListQuery>) => listHref(query, change, { per })
+  const pageHref = (n: number) => listHref(query, {}, { per, page: n })
+
+  const find = (id?: string) => (id ? all.find((s) => s.article._id === id) : undefined)
+  const savedStory = find(params.saved)
+  const actedOn = params.did === 'hid' || params.did === 'showed' ? find(params.story) : undefined
+  const tiles = placementTiles(all)
+  const hiddenTotal = all.filter((s) => !s.published).length
+  const dateSort = query.sort === 'newest' ? 'down' : query.sort === 'oldest' ? 'up' : null
+  const clearAll = listHref(EVERY_STORY, { sort: query.sort }, { per })
+  // An empty list: no stories at all, an empty tab (and nothing else asked), or no match.
+  const onlyTab = Boolean(query.status) && !isFiltered({ ...query, status: '' })
+  const empty =
+    all.length === 0
+      ? { title: 'No stories yet.', hint: 'Write the first one.', link: null }
+      : onlyTab && query.status === 'hidden'
+        ? { title: 'No hidden stories.', hint: 'Every story is on the site. To hide one, press its eye button.', link: { href: view({ status: '' }), text: 'See all stories' } }
+        : onlyTab
+          ? { title: 'No story is on the site.', hint: 'Every story is hidden.', link: { href: view({ status: '' }), text: 'See all stories' } }
+          : { title: 'No story matches.', hint: 'Try another search, or clear the filters.', link: { href: clearAll, text: 'Clear the filters' } }
 
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="kicker text-ink-soft">
-            {all.length} stories{hidden > 0 && `, ${hidden} hidden`}
+            {count(all.length, 'story', 'stories')}
+            {hiddenTotal > 0 && `, ${hiddenTotal} hidden`}
           </p>
           <h1 className="headline mt-1 text-[40px] leading-[1] md:text-[52px]">Stories</h1>
         </div>
@@ -186,7 +391,7 @@ export default async function StoriesPage({ searchParams }: StoriesPageProps) {
         </ArrowButton>
       </div>
 
-      <div className="mt-6 space-y-3">
+      <div className="mt-6 space-y-3 empty:hidden">
         {problem && (
           <p role="alert" className={errorClass}>
             {problem}
@@ -204,12 +409,31 @@ export default async function StoriesPage({ searchParams }: StoriesPageProps) {
             )}
           </p>
         )}
-        {deleted && (
+        {actedOn && params.did === 'hid' && (
+          <form action={setStoryShown} role="status" className={cx(noticeClass, 'flex flex-wrap items-center gap-x-4 gap-y-2')}>
+            <span className="min-w-[240px] flex-1">“{actedOn.article.title}” is hidden: the site no longer shows it.</span>
+            <input type="hidden" name="id" value={actedOn.article._id} />
+            <input type="hidden" name="show" value="1" />
+            <input type="hidden" name="back" value={here} />
+            <FormButton className="h-9 rounded-[2px] border border-ink px-3.5 text-[14px] transition-colors hover:bg-ink hover:text-white disabled:opacity-60">
+              Undo
+            </FormButton>
+          </form>
+        )}
+        {actedOn && params.did === 'showed' && (
           <p role="status" className={noticeClass}>
-            The story was deleted.
+            “{actedOn.article.title}” shows on the site again.{' '}
+            <a href={`/${actedOn.article.section}/${actedOn.article.slug}`} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+              See it ↗
+            </a>
           </p>
         )}
-        {copied !== undefined && (
+        {params.deleted && (
+          <p role="status" className={noticeClass}>
+            {params.deleted === '1' ? 'The story was deleted.' : `Deleted “${params.deleted}”.`}
+          </p>
+        )}
+        {params.copied !== undefined && (
           <p role="status" className={noticeClass}>
             Copied into the database: what was saved here before shows on the site now.
           </p>
@@ -217,81 +441,198 @@ export default async function StoriesPage({ searchParams }: StoriesPageProps) {
         {legacy && <LegacyNotice changes={legacy} />}
       </div>
 
-      <form method="get" className="mt-8 flex flex-wrap items-end gap-3" role="search">
-        <div className="min-w-[220px] flex-1">
-          <label htmlFor="q" className="sr-only">
-            Search the stories
-          </label>
-          <input id="q" name="q" type="search" defaultValue={q} placeholder="Search headlines…" className={cx(fieldClass, 'mt-0 h-11')} />
-        </div>
-        <div>
-          <label htmlFor="section" className="sr-only">
-            Section
-          </label>
-          <select id="section" name="section" defaultValue={isSection(section) ? section : ''} className={cx(fieldClass, 'mt-0 h-11 pr-8')}>
-            <option value="">All sections</option>
-            {SECTIONS.map((s) => (
-              <option key={s} value={s}>
-                {SECTION_LABELS[s]}
-              </option>
-            ))}
-          </select>
-        </div>
-        <PerPageSelect key={per} value={per} />
-        <button type="submit" className="h-11 rounded-[2px] border border-ink px-4 text-[15px] transition-colors hover:bg-ink hover:text-white">
-          Search
-        </button>
-        {(words || isSection(section)) && (
-          <Link href="/admin" className="h-11 px-2 text-[15px] leading-[44px] text-ink-soft underline-offset-4 hover:text-ink hover:underline">
-            Clear
-          </Link>
-        )}
-      </form>
+      <section aria-labelledby="places-title" className="mt-8">
+        <h2 id="places-title" className="kicker text-ink-soft">
+          On the home page
+        </h2>
+        <ul className="mt-3 grid grid-cols-2 gap-3 xl:grid-cols-4">
+          {tiles.map((tile) => {
+            const active = query.place === tile.key
+            return (
+              <li key={tile.key}>
+                <Link
+                  href={active ? listHref(EVERY_STORY, {}, { per }) : listHref(EVERY_STORY, { place: tile.key, status: 'live' }, { per })}
+                  aria-current={active ? 'true' : undefined}
+                  className={cx(
+                    'flex h-full flex-col rounded-[3px] border p-3 transition-colors sm:p-4',
+                    active ? 'border-ink bg-white' : 'border-rule bg-paper-raised/60 hover:border-ink/50 hover:bg-paper-raised',
+                  )}
+                >
+                  <span className="flex items-center justify-between gap-3">
+                    <span className="kicker text-ink">{PLACEMENTS[tile.key]}</span>
+                    <span className="meta hidden text-ink-soft sm:inline">{active ? 'Filtered ✕' : 'Filter'}</span>
+                  </span>
+                  <span className="mt-3 flex items-baseline gap-2">
+                    <span className={cx('text-[30px] font-medium leading-none tabular-nums', tile.count === 0 && 'text-ink-soft')}>{tile.count}</span>
+                    <span className="text-[14px] text-ink-soft">on the site</span>
+                  </span>
+                  <span className="mt-2 line-clamp-2 text-[13.5px] leading-snug text-ink-soft">{tile.note}</span>
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
 
-      {shown.length === 0 ? (
-        <p className="mt-10 text-ink-soft">No story matches.</p>
-      ) : (
-        <>
-          <p className="meta mt-6 text-ink-soft" aria-live="polite">
-            {pages > 1 ? `Showing ${from}–${to} of ${shown.length} stories` : `Showing ${count(shown.length, 'story', 'stories')}`}
-          </p>
-          <ul className="mt-3 divide-y divide-rule border-y border-rule">
-            {onPage.map((story) => {
-              const a = story.article
-              return (
-                <li key={a._id} className={cx('flex items-center gap-4 py-3.5', !story.published && 'opacity-70')}>
-                  <Link href={`/admin/stories/${encodeURIComponent(a._id)}`} className="relative hidden h-[54px] w-24 shrink-0 overflow-hidden rounded-[2px] bg-rule sm:block" tabIndex={-1} aria-hidden="true">
-                    <Image src={a.heroImage.url} alt="" fill sizes="96px" className="object-cover" />
-                  </Link>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="kicker text-ink-soft">{SECTION_LABELS[a.section]}</span>
-                      {badges(story)}
-                    </div>
-                    <Link href={`/admin/stories/${encodeURIComponent(a._id)}`} className="mt-1 block truncate text-[17px] font-medium leading-snug hover:underline hover:underline-offset-4">
-                      {a.title}
-                    </Link>
-                    <p className="meta mt-0.5 text-ink-soft">
-                      {formatDateTime(a.publishedAt)} · {a.author.name}
-                    </p>
-                  </div>
-                  <div className="hidden shrink-0 items-center gap-1 md:flex">
-                    <Link href={`/admin/stories/${encodeURIComponent(a._id)}`} className="rounded-[2px] px-3 py-2 text-[15px] hover:bg-paper-raised">
-                      Edit
-                    </Link>
-                    {story.published && (
-                      <a href={`/${a.section}/${a.slug}`} target="_blank" rel="noreferrer" className="rounded-[2px] px-3 py-2 text-[15px] text-ink-soft hover:bg-paper-raised hover:text-ink">
-                        View ↗
-                      </a>
-                    )}
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
-          {pages > 1 && <Pager page={page} pages={pages} href={pageHref} />}
-        </>
-      )}
+      <section aria-label="The stories" className="mt-8 overflow-hidden rounded-[3px] border border-rule bg-paper-raised/50">
+        <nav aria-label="On the site or hidden" className="flex gap-1 overflow-x-auto border-b border-rule px-2 md:px-3">
+          {(['', 'live', 'hidden'] as const).map((key) => {
+            const active = query.status === key
+            return (
+              <Link
+                key={key || 'all'}
+                href={view({ status: key })}
+                aria-current={active ? 'page' : undefined}
+                className={cx(
+                  '-mb-px flex shrink-0 items-center gap-2 border-b-2 px-2.5 py-3.5 text-[15px] transition-colors sm:px-3',
+                  active ? 'border-ink font-medium text-ink' : 'border-transparent text-ink-soft hover:text-ink',
+                )}
+              >
+                {key ? STATUSES[key] : 'All'}
+                <span className={cx('meta rounded-[2px] px-1.5 text-[11px] leading-5', active ? 'bg-ink text-white' : 'bg-paper text-ink-soft')}>{statusCount[key]}</span>
+              </Link>
+            )
+          })}
+        </nav>
+
+        <form id="story-filters" method="get" action="/admin" role="search" className="flex flex-wrap items-center gap-3 p-3 md:p-4">
+          {query.status && <input type="hidden" name="status" value={query.status} />}
+          <div className="relative min-w-[240px] flex-[1_1_320px]">
+            <label htmlFor="q" className="sr-only">
+              Search the stories
+            </label>
+            <SearchIcon size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-soft" />
+            <input id="q" name="q" type="search" defaultValue={query.q} placeholder="Search headlines, kickers, summaries…" className={cx(controlClass, 'h-11 pl-11')} />
+          </div>
+          <AutoSubmitSelect
+            id="section"
+            name="section"
+            label="Section"
+            value={query.section}
+            options={[['', 'All sections'], ...SECTIONS.map((s) => [s, SECTION_LABELS[s]] as const)]}
+            className="flex-[1_1_40%] sm:flex-none"
+          />
+          <AutoSubmitSelect
+            id="place"
+            name="place"
+            label="Placement"
+            value={query.place}
+            options={[['', 'Any placement'], ...Object.entries(PLACEMENTS)]}
+            className="flex-[1_1_40%] sm:flex-none"
+          />
+          <AutoSubmitSelect id="when" name="when" label="Date" value={query.when} options={[['', 'Any date'], ...Object.entries(TIMES)]} className="flex-[1_1_40%] sm:flex-none" />
+          <AutoSubmitSelect id="sort" name="sort" label="Order" value={query.sort} options={Object.entries(SORTS)} className="flex-[1_1_40%] sm:flex-none" />
+          <button type="submit" className="h-11 basis-full rounded-[2px] bg-ink px-5 text-[15px] text-white transition-colors hover:bg-black sm:basis-auto">
+            Search
+          </button>
+        </form>
+
+        {isFiltered(query) && (
+          <div className="flex flex-wrap items-center gap-2 border-t border-rule px-3 py-3 md:px-4">
+            <span className="kicker mr-1 text-ink-soft">Filtered by</span>
+            {query.q && (
+              <Chip href={view({ q: '' })} label={`the search “${query.q}”`}>
+                “{query.q}”
+              </Chip>
+            )}
+            {query.section && (
+              <Chip href={view({ section: '' })} label={SECTION_LABELS[query.section as Section]}>
+                {SECTION_LABELS[query.section as Section]}
+              </Chip>
+            )}
+            {query.status && (
+              <Chip href={view({ status: '' })} label={STATUSES[query.status]}>
+                {STATUSES[query.status]}
+              </Chip>
+            )}
+            {query.place && (
+              <Chip href={view({ place: '' })} label={PLACEMENTS[query.place]}>
+                {PLACEMENTS[query.place]}
+              </Chip>
+            )}
+            {query.when && (
+              <Chip href={view({ when: '' })} label={TIMES[query.when]}>
+                {TIMES[query.when]}
+              </Chip>
+            )}
+            <Link href={clearAll} className="ml-1 text-[14px] text-ink-soft underline underline-offset-4 hover:text-ink">
+              Clear all
+            </Link>
+          </div>
+        )}
+
+        {shown.length === 0 ? (
+          <div className="border-t border-rule px-4 py-14 text-center">
+            <p className="text-[17px] font-medium">{empty.title}</p>
+            <p className="mt-1.5 text-[15px] text-ink-soft">{empty.hint}</p>
+            <div className="mt-5 flex justify-center">
+              {empty.link ? (
+                <Link href={empty.link.href} className={rowButton}>
+                  {empty.link.text}
+                </Link>
+              ) : (
+                <ArrowButton href="/admin/stories/new" variant="dark">
+                  New story
+                </ArrowButton>
+              )}
+            </div>
+          </div>
+        ) : (
+          <>
+            <table className="block w-full border-t border-rule text-left md:table">
+              <caption className="sr-only">
+                Stories {from} to {to} of {shown.length}
+              </caption>
+              <thead className="hidden md:table-header-group">
+                <tr className="kicker border-b border-rule text-ink-soft">
+                  <th scope="col" aria-sort={query.sort === 'title' ? 'ascending' : undefined} className="py-3 pl-5 pr-4 font-normal">
+                    <SortHeader href={view({ sort: query.sort === 'title' ? 'newest' : 'title' })} direction={query.sort === 'title' ? 'up' : null}>
+                      Story
+                    </SortHeader>
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-normal">
+                    Section
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-normal">
+                    Status
+                  </th>
+                  <th scope="col" aria-sort={dateSort === 'down' ? 'descending' : dateSort === 'up' ? 'ascending' : undefined} className="px-4 py-3 font-normal">
+                    <SortHeader href={view({ sort: query.sort === 'newest' ? 'oldest' : 'newest' })} direction={dateSort}>
+                      Date
+                    </SortHeader>
+                  </th>
+                  <th scope="col" className="py-3 pl-4 pr-5 text-right font-normal">
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="block md:table-row-group">
+                {items.map((story) => (
+                  <StoryRow key={story.article._id} story={story} back={here} now={now} />
+                ))}
+              </tbody>
+            </table>
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-rule px-4 py-3 md:px-5">
+              <div className="flex flex-wrap items-center gap-3">
+                <p className="meta text-ink-soft" aria-live="polite">
+                  {pages > 1 ? `Showing ${from}–${to} of ${shown.length} stories` : `Showing ${count(shown.length, 'story', 'stories')}`}
+                </p>
+                <AutoSubmitSelect
+                  id="per"
+                  name="per"
+                  label="Stories per page"
+                  value={String(per)}
+                  options={PER_PAGE_CHOICES.map((n) => [String(n), `${n} per page`] as const)}
+                  form="story-filters"
+                  remember={PER_PAGE_COOKIE}
+                  compact
+                />
+              </div>
+              {pages > 1 && <Pager page={page} pages={pages} href={pageHref} />}
+            </div>
+          </>
+        )}
+      </section>
     </>
   )
 }

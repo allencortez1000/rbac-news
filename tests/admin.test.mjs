@@ -309,4 +309,66 @@ await check('the list of stories, a page at a time: 10 a page unless 20, 50 or 1
   assert.deepEqual(pageLinks(5, 10), [1, null, 4, 5, 6, null, 10])
 })
 
+await check('the list of stories: its filters, its order, and the addresses of its views and of its buttons’ way back', async () => {
+  const list = await import('../src/lib/admin/storyList.ts')
+  const SECTIONS = ['news', 'entertainment', 'sports']
+  const read = (params) => list.readListQuery(params, SECTIONS)
+
+  // The address: what the list knows is kept, anything else left out.
+  assert.deepEqual(read({}), list.EVERY_STORY)
+  assert.deepEqual(read({ q: '  mango ', section: 'sports', status: 'hidden', place: 'top5', when: 'week', sort: 'title' }), {
+    q: 'mango',
+    section: 'sports',
+    status: 'hidden',
+    place: 'top5',
+    when: 'week',
+    sort: 'title',
+  })
+  assert.deepEqual(read({ section: 'weather', status: 'draft', place: 'toString', when: 'year', sort: 'random' }), list.EVERY_STORY)
+  assert.equal(list.isFiltered(read({ sort: 'oldest' })), false, 'an order is not a filter')
+  assert.equal(list.isFiltered(read({ status: 'live' })), true)
+
+  const now = new Date('2026-12-12T04:00:00Z')
+  const story = (id, over = {}) => ({
+    article: { _id: id, title: `Story ${id}`, kicker: 'News', dek: '', slug: `story-${id}`, section: 'news', publishedAt: '2026-12-01T00:00:00Z', featured: false, top5: false, breaking: false, documentary: false, ...over.article },
+    published: over.published ?? true,
+    savedAt: over.savedAt ?? null,
+  })
+  const stories = [
+    story('a', { article: { title: 'Mango shipment to Canada', publishedAt: '2026-12-11T10:00:00Z', top5: true } }),
+    story('b', { article: { title: 'Gilas loses to Iran', section: 'sports', kicker: 'Basketball', publishedAt: '2026-12-05T10:00:00Z' }, published: false, savedAt: '2026-12-12T01:00:00Z' }),
+    story('c', { article: { title: 'zebra crossing', dek: 'A new MANGO stand', publishedAt: '2026-11-20T10:00:00Z', featured: true }, savedAt: '2026-12-10T01:00:00Z' }),
+    story('d', { article: { title: '10 things', slug: 'ten-things-mango', publishedAt: '2026-09-01T10:00:00Z' } }),
+  ]
+  const ids = (picked) => picked.map((s) => s.article._id).join('')
+  const pick = (params, except) => ids(list.sortStories(list.filterStories(stories, read(params), now, except), read(params).sort))
+
+  assert.equal(pick({}), 'abcd', 'newest first')
+  assert.equal(pick({ sort: 'oldest' }), 'dcba')
+  assert.equal(pick({ sort: 'title' }), 'dbac', 'A–Z, numbers by value, case ignored')
+  assert.equal(pick({ sort: 'edited' }), 'bcad', 'last edited here first, then the rest newest first')
+  assert.equal(pick({ q: 'mango' }), 'acd', 'the headline, the summary and the web address are searched, whatever the case')
+  assert.equal(pick({ q: 'basketball' }), 'b', 'the kicker too')
+  assert.equal(pick({ section: 'sports' }), 'b')
+  assert.equal(pick({ status: 'live' }), 'acd')
+  assert.equal(pick({ status: 'hidden' }), 'b')
+  assert.equal(pick({ status: 'hidden', q: 'mango' }, 'status'), 'acd', 'counting both tabs leaves the status out')
+  assert.equal(pick({ place: 'top5' }), 'a')
+  assert.equal(pick({ place: 'featured' }), 'c')
+  assert.equal(pick({ when: 'day' }), 'a', 'the past 24 hours')
+  assert.equal(pick({ when: 'week' }), 'ab')
+  assert.equal(pick({ when: 'month' }), 'abc')
+
+  // The addresses of the list's views: only what differs from the whole list, newest first.
+  assert.equal(list.listHref(list.EVERY_STORY), '/admin')
+  assert.equal(list.listHref(read({ q: 'a b', section: 'news', sort: 'newest' }), {}, { per: 20, page: 3 }), '/admin?q=a+b&section=news&per=20&page=3')
+  assert.equal(list.listHref(read({ status: 'hidden', place: 'top5', when: 'day', sort: 'oldest' }), { place: '' }, { page: 1 }), '/admin?status=hidden&when=day&sort=oldest')
+
+  // A button's way back: the view it was pressed in, with its notice; never another site.
+  assert.equal(list.backToList('/admin?section=news&per=20&page=2&saved=x&problem=y', { did: 'hid', story: 'a' }), '/admin?section=news&per=20&page=2&did=hid&story=a')
+  for (const foreign of ['https://example.com/admin', '//example.com/admin', '/adminx', '/admin/../login', 'javascript:alert(1)', null, 42]) {
+    assert.equal(list.backToList(foreign, { deleted: 'T' }), '/admin?deleted=T', String(foreign))
+  }
+})
+
 console.log(`\n${passed} admin checks passed.`)
