@@ -75,7 +75,8 @@ In it, editors can:
   **Hidden**; press **Story** or **Date** to order the table by it. The tiles above it show what
   the home page has (The Big Story, 5 things today, Breaking, Documentary) and list those stories
   when pressed. Each row has **Edit**, a button to see the story on the site, **Hide** or
-  **Show**, and **Delete**, which asks first.
+  **Show**, and **Delete**, which asks first. While one of them (or **Undo**) is at work, a
+  window over the page says so; it cannot be closed, and it goes by itself once the list is back.
 - **Put a live on the site**: Live → under **Facebook** or **YouTube**, paste the live video's
   address (Facebook: from the browser bar while the video is open, `…/videos/1234…/`; YouTube:
   `youtube.com/watch?v=…`, `youtube.com/live/…` or `youtu.be/…`) → **Put it on the site**.

@@ -127,8 +127,18 @@ export async function deleteStory(_previous: StoryFormState, form: FormData): Pr
 
 const GONE = 'This story no longer exists: it may have been deleted.'
 
+/**
+ * Where a button of the list ends: the list again, with a notice. The page's script (ActionForm)
+ * asks for the address and opens it itself, so that its window over the page stays up until the
+ * list is back; a plain form post (before the script has loaded) is sent there.
+ */
+function landOn(form: FormData, href: string): string {
+  if (form.get('via') === 'script') return href
+  redirect(href)
+}
+
 /** Hides a story from the site, or shows it again. */
-export async function setStoryShown(form: FormData): Promise<void> {
+export async function setStoryShown(form: FormData): Promise<string> {
   const user = await requireAdmin()
   const id = String(form.get('id') ?? '')
   const show = form.get('show') === '1'
@@ -146,11 +156,11 @@ export async function setStoryShown(form: FormData): Promise<void> {
   } catch (error) {
     notice = { problem: saveProblem(error) }
   }
-  redirect(backToList(form.get('back'), notice))
+  return landOn(form, backToList(form.get('back'), notice))
 }
 
-/** Deletes a story for good (the button asks first; see DeleteStoryButton). */
-export async function deleteStoryFromList(form: FormData): Promise<void> {
+/** Deletes a story for good (its button asks first). */
+export async function deleteStoryFromList(form: FormData): Promise<string> {
   await requireAdmin()
   const id = String(form.get('id') ?? '')
   let notice: Record<string, string>
@@ -165,20 +175,20 @@ export async function deleteStoryFromList(form: FormData): Promise<void> {
   } catch (error) {
     notice = { problem: saveProblem(error) }
   }
-  redirect(backToList(form.get('back'), notice))
+  return landOn(form, backToList(form.get('back'), notice))
 }
 
 /** Copies what the admin saved before the site had its database (on Netlify, in Netlify Blobs) into the database. */
-export async function copyLegacyChanges(): Promise<void> {
+export async function copyLegacyChanges(form: FormData): Promise<string> {
   const user = await requireAdmin()
   let copied: Awaited<ReturnType<typeof importLegacyChanges>>
   try {
     copied = await importLegacyChanges(user.username)
   } catch (error) {
-    redirect(`/admin?problem=${encodeURIComponent(saveProblem(error))}`)
+    return landOn(form, `/admin?problem=${encodeURIComponent(saveProblem(error))}`)
   }
   refreshSite()
-  redirect(`/admin?copied=${copied.stories + copied.ads}`)
+  return landOn(form, `/admin?copied=${copied.stories + copied.ads}`)
 }
 
 // ── Facebook live ─────────────────────────────────────────────────────────

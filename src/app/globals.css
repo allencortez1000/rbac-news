@@ -175,6 +175,28 @@ html:has([data-admin-header]) {
   scroll-padding-top: 8rem;
 }
 
+/* The admin's window over the page while an update runs (src/app/admin/(panel)/BusyDialog.tsx):
+   it fades in, and its red bar keeps moving across until the update is done. */
+.busy-dialog[open] {
+  animation: busy-in .18s var(--ease-editorial);
+}
+.busy-dialog[open]::backdrop {
+  animation: busy-fade .18s var(--ease-editorial);
+}
+.busy-bar {
+  animation: busy-bar 1.1s var(--ease-editorial) infinite;
+}
+@keyframes busy-in {
+  from { opacity: 0; transform: translateY(8px) scale(.98); }
+}
+@keyframes busy-fade {
+  from { opacity: 0; }
+}
+@keyframes busy-bar {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+
 body {
   background: var(--bg);
   color: var(--fg);

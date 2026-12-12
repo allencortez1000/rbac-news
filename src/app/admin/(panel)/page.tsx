@@ -27,12 +27,11 @@ import { cx } from '@/lib/cx'
 import { formatDate, formatTime, relativeTime } from '@/lib/dates'
 import { currentTime } from '@/lib/now'
 import { SECTIONS, SECTION_LABELS, type Section } from '@/lib/sections'
-import { copyLegacyChanges, setStoryShown } from '../actions'
+import { copyLegacyChanges, deleteStoryFromList, setStoryShown } from '../actions'
 import { controlClass, errorClass, noticeClass } from '../ui'
+import { ActionButton, ActionForm } from './ActionForm'
 import { AutoSubmitSelect } from './AutoSubmitSelect'
-import { DeleteStoryButton } from './DeleteStoryButton'
-import { FormButton } from './FormButton'
-import { CloseIcon, EditIcon, ExternalIcon, EyeIcon, EyeOffIcon, SearchIcon, SortIcon } from './icons'
+import { CloseIcon, EditIcon, ExternalIcon, EyeIcon, EyeOffIcon, SearchIcon, SortIcon, TrashIcon } from './icons'
 
 export const metadata: Metadata = { title: 'Stories' }
 
@@ -60,15 +59,20 @@ function LegacyNotice({ changes }: { changes: LegacyChanges }) {
     changes.live && 'the live addresses',
   ].filter(Boolean)
   return (
-    <form action={copyLegacyChanges} role="status" className={cx(noticeClass, 'flex flex-wrap items-center gap-x-4 gap-y-3')}>
+    <ActionForm
+      action={copyLegacyChanges}
+      busy={{ title: 'Copying into the database…', detail: 'What was saved here before the site had its database.' }}
+      role="status"
+      className={cx(noticeClass, 'flex flex-wrap items-center gap-x-4 gap-y-3')}
+    >
       <span className="min-w-[260px] flex-1">
         Saved here before the site had its database, and not in it yet: {parts.join(', ')}
         {changes.files.length > 0 && `, with ${count(changes.files.length, 'uploaded file', 'uploaded files')}`}. Copy them into the database to show them on the site.
       </span>
-      <button type="submit" className="h-10 rounded-[2px] bg-ink px-4 text-[15px] text-white transition-colors hover:bg-rbac-red">
+      <ActionButton className="h-10 rounded-[2px] bg-ink px-4 text-[15px] text-white transition-colors hover:bg-rbac-red disabled:opacity-60">
         Copy into the database
-      </button>
-    </form>
+      </ActionButton>
+    </ActionForm>
   )
 }
 
@@ -308,19 +312,31 @@ function StoryRow({ story, back, now }: { story: AdminStory; back: string; now: 
               <ExternalIcon />
             </span>
           )}
-          <form action={setStoryShown}>
-            <input type="hidden" name="id" value={a._id} />
-            <input type="hidden" name="show" value={story.published ? '0' : '1'} />
-            <input type="hidden" name="back" value={back} />
-            <FormButton
+          <ActionForm
+            action={setStoryShown}
+            fields={{ id: a._id, show: story.published ? '0' : '1', back }}
+            busy={{ title: story.published ? 'Hiding the story from the site…' : 'Putting the story back on the site…', detail: `“${a.title}”` }}
+          >
+            <ActionButton
               label={story.published ? `Hide “${a.title}” from the site` : `Show “${a.title}” on the site`}
               title={story.published ? 'Hide from the site' : 'Show on the site'}
               className={iconButton}
             >
               {story.published ? <EyeOffIcon /> : <EyeIcon />}
-            </FormButton>
-          </form>
-          <DeleteStoryButton id={a._id} title={a.title} back={back} className={cx(iconButton, 'hover:border-rbac-red/40 hover:text-rbac-red-deep')} />
+            </ActionButton>
+          </ActionForm>
+          {/* Delete asks first. Without the page's script it cannot, so it opens the story, whose own Delete asks too. */}
+          <ActionForm
+            action={deleteStoryFromList}
+            fields={{ id: a._id, back }}
+            confirm={`Delete “${a.title}”? It comes off the site and out of this list for good.`}
+            fallback={edit}
+            busy={{ title: 'Deleting the story…', detail: `“${a.title}”` }}
+          >
+            <ActionButton label={`Delete “${a.title}”`} title="Delete" className={cx(iconButton, 'hover:border-rbac-red/40 hover:text-rbac-red-deep')}>
+              <TrashIcon />
+            </ActionButton>
+          </ActionForm>
         </div>
       </td>
     </tr>
@@ -410,15 +426,18 @@ export default async function StoriesPage({ searchParams }: StoriesPageProps) {
           </p>
         )}
         {actedOn && params.did === 'hid' && (
-          <form action={setStoryShown} role="status" className={cx(noticeClass, 'flex flex-wrap items-center gap-x-4 gap-y-2')}>
+          <ActionForm
+            action={setStoryShown}
+            fields={{ id: actedOn.article._id, show: '1', back: here }}
+            busy={{ title: 'Putting the story back on the site…', detail: `“${actedOn.article.title}”` }}
+            role="status"
+            className={cx(noticeClass, 'flex flex-wrap items-center gap-x-4 gap-y-2')}
+          >
             <span className="min-w-[240px] flex-1">“{actedOn.article.title}” is hidden: the site no longer shows it.</span>
-            <input type="hidden" name="id" value={actedOn.article._id} />
-            <input type="hidden" name="show" value="1" />
-            <input type="hidden" name="back" value={here} />
-            <FormButton className="h-9 rounded-[2px] border border-ink px-3.5 text-[14px] transition-colors hover:bg-ink hover:text-white disabled:opacity-60">
+            <ActionButton className="h-9 rounded-[2px] border border-ink px-3.5 text-[14px] transition-colors hover:bg-ink hover:text-white disabled:opacity-60">
               Undo
-            </FormButton>
-          </form>
+            </ActionButton>
+          </ActionForm>
         )}
         {actedOn && params.did === 'showed' && (
           <p role="status" className={noticeClass}>
