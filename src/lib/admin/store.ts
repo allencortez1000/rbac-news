@@ -41,11 +41,13 @@ export interface AdminStore {
   live: { facebookUrl: string; facebookTitle: string } | null
   /** The YouTube live set in the admin, if any: a video's address (https://www.youtube.com/watch?v=…). */
   youtube: { url: string; title: string } | null
+  /** The seasonal greeting video (an upload, or a Facebook or YouTube address), and whether the home page shows it. */
+  seasonal: { url: string; title: string; on: boolean } | null
   /** Advertisers' videos for the Advertise page, in the order they are shown. */
   ads: StoredAdVideo[]
 }
 
-export const emptyStore = (): AdminStore => ({ articles: {}, deleted: [], live: null, youtube: null, ads: [] })
+export const emptyStore = (): AdminStore => ({ articles: {}, deleted: [], live: null, youtube: null, seasonal: null, ads: [] })
 
 export function dataDir(): string {
   return process.env.ADMIN_DATA_DIR?.trim() || path.join(process.cwd(), '.data')
@@ -87,7 +89,14 @@ export async function readAdminStore(): Promise<AdminStore> {
       throw error
     }
   }
-  return { articles: saved.articles ?? {}, deleted: saved.deleted ?? [], live: saved.live ?? null, youtube: saved.youtube ?? null, ads: saved.ads ?? [] }
+  return {
+    articles: saved.articles ?? {},
+    deleted: saved.deleted ?? [],
+    live: saved.live ?? null,
+    youtube: saved.youtube ?? null,
+    seasonal: saved.seasonal ?? null,
+    ads: saved.ads ?? [],
+  }
 }
 
 // Saves one after another, so two at once cannot lose either's change.

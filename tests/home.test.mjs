@@ -6,7 +6,7 @@
 // Usage: node tests/home.test.mjs   (Node 23.6 or later: it loads the TypeScript source)
 import assert from 'node:assert/strict'
 
-const { selectToday, selectTicker } = await import('../src/components/home/todayPicks.ts')
+const { inPickOrder, selectToday, selectTicker } = await import('../src/components/home/todayPicks.ts')
 
 let passed = 0
 const check = async (name, run) => {
@@ -50,6 +50,18 @@ await check('her picks come first, then today’s newest, five in all', () => {
   const strip = selectToday(all, now)
   assert.deepEqual(ids(strip), ['p5', 'p3', 't7', 't6', 't4'])
   assert.equal(strip.allToday, true)
+})
+
+await check('her picks go in the order she set, those without a place after them, newest first', () => {
+  const all = [
+    story('n1', today(13), { top5: true }),
+    story('r2', today(12), { top5: true, top5Rank: 2 }),
+    story('t', today(11)),
+    story('n2', today(10), { top5: true }),
+    story('r1', today(9), { top5: true, top5Rank: 1 }),
+  ]
+  assert.deepEqual(ids(selectToday(all, now)), ['r1', 'r2', 'n1', 'n2', 't'])
+  assert.deepEqual(inPickOrder(all.filter((a) => a.top5)).map((a) => a._id), ['r1', 'r2', 'n1', 'n2'])
 })
 
 await check('a pick of yesterday is not a pick today: it only fills in as an earlier story', () => {

@@ -1,0 +1,66 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import { youtubeId } from '@/components/article/youtube'
+import { FacebookPlayer } from '@/components/live/FacebookLive'
+import type { SeasonalVideo } from '@/lib/content/types'
+
+/**
+ * The seasonal greeting video in the home page's Live slot (the head's review, R7), filling the
+ * positioned box it is put in. It loads and starts, without sound, only once the slot is on
+ * screen, so visitors who never scroll that far do not download it; an uploaded video pauses
+ * again when the slot leaves the screen. Never a LIVE badge.
+ */
+export function SeasonalPlayer({ video }: { video: SeasonalVideo }) {
+  const box = useRef<HTMLDivElement>(null)
+  const player = useRef<HTMLVideoElement>(null)
+  const [seen, setSeen] = useState(false)
+  const title = video.title || 'A greeting from RBAC News'
+
+  useEffect(() => {
+    const element = box.current
+    if (!element) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setSeen(true)
+        const file = player.current
+        if (!file) return
+        if (!entry.isIntersecting) return file.pause()
+        // Given its address here, not in the markup, so nothing loads before the slot is on screen.
+        if (file.getAttribute('src') !== video.url) file.src = video.url
+        file.play().catch(() => undefined)
+      },
+      { threshold: 0.5 },
+    )
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [video.url])
+
+  const id = video.kind === 'youtube' ? youtubeId(video.url) : null
+  return (
+    <div ref={box} className="absolute inset-0 bg-black">
+      {video.kind === 'file' && (
+        <video
+          ref={player}
+          muted
+          loop
+          playsInline
+          controls
+          preload="none"
+          aria-label={title}
+          className="absolute inset-0 h-full w-full object-contain"
+        />
+      )}
+      {seen && id && (
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&playsinline=1&rel=0&loop=1&playlist=${id}`}
+          title={`${title} (YouTube video)`}
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          allowFullScreen
+          className="absolute inset-0 h-full w-full border-0"
+        />
+      )}
+      {seen && video.kind === 'facebook' && <FacebookPlayer href={video.url} title={title} live={false} />}
+    </div>
+  )
+}

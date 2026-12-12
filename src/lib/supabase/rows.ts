@@ -7,7 +7,7 @@
  * (tests/supabase.test.mjs).
  */
 import type { StoredAdVideo } from '../admin/store'
-import type { AdVideo, Article, Author, AuthorSummary, BodyBlock, Episode, LiveStatus, LiveUpdate, Program, ProgramSummary, Section, SiteSettings, Tag } from '../content/types'
+import type { AdVideo, Article, Author, AuthorSummary, BodyBlock, Episode, LiveStatus, LiveUpdate, Program, ProgramSummary, SeasonalVideo, Section, SiteSettings, Tag } from '../content/types'
 
 /** Postgres answers "2026-12-05 05:47:00+00"; the site compares times as "2026-12-05T05:47:00.000Z". */
 export function iso(value: string): string
@@ -77,6 +77,8 @@ export interface ArticleRow {
   type: string
   breaking: boolean
   top5: boolean
+  /** Added by the second migration (20261212090000): absent before it runs. */
+  top5_rank?: number | null
   featured: boolean
   documentary: boolean
   source_url: string | null
@@ -114,6 +116,7 @@ export function articleToRow(article: Article, meta: StoryMeta): ArticleRow {
     type: article.type,
     breaking: article.breaking,
     top5: article.top5,
+    top5_rank: article.top5Rank ?? null,
     featured: article.featured,
     documentary: article.documentary,
     source_url: article.sourceUrl || null,
@@ -155,6 +158,7 @@ export function rowToArticle(row: ArticleRow, { authors, tags, readingMinutes }:
     type: row.type === 'liveblog' ? 'liveblog' : 'standard',
     body: row.body,
   }
+  if (row.top5_rank) article.top5Rank = row.top5_rank
   if (row.updated_at) article.updatedAt = iso(row.updated_at)
   if (row.date_only) article.dateOnly = true
   if (row.source_url) article.sourceUrl = row.source_url
@@ -247,8 +251,34 @@ export interface LiveRow {
   facebook_title: string | null
   youtube_url: string | null
   youtube_title: string | null
+  /** Added by the second migration (20261212090000): absent before it runs. */
+  seasonal_video_url?: string | null
+  seasonal_video_title?: string | null
+  seasonal_video_on?: boolean
   updated_at: string | null
   updated_by: string | null
+}
+
+/** What a seasonal video's address is: an upload (/uploads/…), a YouTube video or a Facebook one. */
+export function seasonalKind(url: string): SeasonalVideo['kind'] {
+  if (url.startsWith('/uploads/') || /\.(mp4|webm)(\?|$)/i.test(url)) return 'file'
+  return /(^|\.|\/\/)(youtube\.com|youtu\.be|youtube-nocookie\.com)\//i.test(url) ? 'youtube' : 'facebook'
+}
+
+/** The seasonal video the admin set, as saved there (on or off). */
+export interface AdminSeasonal {
+  url: string
+  title: string
+  on: boolean
+}
+
+export function rowToAdminSeasonal(row: LiveRow | null): AdminSeasonal | null {
+  return row?.seasonal_video_url ? { url: row.seasonal_video_url, title: row.seasonal_video_title ?? '', on: Boolean(row.seasonal_video_on) } : null
+}
+
+/** The seasonal video the site shows: only while it is switched on. */
+export function seasonalVideo(saved: AdminSeasonal | null): SeasonalVideo | null {
+  return saved?.on && saved.url ? { kind: seasonalKind(saved.url), url: saved.url, title: saved.title } : null
 }
 
 /**
@@ -264,16 +294,22 @@ export function rowToLiveStatus(row: LiveRow, nextProgram: ProgramSummary | null
     title: row.title || 'RBAC News Live',
     nextProgram,
     lastStreamUrl: row.last_stream_url,
+    seasonal: seasonalVideo(rowToAdminSeasonal(row)),
   }
   if (row.facebook_url) return { ...status, isLive: true, platform: 'facebook', title: row.facebook_title || status.title }
   return row.youtube_url ? { ...status, isLive: true, platform: 'youtube', youtubeUrl: row.youtube_url, title: row.youtube_title || status.title } : status
 }
 
-/** The Facebook and YouTube lives set in the admin, in the shape of the admin's store. */
-export function rowToAdminLive(row: LiveRow | null): { live: { facebookUrl: string; facebookTitle: string } | null; youtube: { url: string; title: string } | null } {
+/** The Facebook and YouTube lives and the seasonal video set in the admin, in the shape of the admin's store. */
+export function rowToAdminLive(row: LiveRow | null): {
+  live: { facebookUrl: string; facebookTitle: string } | null
+  youtube: { url: string; title: string } | null
+  seasonal: AdminSeasonal | null
+} {
   return {
     live: row?.facebook_url ? { facebookUrl: row.facebook_url, facebookTitle: row.facebook_title ?? '' } : null,
     youtube: row?.youtube_url ? { url: row.youtube_url, title: row.youtube_title ?? '' } : null,
+    seasonal: rowToAdminSeasonal(row),
   }
 }
 

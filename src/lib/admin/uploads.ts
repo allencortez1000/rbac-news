@@ -13,6 +13,8 @@ export const VIDEO_TYPES: Record<string, string> = { 'video/mp4': 'mp4', 'video/
 export const VIDEO_MAX_BYTES = 200 * 1024 * 1024
 /** On Netlify, whose functions take a request of about 6 MB at most, until the database's storage takes the uploads. */
 export const NETLIFY_VIDEO_MAX_BYTES = 4 * 1024 * 1024
+/** The seasonal greeting video (the head's review, R7): 50 MB at most, wherever the site keeps it. */
+export const SEASONAL_VIDEO_MAX_BYTES = 50 * 1024 * 1024
 
 /**
  * How long browsers and the CDN of the Supabase storage keep a file, in seconds. An hour (the

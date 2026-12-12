@@ -165,6 +165,7 @@ export const sanitySource: ContentSource = {
       title: raw?.title ?? 'RBAC News Live',
       nextProgram: next ? programSummary(next) : null,
       lastStreamUrl: raw?.lastStreamUrl ?? null,
+      seasonal: null,
     }
     return status
   },

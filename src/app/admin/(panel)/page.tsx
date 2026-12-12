@@ -28,7 +28,8 @@ import { cx } from '@/lib/cx'
 import { formatDate, formatTime, relativeTime } from '@/lib/dates'
 import { currentTime } from '@/lib/now'
 import { SECTIONS, SECTION_LABELS, type Section } from '@/lib/sections'
-import { copyLegacyChanges, deleteStoryFromList, setStoryShown } from '../actions'
+import { copyLegacyChanges, deleteStoryFromList, movePick, setStoryShown } from '../actions'
+import { inPickOrder } from '@/components/home/todayPicks'
 import { controlClass, errorClass, noticeClass } from '../ui'
 import { ActionButton, ActionForm } from './ActionForm'
 import { AutoSubmitSelect } from './AutoSubmitSelect'
@@ -171,6 +172,58 @@ function placementTiles(all: AdminStory[], now: Date): Tile[] {
       note: documentaries.length ? 'In the Documentaries band of the home page.' : 'None ticked: no Documentaries band.',
     },
   ]
+}
+
+const orderButton = 'grid size-9 place-items-center rounded-[2px] border border-rule bg-paper-raised text-[16px] transition-colors hover:border-ink disabled:cursor-not-allowed disabled:opacity-40'
+
+/**
+ * Today's "5 things today" picks in the order the strip under the home page's banner shows them,
+ * with buttons to move each up or down (the head's review, R5). The first five are on the site.
+ */
+function PickOrder({ picks, back }: { picks: AdminStory['article'][]; back: string }) {
+  const move = (article: AdminStory['article'], direction: 'up' | 'down', can: boolean) => {
+    const label = `Move “${article.title}” ${direction}`
+    const arrow = direction === 'up' ? '↑' : '↓'
+    if (!can)
+      return (
+        <button type="button" disabled aria-label={label} className={orderButton}>
+          {arrow}
+        </button>
+      )
+    return (
+      <ActionForm action={movePick} fields={{ id: article._id, direction, back }} busy={{ title: `Moving the story ${direction}…`, detail: `“${article.title}”` }}>
+        <ActionButton label={label} className={orderButton}>
+          {arrow}
+        </ActionButton>
+      </ActionForm>
+    )
+  }
+  return (
+    <section aria-labelledby="order-title" className="mt-4 rounded-[3px] border border-rule bg-paper-raised/60 p-4 sm:p-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 id="order-title" className="kicker text-ink">
+          Order of “5 things today”
+        </h2>
+        <p className="text-[13.5px] text-ink-soft">
+          {picks.length > 5 ? `${picks.length} picked: only the first 5 show.` : 'The strip under the home page’s banner shows them in this order.'}
+        </p>
+      </div>
+      <ol className="mt-3 divide-y divide-rule">
+        {picks.map((article, i) => (
+          <li key={article._id} className={cx('flex items-center gap-3 py-2', i >= 5 && 'opacity-60')}>
+            <span className="mono w-7 shrink-0 text-[15px] tabular-nums">{String(i + 1).padStart(2, '0')}</span>
+            <Link href={`/admin/stories/${encodeURIComponent(article._id)}`} className="min-w-0 flex-1 truncate text-[15.5px] hover:underline hover:underline-offset-4">
+              {article.title}
+            </Link>
+            <div className="flex shrink-0 gap-1.5">
+              {move(article, 'up', i > 0)}
+              {move(article, 'down', i < picks.length - 1)}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
 }
 
 /** Removes one filter. */
@@ -390,6 +443,8 @@ export default async function StoriesPage({ searchParams }: StoriesPageProps) {
   const savedStory = find(params.saved)
   const actedOn = params.did === 'hid' || params.did === 'showed' ? find(params.story) : undefined
   const tiles = placementTiles(all, currentTime())
+  const pickDay = manilaDayOf(currentTime().toISOString())
+  const picks = inPickOrder(all.filter((s) => s.published && s.article.top5 && manilaDayOf(s.article.publishedAt) === pickDay).map((s) => s.article))
   const hiddenTotal = all.filter((s) => !s.published).length
   const dateSort = query.sort === 'newest' ? 'down' : query.sort === 'oldest' ? 'up' : null
   const clearAll = listHref(EVERY_STORY, { sort: query.sort }, { per })
@@ -503,6 +558,7 @@ export default async function StoriesPage({ searchParams }: StoriesPageProps) {
             )
           })}
         </ul>
+        {picks.length > 0 && <PickOrder picks={picks} back={here} />}
       </section>
 
       <section aria-label="The stories" className="mt-8 overflow-hidden rounded-[3px] border border-rule bg-paper-raised/50">

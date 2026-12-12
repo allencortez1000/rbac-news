@@ -15,7 +15,10 @@ import {
   moveAd as moveAdBy,
   putAd,
   putLive,
+  putSeasonal,
   putStory,
+  readLive,
+  setPickOrder,
   removeAd,
   removeStory,
   usingSupabase,
@@ -24,7 +27,8 @@ import {
 import { currentAdmin, endSession, requireAdmin, sessionConfigured, startSession } from '@/lib/admin/session'
 import { isReadOnlyError, type StoredAdVideo } from '@/lib/admin/store'
 import { backToList } from '@/lib/admin/storyList'
-import { refreshSite, slugify, storyFromForm, type StoryFormError } from '@/lib/admin/stories'
+import { fiveToday, manilaDayOf, refreshSite, slugify, storyFromForm, type StoryFormError } from '@/lib/admin/stories'
+import { inPickOrder } from '@/components/home/todayPicks'
 import { PICTURE_MAX_BYTES, PICTURE_TYPES, VIDEO_TYPES, uploadName } from '@/lib/admin/uploads'
 import { getAuthors } from '@/lib/content'
 import { currentTime } from '@/lib/now'
@@ -179,6 +183,33 @@ export async function deleteStoryFromList(form: FormData): Promise<string> {
   return landOn(form, backToList(form.get('back'), notice))
 }
 
+/** Moves one of today's "5 things today" picks a place up or down; every pick of today then has its place. */
+export async function movePick(form: FormData): Promise<string> {
+  const user = await requireAdmin()
+  const id = String(form.get('id') ?? '')
+  const step = form.get('direction') === 'up' ? -1 : 1
+  let notice: Record<string, string> = {}
+  try {
+    const stories = await listStories()
+    const { today } = fiveToday(stories, null, currentTime())
+    const picks = inPickOrder(stories.filter((s) => s.published && s.article.top5 && manilaDayOf(s.article.publishedAt) === today).map((s) => s.article))
+    const at = picks.findIndex((a) => a._id === id)
+    const to = at + step
+    if (at === -1) notice = { problem: 'This story is no longer in “5 things today”.' }
+    else if (to >= 0 && to < picks.length) {
+      ;[picks[at], picks[to]] = [picks[to], picks[at]]
+      await setPickOrder(
+        picks.map((a) => a._id),
+        user.username,
+      )
+      refreshSite()
+    }
+  } catch (error) {
+    notice = { problem: saveProblem(error) }
+  }
+  return landOn(form, backToList(form.get('back'), notice))
+}
+
 /** Copies what the admin saved before the site had its database (on Netlify, in Netlify Blobs) into the database. */
 export async function copyLegacyChanges(form: FormData): Promise<string> {
   const user = await requireAdmin()
@@ -256,11 +287,102 @@ export async function saveLive(previous: LiveFormState, form: FormData): Promise
       }
 }
 
+// ── the seasonal video ────────────────────────────────────────────────────
+
+export interface SeasonalFormState {
+  error: string | null
+  field?: string
+  message: string | null
+  /** What is saved now. */
+  seasonal: { url: string; title: string; on: boolean } | null
+}
+
+/**
+ * Saves the seasonal greeting video (the head's review, R7): a video already uploaded (see
+ * prepareVideoUpload), or a Facebook or YouTube video's address; its title; and whether the home
+ * page's Live slot plays it while nothing is live. "remove" takes it away, with its file.
+ */
+export async function saveSeasonal(previous: SeasonalFormState, form: FormData): Promise<SeasonalFormState> {
+  const user = await requireAdmin()
+  const text = (name: string) => String(form.get(name) ?? '').trim()
+  const refuse = (error: string, field?: string): SeasonalFormState => ({ error, field, message: null, seasonal: previous.seasonal })
+  let saved: SeasonalFormState['seasonal']
+  try {
+    saved = (await readLive()).seasonal
+  } catch (error) {
+    return refuse(saveProblem(error))
+  }
+
+  if (form.get('intent') === 'remove') {
+    try {
+      await putSeasonal(null, user.username)
+    } catch (error) {
+      return refuse(saveProblem(error))
+    }
+    await dropUpload(uploadName(saved?.url)).catch(() => undefined)
+    refreshSite()
+    return { error: null, message: 'Removed: the home page’s Live slot no longer plays it.', seasonal: null }
+  }
+
+  const uploaded = text('video')
+  let link = text('link')
+  let url: string
+  if (uploaded) {
+    const name = uploadName(uploaded)
+    if (!name) return refuse('The video was not uploaded: choose it again.', 'seasonal-file')
+    if (`/uploads/${name}` !== saved?.url) {
+      const check = await checkUploadedVideo(name)
+      if (check === 'missing') return refuse('The uploaded video is missing: choose it again.', 'seasonal-file')
+      if (check === 'not-video') return refuse('That file is not a video the site can play. Save or export it as MP4 and try again.', 'seasonal-file')
+    }
+    url = `/uploads/${name}`
+  } else if (link) {
+    const videoId = youtubeId(link)
+    if (videoId) {
+      const check = await checkYouTubeVideo(videoId)
+      if (check.ok === false)
+        return refuse(
+          check.problem === 'not-found'
+            ? 'YouTube does not know this video: check the address.'
+            : 'YouTube will not show this video on other sites: in YouTube Studio, make it Public or Unlisted and tick “Allow embedding”, then try again.',
+          'seasonal-link',
+        )
+      link = youtubeWatchUrl(videoId)
+    } else if (isFacebookShareLink(link)) {
+      return refuse('That is a Share link, which Facebook’s player cannot show. Open the video on facebook.com and copy the address from the browser bar (…/videos/1234…/).', 'seasonal-link')
+    } else if (!isFacebookVideoUrl(link)) {
+      return refuse('Give the address of a video on YouTube or Facebook, or upload the video.', 'seasonal-link')
+    }
+    url = link
+  } else if (saved?.url) {
+    url = saved.url
+  } else {
+    return refuse('Upload the video, or paste its address on Facebook or YouTube.', 'seasonal-file')
+  }
+
+  const seasonal = { url, title: text('title'), on: form.get('on') === 'on' }
+  try {
+    await putSeasonal(seasonal, user.username)
+  } catch (error) {
+    return refuse(saveProblem(error))
+  }
+  // The file of the video it replaces.
+  if (saved?.url && saved.url !== url) await dropUpload(uploadName(saved.url)).catch(() => undefined)
+  refreshSite()
+  return {
+    error: null,
+    message: seasonal.on
+      ? 'Saved: the home page’s Live slot plays it while nothing is live, within half a minute.'
+      : 'Saved, switched off: the home page does not show it until you switch it on.',
+    seasonal,
+  }
+}
+
 // ── advertisers' videos ───────────────────────────────────────────────────
 
 export type AdFormState = StoryFormError | null
 
-const megabytes = (bytes: number) => `${Math.round(bytes / 1024 / 1024)} MB`
+const megabytes = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${Math.round(bytes / 1024 / 1024)} MB`)
 
 /**
  * With the database's storage: where the admin's browser sends a video, straight to the storage
@@ -272,7 +394,7 @@ export async function prepareVideoUpload(file: { type: string; name: string; siz
   const extension = VIDEO_TYPES[file.type]
   if (!extension) return { error: 'The video must be an MP4 or WebM file. Save or export it as MP4 first.' }
   if (!(file.size > 0)) return { error: 'That file is empty: choose the video again.' }
-  if (file.size > videoMaxBytes()) return { error: `The video is larger than ${megabytes(videoMaxBytes())}: make it shorter or smaller and try again.` }
+  if (file.size > videoMaxBytes()) return { error: `The video is ${megabytes(file.size)}, and the most the site takes is ${megabytes(videoMaxBytes())}: make it shorter or smaller and try again.` }
   const name = `${slugify(String(file.name).replace(/\.[^.]*$/, '')).slice(0, 50) || 'video'}-${randomBytes(4).toString('hex')}.${extension}`
   try {
     return { uploadUrl: await directUploadAddress(name), url: `/uploads/${name}` }

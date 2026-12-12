@@ -38,7 +38,7 @@ export function useFacebookLive(paused = false): FacebookLive | null {
  * its player from the address, so the box is measured first. It starts muted where Facebook
  * allows it to start by itself; otherwise the visitor presses play.
  */
-export function FacebookPlayer({ href, title, className }: { href: string; title: string; className?: string }) {
+export function FacebookPlayer({ href, title, className, live = true }: { href: string; title: string; className?: string; live?: boolean }) {
   const box = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState<{ width: number; height: number } | null>(null)
 
@@ -52,7 +52,7 @@ export function FacebookPlayer({ href, title, className }: { href: string; title
       {size && (
         <iframe
           src={facebookPlayerSrc(href, size.width, size.height)}
-          title={`${title} (Facebook Live)`}
+          title={live ? `${title} (Facebook Live)` : `${title} (Facebook video)`}
           allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen"
           allowFullScreen
           scrolling="no"

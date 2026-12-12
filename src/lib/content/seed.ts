@@ -184,6 +184,7 @@ export function seedLiveStatus(programs: Program[]): LiveStatus {
     title: liveJson.title,
     nextProgram: next ? programSummary(next) : null,
     lastStreamUrl: liveJson.lastStreamUrl,
+    seasonal: null,
   }
 }
 

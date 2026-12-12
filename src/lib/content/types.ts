@@ -68,6 +68,8 @@ export interface ArticleSummary {
   readTime: number
   breaking: boolean
   top5: boolean
+  /** Its place in "5 things today" (1 first), when the newsroom set one. */
+  top5Rank?: number
   featured: boolean
   documentary: boolean
   type: ArticleType
@@ -137,6 +139,16 @@ export interface LiveStatus {
   title: string
   nextProgram: ProgramSummary | null
   lastStreamUrl: string | null
+  /** The seasonal greeting video, while switched on in the admin: the home page's Live slot plays it when nothing is live. */
+  seasonal: SeasonalVideo | null
+}
+
+/** A greeting video for the season (the head's review, R7). It never turns on a LIVE badge. */
+export interface SeasonalVideo {
+  /** An upload (a video file), or a video on YouTube or Facebook. */
+  kind: 'file' | 'youtube' | 'facebook'
+  url: string
+  title: string
 }
 
 export interface OnAirSlot {

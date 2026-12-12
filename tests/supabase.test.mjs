@@ -33,6 +33,11 @@ for (const [, table, body] of sql.matchAll(/create table public\.(\w+) \(\n([\s\
   }
   tables.set(table, columns)
 }
+// …and the columns later migrations add to them.
+for (const [, table, name, rest] of sql.matchAll(/alter table public\.(\w+) add column if not exists ([a-z_][a-z0-9_]*) [a-z]+(?:\[\])?\b([^;]*);/g)) {
+  const notNull = /\bnot null\b/.test(rest)
+  tables.get(table).set(name, { notNull, required: notNull && !/\bdefault\b/.test(rest) })
+}
 
 /** Fails unless every row fits the table: known columns only, every required one given, no null where none may be. */
 function fitsTable(table, list) {
@@ -109,6 +114,8 @@ await check('a built-in story reads back from its row as the site has it, and it
     // The admin saves a story with articleToRow: the same row.
     assert.deepEqual(rows.articleToRow(article, { published: row.published, origin: row.origin, savedAt: row.saved_at, savedBy: row.saved_by }), {
       ...row,
+      // The import leaves her order alone; the admin's save writes it, empty for a built-in story.
+      top5_rank: null,
       published_at: article.publishedAt,
     })
   }
@@ -128,6 +135,13 @@ await check('a story saved in the admin fits the table, live updates and the tim
   assert.equal(back.updatedAt, '2026-12-11T07:00:00.000Z')
   assert.deepEqual(back.liveUpdates, article.liveUpdates)
   assert.equal(back.type, 'liveblog')
+  // Her place for it in "5 things today" goes to the table and back.
+  const placed = rows.articleToRow({ ...article, top5: true, top5Rank: 2 }, { published: true, origin: 'admin', savedAt: '2026-12-11T07:01:00+00:00', savedBy: 'rbacadmin' })
+  fitsTable('articles', [placed])
+  assert.equal(placed.top5_rank, 2)
+  assert.equal(rows.rowToArticle(placed, lookups).top5Rank, 2)
+  assert.equal(row.top5_rank, null, 'no place: empty')
+  assert.equal(back.top5Rank, undefined)
   assert.equal(rows.rowToArticle({ ...row, author_slug: 'gone' }, lookups).author.name, 'RBAC News', 'an author no longer there: the newsroom')
 })
 
@@ -170,7 +184,7 @@ await check('a programme reads back with its host and its episodes newest first'
 await check('the live settings read back as the built-in ones, and a YouTube live set in the admin puts the site live', async () => {
   const live = await seed('live.json')
   const row = { ...built.live_settings[0], facebook_url: null, facebook_title: null, youtube_url: null, youtube_title: null, updated_at: null, updated_by: null }
-  assert.deepEqual(rows.rowToLiveStatus(row, null), { ...live, platform: null, nextProgram: null })
+  assert.deepEqual(rows.rowToLiveStatus(row, null), { ...live, platform: null, seasonal: null, nextProgram: null })
   const onAir = rows.rowToLiveStatus({ ...row, youtube_url: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', youtube_title: 'Morning news' }, null)
   assert.equal(onAir.isLive, true)
   assert.equal(onAir.platform, 'youtube')
@@ -184,8 +198,23 @@ await check('the live settings read back as the built-in ones, and a YouTube liv
   assert.deepEqual(rows.rowToAdminLive({ ...row, facebook_url: 'https://www.facebook.com/rbacnews/videos/123/', facebook_title: '' }), {
     live: { facebookUrl: 'https://www.facebook.com/rbacnews/videos/123/', facebookTitle: '' },
     youtube: null,
+    seasonal: null,
   })
-  assert.deepEqual(rows.rowToAdminLive(null), { live: null, youtube: null })
+  assert.deepEqual(rows.rowToAdminLive(null), { live: null, youtube: null, seasonal: null })
+})
+
+await check('the seasonal video shows only while it is switched on, and its kind comes from its address', () => {
+  const row = { ...built.live_settings[0], facebook_url: null, youtube_url: null }
+  const saved = { ...row, seasonal_video_url: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', seasonal_video_title: 'Merry Christmas', seasonal_video_on: false }
+  fitsTable('live_settings', [saved])
+  assert.equal(rows.rowToLiveStatus(saved, null).seasonal, null, 'off: not on the site')
+  assert.deepEqual(rows.rowToAdminLive(saved).seasonal, { url: saved.seasonal_video_url, title: 'Merry Christmas', on: false }, 'off: still in the admin')
+  assert.deepEqual(rows.rowToLiveStatus({ ...saved, seasonal_video_on: true }, null).seasonal, { kind: 'youtube', url: saved.seasonal_video_url, title: 'Merry Christmas' })
+  assert.equal(rows.seasonalKind('/uploads/videos/greeting.mp4'), 'file')
+  assert.equal(rows.seasonalKind('https://example.supabase.co/storage/v1/object/public/media/videos/a.webm'), 'file')
+  assert.equal(rows.seasonalKind('https://youtu.be/aqz-KE-bpKQ'), 'youtube')
+  assert.equal(rows.seasonalKind('https://www.facebook.com/rbacnews/videos/123/'), 'facebook')
+  assert.equal(rows.rowToLiveStatus({ ...saved, seasonal_video_url: null, seasonal_video_on: true }, null).seasonal, null, 'on with no video: nothing')
 })
 
 await check('the site settings read back exactly as the built-in ones', async () => {

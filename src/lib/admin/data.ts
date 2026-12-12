@@ -89,6 +89,23 @@ export async function putStory(article: StoredArticle, existing: AdminStory | nu
   must(await db().from('articles').upsert(row), 'saving the story')
 }
 
+/** Gives today's "5 things today" picks their places, in the order given (1 first). */
+export async function setPickOrder(ids: string[], username: string): Promise<void> {
+  if (!usingSupabase()) {
+    const stories = await listStories()
+    await legacy.updateAdminStore((store) => {
+      ids.forEach((id, index) => {
+        const saved = store.articles[id]
+        const story = stories.find((s) => s.article._id === id)
+        if (saved) store.articles[id] = { ...saved, top5Rank: index + 1 }
+        else if (story) store.articles[id] = { ...story.article, top5Rank: index + 1, published: story.published, savedAt: new Date().toISOString(), savedBy: username }
+      })
+    })
+    return
+  }
+  await Promise.all(ids.map(async (id, index) => must(await db().from('articles').update({ top5_rank: index + 1 }).eq('id', id), 'ordering “5 things today”')))
+}
+
 /** Deletes a story for good (one that came with the site too). */
 export async function removeStory(id: string): Promise<void> {
   if (!usingSupabase()) {
@@ -104,13 +121,13 @@ export async function removeStory(id: string): Promise<void> {
 
 // ── live ──────────────────────────────────────────────────────────────────
 
-export type AdminLive = Pick<AdminStore, 'live' | 'youtube'>
+export type AdminLive = Pick<AdminStore, 'live' | 'youtube' | 'seasonal'>
 
-/** The Facebook and YouTube lives set in the admin. */
+/** The Facebook and YouTube lives and the seasonal video set in the admin. */
 export async function readLive(): Promise<AdminLive> {
   if (!usingSupabase()) {
-    const { live, youtube } = await legacy.readAdminStore()
-    return { live, youtube }
+    const { live, youtube, seasonal } = await legacy.readAdminStore()
+    return { live, youtube, seasonal }
   }
   return rowToAdminLive(must(await db().from('live_settings').select('*').eq('id', 1).maybeSingle<LiveRow>(), 'reading the live settings'))
 }
@@ -127,6 +144,18 @@ export async function putLive(platform: 'facebook' | 'youtube', value: { url: st
   const change =
     platform === 'youtube' ? { youtube_url: value?.url ?? null, youtube_title: value?.title || null } : { facebook_url: value?.url ?? null, facebook_title: value?.title || null }
   must(await db().from('live_settings').upsert({ id: 1, ...change, updated_at: new Date().toISOString(), updated_by: username }), 'saving the live')
+}
+
+/** Saves the seasonal video (its address, title and whether the home page shows it), or with null removes it. */
+export async function putSeasonal(value: AdminStore['seasonal'], username: string): Promise<void> {
+  if (!usingSupabase()) {
+    await legacy.updateAdminStore((store) => {
+      store.seasonal = value
+    })
+    return
+  }
+  const change = { seasonal_video_url: value?.url ?? null, seasonal_video_title: value?.title || null, seasonal_video_on: Boolean(value?.on) }
+  must(await db().from('live_settings').upsert({ id: 1, ...change, updated_at: new Date().toISOString(), updated_by: username }), 'saving the seasonal video')
 }
 
 // ── advertisers' videos ───────────────────────────────────────────────────

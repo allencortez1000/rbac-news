@@ -15,8 +15,18 @@ const manilaDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', y
 const manilaDay = (date: Date) => manilaDate.format(date)
 
 /**
+ * Her picks in the order she set (1 first); those without a place after them, as they come
+ * (newest first). The admin's order panel shows them in this same order.
+ */
+export function inPickOrder<T extends { top5Rank?: number | null }>(picks: T[]): T[] {
+  const place = (a: T) => a.top5Rank ?? Number.POSITIVE_INFINITY
+  return [...picks].sort((a, b) => place(a) - place(b))
+}
+
+/**
  * "5 things today", the strip under the banner (the head's review, R5): only stories published
- * today (Asia/Manila), those she picked ("5 things today" ticked) first, then today's newest, five
+ * today (Asia/Manila), those she picked ("5 things today" ticked) first, in the order she set
+ * (see inPickOrder), then today's newest, five
  * in all. At midnight yesterday's stories drop out by themselves. When today has fewer than five,
  * the newest earlier stories fill the strip, and it is then called "Top stories", so it never
  * says "today" over yesterday's news. The Big Story leads its own section, so the strip leaves it
@@ -25,7 +35,7 @@ const manilaDay = (date: Date) => manilaDate.format(date)
 export function selectToday(articles: ArticleSummary[], now: Date, bigStoryId: string | null = null): TodayStrip {
   const today = manilaDay(now)
   const ofToday = articles.filter((a) => manilaDay(new Date(a.publishedAt)) === today)
-  const picks = ofToday.filter((a) => a.top5)
+  const picks = inPickOrder(ofToday.filter((a) => a.top5))
   const newest = ofToday.filter((a) => !a.top5)
   const withoutBig = [...picks, ...newest.filter((a) => a._id !== bigStoryId)]
   const todays = withoutBig.length >= 5 ? withoutBig : [...picks, ...newest]

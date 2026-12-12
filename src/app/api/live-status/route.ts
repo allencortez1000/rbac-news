@@ -12,6 +12,7 @@ export async function GET() {
     platform: live.platform,
     title: live.title,
     youtubeUrl: live.youtubeUrl,
+    seasonal: live.seasonal,
     onAir: onAir ? { title: onAir.program.title, slug: onAir.program.slug, until: onAir.slot.end } : null,
     next: next ? { title: next.program.title, slug: next.program.slug, startsAt: next.startsAt } : null,
     checkedAt: currentTime().toISOString(),

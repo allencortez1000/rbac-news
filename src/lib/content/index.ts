@@ -11,6 +11,7 @@ import { currentTime } from '../now'
 import { findSlots } from '../schedule'
 import { SECTIONS, type Section } from '../sections'
 import { usingSupabase } from '../supabase/server'
+import { seasonalVideo } from '../supabase/rows'
 import { programSummary, seedArticles, seedAuthors, seedLiveStatus, seedPrograms, seedSite, seedTags } from './seed'
 import type {
   AdVideo,
@@ -67,9 +68,11 @@ const seedSource: ContentSource = {
     // A live set in the admin (Facebook first, then YouTube with that video): the site is live until it is ended there.
     try {
       const { readAdminStore } = await import('../admin/store')
-      const { live, youtube } = await readAdminStore()
-      if (live?.facebookUrl) return { ...status, isLive: true, platform: 'facebook', title: live.facebookTitle || status.title }
-      if (youtube?.url) return { ...status, isLive: true, platform: 'youtube', youtubeUrl: youtube.url, title: youtube.title || status.title }
+      const { live, youtube, seasonal } = await readAdminStore()
+      const withVideo = { ...status, seasonal: seasonalVideo(seasonal) }
+      if (live?.facebookUrl) return { ...withVideo, isLive: true, platform: 'facebook', title: live.facebookTitle || status.title }
+      if (youtube?.url) return { ...withVideo, isLive: true, platform: 'youtube', youtubeUrl: youtube.url, title: youtube.title || status.title }
+      return withVideo
     } catch (error) {
       console.error(`The admin's YouTube live could not be read: ${error instanceof Error ? error.message : error}`)
     }

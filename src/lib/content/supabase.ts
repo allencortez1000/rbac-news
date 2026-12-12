@@ -48,7 +48,7 @@ function withDirectPicture(article: Article): Article {
 }
 
 const ARTICLE_COLUMNS =
-  'id,section,slug,title,kicker,dek,hero_image,author_slug,tags,published_at,updated_at,date_only,type,breaking,top5,featured,documentary,source_url,video_seconds,body,live_updates,published,origin,saved_at,saved_by'
+  'id,section,slug,title,kicker,dek,hero_image,author_slug,tags,published_at,updated_at,date_only,type,breaking,top5,top5_rank,featured,documentary,source_url,video_seconds,body,live_updates,published,origin,saved_at,saved_by'
 
 const authorRows = () => allRows<AuthorRow>((from, to) => db().from('authors').select('slug,name,role,initials,avatar,bio,socials').order('created_at').order('slug').range(from, to), 'reading the authors')
 const tagRows = () => allRows<TagRow>((from, to) => db().from('tags').select('slug,name').order('name').range(from, to), 'reading the tags')
@@ -90,7 +90,8 @@ export const supabaseSource: ContentSource = {
     const row = await liveRow()
     if (!row) return seedLiveStatus(programs)
     const next = row.next_program_slug ? programs.find((p) => p.slug === row.next_program_slug) : undefined
-    return rowToLiveStatus(row, next ? programSummary(next) : null)
+    const status = rowToLiveStatus(row, next ? programSummary(next) : null)
+    return status.seasonal?.kind === 'file' ? { ...status, seasonal: { ...status.seasonal, url: direct(status.seasonal.url) } } : status
   },
 
   async siteSettings() {

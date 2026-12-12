@@ -282,6 +282,8 @@ export function storyFromForm(form: FormData, context: ParseContext): StoredArti
     savedAt: now.toISOString(),
     savedBy: username,
   }
+  // Unticked from "5 things today", it loses its place there.
+  if (!article.top5) delete article.top5Rank
   // A story with an unknown time of day keeps showing the date alone, unless its time was changed.
   if (previous?.dateOnly && publishedInput !== toManilaInput(previous.publishedAt)) delete article.dateOnly
   // A correction made well after publication shows as an update; hiding, showing or moving a story is not one.

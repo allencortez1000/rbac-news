@@ -14,6 +14,7 @@ import { Illustration } from '@/components/ui/Illustration'
 import { useYouTubeLive } from '@/components/live/LiveStage'
 import { cx } from '@/lib/cx'
 import { SectionHeader } from '@/components/ui/SectionHeader'
+import { SeasonalPlayer } from './SeasonalPlayer'
 
 interface LiveBandProps {
   live: LiveStatus
@@ -55,7 +56,8 @@ const PLATFORM = { facebook: 'Facebook', youtube: 'YouTube' } as const
 
 /**
  * The home page's night band. Left, the live slot: while RBAC is live, the way to the stream (with
- * the LIVE badge); otherwise "Watch replays", with no badge. Right, the programme on the schedule
+ * the LIVE badge); otherwise the seasonal greeting video when the admin has one on (R7, no badge),
+ * or "Watch replays", with no badge. Right, the programme on the schedule
  * now, or next. Only the live status (set in the admin, polled every 10 seconds) turns on a live
  * mark here, never the schedule (the head's review, R8).
  */
@@ -90,6 +92,9 @@ export function LiveBand({ live: initialLive, onAir, next, thumbnail, text, watc
   // The programme's slot is now and RBAC is live: then, and only then, it is on air.
   const onAirLive = Boolean(onAir) && liveNow
   const replay = replays ?? { url: live.youtubeUrl, platform: 'youtube' as const }
+  // Live comes first; the greeting only fills the slot while nothing is live.
+  const seasonal = !liveNow ? live.seasonal ?? null : null
+  const seasonalTitle = seasonal?.title || 'A greeting from RBAC News'
   const slotPicture = thumbnail ? (
     <Image src={thumbnail} alt="" fill sizes="(min-width: 1280px) 800px, 100vw" className="object-cover opacity-80" />
   ) : (
@@ -134,6 +139,8 @@ export function LiveBand({ live: initialLive, onAir, next, thumbnail, text, watc
                   </span>
                   {playMark}
                 </Link>
+              ) : seasonal ? (
+                <SeasonalPlayer video={seasonal} />
               ) : (
                 <a href={replay.url} target="_blank" rel="noopener noreferrer" className="absolute inset-0 block" onClick={() => trackEvent('outbound_replays', { platform: replay.platform })} aria-label={`Watch replays on ${PLATFORM[replay.platform]} (opens in a new tab)`}>
                   {slotPicture}
@@ -149,6 +156,8 @@ export function LiveBand({ live: initialLive, onAir, next, thumbnail, text, watc
                 <Link href="/live" className="underline-draw">
                   {detected ? detected.title : live.title || 'RBAC News Live'}
                 </Link>
+              ) : seasonal ? (
+                seasonalTitle
               ) : (
                 <a href={replay.url} target="_blank" rel="noopener noreferrer" className="underline-draw">
                   Watch replays
@@ -160,7 +169,9 @@ export function LiveBand({ live: initialLive, onAir, next, thumbnail, text, watc
                 ? 'Live now from RBAC News. The stream starts muted: use the player’s volume control to hear it.'
                 : liveNow
                   ? `RBAC News is live on ${PLATFORM[livePlatform]} now. Watch it on the Live page.`
-                  : `Nothing is live right now. Our past broadcasts are on ${PLATFORM[replay.platform]}.`}
+                  : seasonal
+                    ? 'A message from all of us at RBAC News. The video starts muted: use its volume control to hear it.'
+                    : `Nothing is live right now. Our past broadcasts are on ${PLATFORM[replay.platform]}.`}
             </p>
           </div>
         </div>
