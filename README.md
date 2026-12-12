@@ -68,6 +68,9 @@ In it, editors can:
   Placement.
 - **Change, hide or delete any story**, including the ones that came with the site. Untick
   **Show on the site** to keep a story but hide it.
+- **Find a story**: Stories lists them newest first, 10 to a page, with **← Previous**, **Next →**
+  and the page numbers under the list. Search the headlines or pick a section, or pick **20, 50
+  or 100 per page** to see more at once; that browser keeps the choice for the next visit.
 - **Put a live on the site**: Live → under **Facebook** or **YouTube**, paste the live video's
   address (Facebook: from the browser bar while the video is open, `…/videos/1234…/`; YouTube:
   `youtube.com/watch?v=…`, `youtube.com/live/…` or `youtu.be/…`) → **Put it on the site**.
@@ -104,8 +107,9 @@ without it, sign-ins end when the server restarts, and on Netlify at any time.
 
 `npm test` checks, with no browser, that passwords are kept as hashes and only the right one
 matches, that the sign-in cookie cannot be changed, made up or used after it expires, and that
-the site shows the admin's new, changed, hidden and deleted stories as it should, and that only
-real MP4 and WebM files are kept as advertisers' videos. With no database either, it checks that
+the site shows the admin's new, changed, hidden and deleted stories as it should, that only
+real MP4 and WebM files are kept as advertisers' videos, and that the admin's list of stories
+shows the page asked for. With no database either, it checks that
 every row the import and the admin write fits the tables, and that stories, programmes, the live,
 the site settings and advertisers' videos read back from them as the site has them.
 

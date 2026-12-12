@@ -4,7 +4,8 @@
 // them (edited, hidden, deleted and new stories), without the admin's own fields; a YouTube
 // live set by hand is checked with YouTube first, against a stand-in for YouTube; and the
 // advertisers' videos: only real MP4 and WebM files are kept, they are served in parts, and the
-// Advertise page shows only those set to show, in the admin's order.
+// Advertise page shows only those set to show, in the admin's order; and the admin's list of
+// stories, shown a page at a time.
 //
 // Usage: node tests/admin.test.mjs   (Node 23.6 or later: it loads the TypeScript source)
 import assert from 'node:assert/strict'
@@ -274,6 +275,38 @@ await check('a disk the site cannot write to is reported as such, also when its 
   assert.equal(store.isReadOnlyError(Object.assign(new Error("ENOENT: no such file or directory, mkdir '/var/task/.data'"), { code: 'ENOENT', syscall: 'mkdir' })), true)
   assert.equal(store.isReadOnlyError(Object.assign(new Error('x'), { code: 'ENOENT', syscall: 'open' })), false)
   assert.equal(store.isReadOnlyError(new Error('x')), false)
+})
+
+await check('the list of stories, a page at a time: 10 a page unless 20, 50 or 100 are picked, and any asked page shows one', async () => {
+  const { perPage, paginate, pageLinks } = await import('../src/lib/admin/paging.ts')
+  // How many a page: the address first, then the cookie, then 10; anything else is ignored.
+  assert.equal(perPage(undefined, undefined), 10)
+  assert.equal(perPage('50', '20'), 50)
+  assert.equal(perPage(undefined, '100'), 100)
+  for (const wrong of ['', '0', '7', '1000', '-10', 'all', '10abc']) assert.equal(perPage(wrong, undefined), 10, wrong)
+  assert.equal(perPage('500', '20'), 20, 'a wrong address value falls back to the cookie')
+
+  // 75 stories, 10 a page: 8 pages, the last with 5.
+  const list = Array.from({ length: 75 }, (_, i) => i + 1)
+  const first = paginate(list, undefined, 10)
+  assert.deepEqual([first.page, first.pages, first.from, first.to, first.items], [1, 8, 1, 10, list.slice(0, 10)])
+  const last = paginate(list, '8', 10)
+  assert.deepEqual([last.page, last.from, last.to, last.items], [8, 71, 75, [71, 72, 73, 74, 75]])
+  assert.equal(paginate(list, '99', 10).page, 8, 'past the end: the last page')
+  for (const wrong of ['0', '-3', 'abc', '', 'Infinity']) assert.equal(paginate(list, wrong, 10).page, 1, wrong)
+  assert.equal(paginate(list, '2.9', 10).page, 2)
+  assert.deepEqual([paginate(list, undefined, 100).pages, paginate(list, undefined, 100).items.length], [1, 75])
+  const none = paginate([], '3', 10)
+  assert.deepEqual([none.page, none.pages, none.items], [1, 1, []])
+
+  // The numbers in the pager: the first, the last and the nearby pages; null is "…".
+  assert.deepEqual(pageLinks(1, 1), [1])
+  assert.deepEqual(pageLinks(1, 2), [1, 2])
+  assert.deepEqual(pageLinks(1, 8), [1, 2, null, 8])
+  assert.deepEqual(pageLinks(4, 8), [1, 2, 3, 4, 5, null, 8], 'one page left out is shown, not "…"')
+  assert.deepEqual(pageLinks(5, 8), [1, null, 4, 5, 6, 7, 8])
+  assert.deepEqual(pageLinks(8, 8), [1, null, 7, 8])
+  assert.deepEqual(pageLinks(5, 10), [1, null, 4, 5, 6, null, 10])
 })
 
 console.log(`\n${passed} admin checks passed.`)
