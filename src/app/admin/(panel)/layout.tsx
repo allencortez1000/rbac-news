@@ -12,7 +12,8 @@ export default async function PanelLayout({ children }: { children: ReactNode })
   const user = await requireAdmin()
   return (
     <>
-      <header data-surface="night" className="bg-night text-white">
+      {/* Stays at the top while the page scrolls, like the site's header (see data-admin-header in globals.css). */}
+      <header data-surface="night" data-admin-header className="sticky top-0 z-40 bg-night text-white">
         <div className="site-container flex min-h-16 flex-wrap items-center gap-x-6 gap-y-2 py-3">
           <Link href="/admin" className="flex items-center gap-3" aria-label="RBAC News admin: stories">
             <span className="md:hidden">

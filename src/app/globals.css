@@ -169,6 +169,12 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* The admin's header stays at the top while the page scrolls: a field the page moves to (one
+   with a problem, after Save) stops below the header rather than behind it. */
+html:has([data-admin-header]) {
+  scroll-padding-top: 8rem;
+}
+
 body {
   background: var(--bg);
   color: var(--fg);

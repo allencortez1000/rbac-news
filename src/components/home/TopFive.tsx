@@ -8,28 +8,31 @@ import { SectionHeader } from '@/components/ui/SectionHeader'
 /** "5 things today": the desk's ranked list of the stories to know, as numbered rows. */
 export function TopFive({
   items,
+  id = 'top-five-title',
   title = '5 things today.',
   label = 'Today',
   intro = 'The five stories to know before the day gets going, picked by the RBAC News desk.',
   href,
 }: {
   items: ArticleSummary[]
+  /** The title's id: each list on a page needs its own. */
+  id?: string
   title?: string
   label?: string
   intro?: string
   href?: string
 }) {
   return (
-    <section aria-labelledby="top-five-title" className="bg-paper py-20 md:py-32">
+    <section aria-labelledby={id} className="bg-paper py-20 md:py-32">
       <div className="site-container">
         <SectionHeader
-          id="top-five-title"
+          id={id}
           title={title}
           label={label}
           intro={intro}
           href={href}
           moreLabel="All news"
-          count={`${items.length} stories`}
+          count={`${items.length} ${items.length === 1 ? 'story' : 'stories'}`}
         />
         <ol className="mt-12 border border-rule md:mt-16">
           {items.map((article, i) => (

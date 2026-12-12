@@ -48,7 +48,7 @@ export default async function HomePage() {
         <SectionShowcase key={block.section} {...block} />
       ))}
       {stories && stories.latest.length > 0 && (
-        <TopFive items={stories.latest} title="Latest news." label="Latest" intro={site.promise} href="/news" />
+        <TopFive items={stories.latest} id="latest-title" title="Latest news." label="Latest" intro={site.promise} href="/news" />
       )}
       {stories && stories.documentaries.length > 0 && <DocumentariesBand items={stories.documentaries} />}
       <AdvertiseBand site={site} />
