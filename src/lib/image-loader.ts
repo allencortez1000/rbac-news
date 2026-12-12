@@ -47,7 +47,22 @@ export function objectPosition(image: { hotspot?: { x: number; y: number } } | n
   return `${Math.round(image.hotspot.x * 100)}% ${Math.round(image.hotspot.y * 100)}%`
 }
 
-/** True for a picture taller than it is wide: it is shown whole on a backdrop instead of cropped. */
-export function isPortrait(image: { width?: number | null; height?: number | null } | null | undefined): boolean {
+/** The photo modes chosen in the admin (the head's review, R6), kept as the picture's `crop`. */
+export const PORTRAIT_CROP = '3:4'
+export const LANDSCAPE_CROP = '3:2'
+
+/** True for a picture taller than it is wide, from its pixel size. */
+export function isTall(image: { width?: number | null; height?: number | null } | null | undefined): boolean {
   return Boolean(image?.width && image?.height && image.height > image.width * 1.05)
+}
+
+/**
+ * True for a picture shown whole (over a blurred copy of itself) instead of cropped to its frame:
+ * one set to Portrait in the admin, or, without a mode, one taller than it is wide. A picture set
+ * to Landscape fills its frame.
+ */
+export function isPortrait(image: { crop?: string | null; width?: number | null; height?: number | null } | null | undefined): boolean {
+  if (image?.crop === PORTRAIT_CROP) return true
+  if (image?.crop === LANDSCAPE_CROP) return false
+  return isTall(image)
 }

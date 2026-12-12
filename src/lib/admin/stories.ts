@@ -8,6 +8,7 @@ import { revalidatePath, revalidateTag } from 'next/cache'
 import { SUPABASE_CACHE_TAG } from '../supabase/server'
 import { readingMinutes } from '../content/text'
 import type { Article, Author, BodyBlock, Section } from '../content/types'
+import { LANDSCAPE_CROP, PORTRAIT_CROP, isPortrait } from '../image-loader'
 import { SECTION_LABELS, isSection } from '../sections'
 import type { AdminStory, StoredArticle } from './store'
 
@@ -23,6 +24,8 @@ export interface StoryFormValues {
   /** "YYYY-MM-DDTHH:mm", Manila time, for <input type="datetime-local">. */
   publishedAt: string
   imageUrl: string
+  /** The photo mode (the head's review, R6): a portrait picture is shown whole, a landscape one fills its frame. */
+  imageMode: 'portrait' | 'landscape'
   imageAlt: string
   imageCaption: string
   imageCredit: string
@@ -89,6 +92,8 @@ export function storyFormValues(story: AdminStory | null, authors: Author[], sec
       author: authors[0]?.slug ?? '',
       publishedAt: toManilaInput(new Date().toISOString()),
       imageUrl: '',
+      // The newsroom's photos are mostly portrait, made for Facebook; a chosen picture sets the mode by its shape.
+      imageMode: 'portrait',
       imageAlt: '',
       imageCaption: '',
       imageCredit: '',
@@ -117,6 +122,7 @@ export function storyFormValues(story: AdminStory | null, authors: Author[], sec
     author: a.author.slug,
     publishedAt: toManilaInput(a.publishedAt),
     imageUrl: placeholder ? '' : a.heroImage.url,
+    imageMode: !placeholder && isPortrait(a.heroImage) ? 'portrait' : 'landscape',
     imageAlt: placeholder ? '' : a.heroImage.alt,
     imageCaption: a.heroImage.caption ?? '',
     imageCredit: a.heroImage.credit ?? '',
@@ -246,6 +252,15 @@ export function storyFromForm(form: FormData, context: ParseContext): StoredArti
 
   const dek = text('dek') || (paragraphs[0] ? (paragraphs[0].length > 220 ? `${paragraphs[0].slice(0, 217).trimEnd()}…` : paragraphs[0]) : title)
 
+  // The photo mode, and the picture's pixel size as the admin's browser measured it (after any rotation).
+  const mode = text('imageMode')
+  const crop = mode === 'portrait' ? PORTRAIT_CROP : mode === 'landscape' ? LANDSCAPE_CROP : null
+  const pixels = (name: string) => {
+    const n = Number(text(name))
+    return Number.isInteger(n) && n > 0 && n <= 20000 ? n : null
+  }
+  const width = pixels('imageWidth')
+  const height = pixels('imageHeight')
   const pictureUrl = uploadedImage ?? (imageUrl || null)
   const heroImage: Article['heroImage'] = pictureUrl
     ? {
@@ -254,6 +269,8 @@ export function storyFromForm(form: FormData, context: ParseContext): StoredArti
         alt: text('imageAlt') || title,
         caption: text('imageCaption') || null,
         credit: text('imageCredit') || null,
+        ...(crop ? { crop } : {}),
+        ...(width && height ? { width, height } : {}),
       }
     : { ...PLACEHOLDER_IMAGE }
 

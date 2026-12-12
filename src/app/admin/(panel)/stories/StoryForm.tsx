@@ -1,6 +1,5 @@
 'use client'
 
-import Image from 'next/image'
 import Link from 'next/link'
 import { startTransition, useActionState, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { ArrowButton } from '@/components/ui/ArrowButton'
@@ -9,6 +8,7 @@ import { cx } from '@/lib/cx'
 import { SECTIONS, SECTION_LABELS } from '@/lib/sections'
 import { saveStory } from '../../actions'
 import { errorClass, fieldClass, hintClass, labelClass, panelClass } from '../../ui'
+import { PicturePanel } from './PicturePanel'
 
 interface StoryFormProps {
   values: StoryFormValues
@@ -72,7 +72,6 @@ function fiveTodayState(date: string, ticked: boolean, { today, others }: StoryF
 
 export function StoryForm({ values, authors, fiveToday }: StoryFormProps) {
   const [state, dispatch, pending] = useActionState(saveStory, null)
-  const [preview, setPreview] = useState<string | null>(null)
   // The date as typed, and the "5 things today" tick, which only a story dated today can have.
   const [date, setDate] = useState(values.publishedAt)
   const [top5, setTop5] = useState(values.top5)
@@ -90,9 +89,6 @@ export function StoryForm({ values, authors, fiveToday }: StoryFormProps) {
     else if (state?.error) document.getElementById('story-error')?.focus()
   }, [state])
 
-  useEffect(() => () => (preview ? URL.revokeObjectURL(preview) : undefined), [preview])
-
-  const picture = preview ?? values.imageUrl
   const save = (
     <ArrowButton type="submit" variant="dark" disabled={pending} className="w-full justify-between">
       {pending ? 'Saving…' : values.id ? 'Save changes' : 'Save story'}
@@ -182,32 +178,7 @@ export function StoryForm({ values, authors, fiveToday }: StoryFormProps) {
 
           <div className={cx(panelClass, 'space-y-5')}>
             <p className="kicker text-ink">Picture</p>
-            {picture && (
-              <div className="relative aspect-video overflow-hidden rounded-[2px] bg-rule">
-                {preview ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={preview} alt="" className="absolute inset-0 size-full object-cover" />
-                ) : (
-                  <Image src={picture} alt="" fill sizes="360px" className="object-cover" />
-                )}
-              </div>
-            )}
-            <Field id="imageFile" label="Upload a picture" hint="JPEG, PNG, WebP or GIF, up to 4 MB.">
-              <input
-                id="imageFile"
-                name="imageFile"
-                type="file"
-                accept="image/jpeg,image/png,image/webp,image/gif"
-                onChange={(event) => {
-                  const file = event.target.files?.[0]
-                  setPreview(file ? URL.createObjectURL(file) : null)
-                }}
-                className="mt-2 block w-full text-[14px] file:mr-3 file:rounded-[2px] file:border file:border-ink file:bg-transparent file:px-3 file:py-2 file:text-[14px] file:text-ink"
-              />
-            </Field>
-            <Field id="imageUrl" label="…or its address" hint={values.id ? 'The current picture. An upload replaces it.' : 'No picture: the RBAC News logo is shown.'}>
-              <input id="imageUrl" name="imageUrl" defaultValue={values.imageUrl} placeholder="https://…" spellCheck={false} className={cx(fieldClass, 'h-11 text-[14px]')} />
-            </Field>
+            <PicturePanel imageUrl={values.imageUrl} mode={values.imageMode} />
             <Field id="imageAlt" label="Describe the picture" hint="For people who cannot see it. Left empty: the headline.">
               <input id="imageAlt" name="imageAlt" defaultValue={values.imageAlt} className={cx(fieldClass, 'h-11')} />
             </Field>

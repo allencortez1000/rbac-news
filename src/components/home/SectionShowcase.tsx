@@ -1,12 +1,11 @@
-import Image from 'next/image'
+import { StoryImage } from '@/components/media/StoryImage'
 import Link from 'next/link'
 import { StoryKicker, StoryMeta, type Tone } from '@/components/cards/StoryCard'
 import { Reveal } from '@/components/motion/Reveal'
 import { ArrowButton } from '@/components/ui/ArrowButton'
 import { cx } from '@/lib/cx'
-import { objectPosition } from '@/lib/image-loader'
 import { SECTION_LABELS, type Section } from '@/lib/sections'
-import type { ArticleSummary, ImageRef } from '@/lib/content/types'
+import type { ArticleSummary } from '@/lib/content/types'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 
 /** The home page's eyebrow, intro and surface for each section. */
@@ -35,7 +34,6 @@ interface SectionShowcaseProps {
 }
 
 const storyHref = (article: ArticleSummary) => `/${article.section}/${article.slug}`
-const position = (image: ImageRef) => objectPosition(image as { hotspot?: { x: number; y: number } })
 
 /** One section on the home page: a full-width lead photo with its story panel, then a red tile and two cards. */
 export function SectionShowcase({
@@ -60,7 +58,8 @@ export function SectionShowcase({
         <div className="relative">
           <Link href={storyHref(lead)} prefetch={false} className="group relative block" tabIndex={-1} aria-hidden="true">
             <div className="media-zoom relative aspect-[4/3] w-full overflow-hidden bg-night md:aspect-[16/9] lg:aspect-auto lg:h-[720px]">
-              {image?.url && <Image src={image.url} alt="" fill sizes="100vw" className="object-cover" style={{ objectPosition: position(image) }} />}
+              {/* A portrait picture sits left of the story panel that covers the right of the photo on wide screens. */}
+              {image?.url && <StoryImage image={image} alt="" sizes="100vw" wholeClassName="lg:object-[30%_50%]" />}
               <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/45" />
               <p className="headline absolute left-5 top-5 text-[30px] leading-none text-white md:left-8 md:top-8 md:text-[44px]">{lead.kicker}</p>
               <p className="meta absolute bottom-5 left-5 text-white md:bottom-8 md:left-8">By {lead.author.name}</p>
@@ -118,7 +117,7 @@ export function SectionShowcase({
               <article className="group relative flex h-full gap-5 p-5 md:p-6">
                 <div className="media-zoom relative aspect-[4/5] w-28 shrink-0 overflow-hidden bg-rule md:w-40">
                   {article.heroImage?.url && (
-                    <Image src={article.heroImage.url} alt="" fill sizes="160px" className="object-cover" style={{ objectPosition: position(article.heroImage) }} />
+                    <StoryImage image={article.heroImage} alt="" sizes="160px" />
                   )}
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col">

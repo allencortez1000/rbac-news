@@ -1,11 +1,10 @@
 'use client'
 
-import Image from 'next/image'
+import { StoryImage } from '@/components/media/StoryImage'
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { StoryMeta } from '@/components/cards/StoryCard'
 import { cx } from '@/lib/cx'
-import { objectPosition } from '@/lib/image-loader'
 import type { ArticleSummary } from '@/lib/content/types'
 
 interface FeatureRailProps {
@@ -90,13 +89,10 @@ export function FeatureRail({ items, ariaLabel = 'Documentaries and features' }:
                 </h3>
                 <div className="media-zoom relative my-8 aspect-[4/3] overflow-hidden bg-night-raised">
                   {image?.url && (
-                    <Image
-                      src={image.url}
-                      alt={image.alt}
-                      fill
+                    <StoryImage
+                      image={image}
                       sizes="(min-width: 1024px) 25vw, 82vw"
-                      className="object-cover grayscale-[35%] transition-[filter] duration-500 group-hover:grayscale-0"
-                      style={{ objectPosition: objectPosition(image as { hotspot?: { x: number; y: number } }) }}
+                      className="grayscale-[35%] transition-[filter] duration-500 group-hover:grayscale-0"
                       draggable={false}
                     />
                   )}

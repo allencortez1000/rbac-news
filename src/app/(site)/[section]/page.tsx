@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
+import { StoryImage } from '@/components/media/StoryImage'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { StoryCard, StoryKicker, StoryMeta } from '@/components/cards/StoryCard'
@@ -11,7 +11,6 @@ import { breadcrumbJsonLd, itemListJsonLd, pageMetadata } from '@/lib/seo'
 import { JsonLd } from '@/components/site/StructuredData'
 import { ArrowButton } from '@/components/ui/ArrowButton'
 import { getArticles, getOnAir, getTags } from '@/lib/content'
-import { objectPosition } from '@/lib/image-loader'
 import { SECTIONS, SECTION_LABELS, isSection, type Section } from '@/lib/sections'
 
 const INTROS: Record<Section, string> = {
@@ -67,19 +66,7 @@ export default async function SectionPage({ params }: SectionPageProps) {
         <div className="site-container mt-6">
           <article className="group relative grid grid-cols-1 border border-rule bg-paper-raised lg:grid-cols-12">
             <div className="media-zoom relative aspect-[4/3] overflow-hidden bg-night lg:col-span-8 lg:aspect-auto lg:min-h-[560px]">
-              {lead.heroImage?.url && (
-                <Image
-                  src={lead.heroImage.url}
-                  alt=""
-                  fill
-                  priority
-                  fetchPriority="high"
-                  quality={62}
-                  sizes="(min-width: 1024px) 66vw, 100vw"
-                  className="object-cover"
-                  style={{ objectPosition: objectPosition(lead.heroImage as { hotspot?: { x: number; y: number } }) }}
-                />
-              )}
+              {lead.heroImage?.url && <StoryImage image={lead.heroImage} alt="" priority fetchPriority="high" quality={62} sizes="(min-width: 1024px) 66vw, 100vw" />}
             </div>
             <div className="flex flex-col p-6 md:p-8 lg:col-span-4">
               <p className="kicker text-ink-soft">Lead story:</p>

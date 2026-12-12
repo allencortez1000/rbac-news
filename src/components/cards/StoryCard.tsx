@@ -1,9 +1,8 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import type { ElementType, ReactNode } from 'react'
 import { cx } from '@/lib/cx'
 import { readTimeLabel } from '@/lib/dates'
-import { objectPosition } from '@/lib/image-loader'
+import { StoryImage } from '../media/StoryImage'
 import type { ArticleSummary } from '@/lib/content/types'
 import { ArrowButton } from '../ui/ArrowButton'
 import { Timestamp } from '../ui/Timestamp'
@@ -66,26 +65,13 @@ function Title({ as: Heading, className, children }: { as: ElementType; classNam
 export function StoryCard({ article, variant = 'lead', index, priority, className, hideDek, as = 'h3', tone = 'light' }: StoryCardProps) {
   const href = `/${article.section}/${article.slug}`
   const image = article.heroImage
-  const position = objectPosition(image as { hotspot?: { x: number; y: number } })
 
   if (variant === 'hero') {
     return (
       <article className={cx('group relative bg-rbac-red pl-2 md:pl-2.5', className)}>
         <Link href={href} prefetch={false} className="block">
           <div className="hero-parallax relative h-[calc(100svh-var(--header-h)-44px)] max-h-[940px] min-h-[540px] w-full overflow-hidden bg-night">
-            {image?.url && (
-              <Image
-                src={image.url}
-                alt={image.alt}
-                fill
-                priority={priority}
-                fetchPriority={priority ? 'high' : undefined}
-                quality={62}
-                sizes="100vw"
-                className="object-cover"
-                style={{ objectPosition: position }}
-              />
-            )}
+            {image?.url && <StoryImage image={image} priority={priority} fetchPriority={priority ? 'high' : undefined} quality={62} sizes="100vw" />}
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/10" aria-hidden="true" />
             <div className="absolute inset-x-0 bottom-0 px-5 pb-8 md:px-14 md:pb-14">
               <div className="grid grid-cols-1 items-end gap-6 text-white lg:grid-cols-12 lg:gap-10">
@@ -178,7 +164,7 @@ export function StoryCard({ article, variant = 'lead', index, priority, classNam
         </div>
         {image?.url && (
           <div className="media-zoom relative aspect-[4/3] w-28 shrink-0 overflow-hidden bg-rule md:w-40">
-            <Image src={image.url} alt="" fill sizes="(min-width: 768px) 160px, 112px" className="object-cover" style={{ objectPosition: position }} />
+            <StoryImage image={image} alt="" sizes="(min-width: 768px) 160px, 112px" />
           </div>
         )}
       </article>
@@ -189,15 +175,7 @@ export function StoryCard({ article, variant = 'lead', index, priority, classNam
     <article className={cx('group relative flex h-full flex-col', className)}>
       {image?.url && (
         <div className="media-zoom relative aspect-[4/3] w-full overflow-hidden bg-rule">
-          <Image
-            src={image.url}
-            alt=""
-            fill
-            priority={priority}
-            sizes="(min-width: 1280px) 760px, (min-width: 768px) 60vw, 100vw"
-            className="object-cover"
-            style={{ objectPosition: position }}
-          />
+          <StoryImage image={image} alt="" priority={priority} sizes="(min-width: 1280px) 760px, (min-width: 768px) 60vw, 100vw" />
         </div>
       )}
       <div className="flex flex-1 flex-col pt-5">

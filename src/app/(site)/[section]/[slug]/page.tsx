@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
+import { StoryImage } from '@/components/media/StoryImage'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Avatar } from '@/components/ui/Avatar'
@@ -19,7 +19,6 @@ import { Timestamp } from '@/components/ui/Timestamp'
 import { getArticle, getArticleSummaries, getOnAir } from '@/lib/content'
 import { cx } from '@/lib/cx'
 import { formatLongDate, readTimeLabel } from '@/lib/dates'
-import { objectPosition } from '@/lib/image-loader'
 import { SECTION_LABELS, isSection } from '@/lib/sections'
 import { absoluteUrl } from '@/lib/site'
 
@@ -130,19 +129,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
       <figure className="bg-night">
         <div className="bg-rbac-red pl-2 md:pl-2.5">
           <div className="relative w-full overflow-hidden bg-night aspect-[4/5] md:aspect-video lg:aspect-auto lg:h-[min(78vh,820px)]">
-            {hero?.url && (
-              <Image
-                src={hero.url}
-                alt={hero.alt}
-                fill
-                priority
-                fetchPriority="high"
-                quality={62}
-                sizes="100vw"
-                className="object-cover"
-                style={{ objectPosition: objectPosition(hero as { hotspot?: { x: number; y: number } }) }}
-              />
-            )}
+            {hero?.url && <StoryImage image={hero} priority fetchPriority="high" quality={62} sizes="100vw" />}
           </div>
         </div>
         {(hero?.caption || hero?.credit) && (
