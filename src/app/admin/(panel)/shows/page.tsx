@@ -7,7 +7,9 @@ import { listPrograms, readFeaturedProgram } from '@/lib/admin/data'
 import { requireAdmin } from '@/lib/admin/session'
 import { airingRows } from '@/lib/admin/shows'
 import { formatClock } from '@/lib/dates'
-import { errorClass, noticeClass } from '../../ui'
+import type { Notice } from '../../NoticeDialog'
+import { noticeButtonClass } from '../../ui'
+import { PageNotice } from '../PageNotice'
 
 export const metadata: Metadata = { title: 'Shows' }
 
@@ -27,6 +29,22 @@ export default async function ShowsAdminPage({ searchParams }: ShowsPageProps) {
   const scheduled = shows.filter((p) => p.schedule.length > 0).length
   const featuredShow = shows.find((p) => p.slug === featured) ?? null
   const savedShow = saved ? shows.find((p) => p._id === saved) : undefined
+  // What was just done, in the window over the page.
+  const notice: Notice | null = problem
+    ? { tone: 'problem', title: 'That could not be done', text: problem }
+    : saved
+      ? {
+          title: 'Saved',
+          text: `${savedShow ? `“${savedShow.title}”: the` : 'The'} site shows the change within a minute.`,
+          actions: savedShow && (
+            <a href={`/shows/${savedShow.slug}`} target="_blank" rel="noreferrer" className={noticeButtonClass}>
+              See its page ↗
+            </a>
+          ),
+        }
+      : deleted
+        ? { title: 'Deleted', text: `“${deleted}” is off the Shows page, the weekly schedule and the home page.` }
+        : null
 
   return (
     <>
@@ -49,27 +67,8 @@ export default async function ShowsAdminPage({ searchParams }: ShowsPageProps) {
         </ArrowButton>
       </div>
 
+      {notice && <PageNotice params={['saved', 'deleted', 'problem']} {...notice} />}
       <div className="mt-6 space-y-3">
-        {problem && (
-          <p role="alert" className={errorClass}>
-            {problem}
-          </p>
-        )}
-        {saved && (
-          <p role="status" className={noticeClass}>
-            Saved{savedShow ? `: “${savedShow.title}”` : ''}. The site shows the change within a minute.{' '}
-            {savedShow && (
-              <a href={`/shows/${savedShow.slug}`} target="_blank" rel="noreferrer" className="underline underline-offset-4">
-                See its page ↗
-              </a>
-            )}
-          </p>
-        )}
-        {deleted && (
-          <p role="status" className={noticeClass}>
-            “{deleted}” was deleted.
-          </p>
-        )}
         <p className="text-[15px] leading-snug">
           <span className="kicker mr-2 text-ink-soft">Featured on the home page</span>{' '}
           {featuredShow ? (

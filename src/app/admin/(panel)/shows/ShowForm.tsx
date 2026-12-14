@@ -9,8 +9,8 @@ import { PICTURE_MAX_BYTES, PICTURE_TYPES } from '@/lib/admin/uploads'
 import { cx } from '@/lib/cx'
 import { DAY_LABELS } from '@/lib/sections'
 import { saveShow } from '../../actions'
-import { errorClass, fieldClass, hintClass, labelClass, panelClass } from '../../ui'
-import { landingAction, useBusyWindow } from '../busyWindow'
+import { fieldClass, hintClass, labelClass, panelClass } from '../../ui'
+import { busyWindow, landingAction, useBusyWindow } from '../busyWindow'
 
 interface ShowFormProps {
   values: ShowFormValues
@@ -48,7 +48,6 @@ const fileClass =
  */
 export function ShowForm({ values, featuredElsewhere }: ShowFormProps) {
   const [state, dispatch, busy] = useActionState(saveAndOpen, null)
-  const [problem, setProblem] = useState<{ error: string; field?: string } | null>(null)
   const [title, setTitle] = useState(values.title)
   const [host, setHost] = useState(values.host)
   const nextKey = useRef(values.rows.length + 1)
@@ -57,13 +56,10 @@ export function ShowForm({ values, featuredElsewhere }: ShowFormProps) {
   )
   const [preview, setPreview] = useState<string | null>(null)
 
+  // Refused: the window over the page says why, and the field to put right has the keyboard once it is closed.
   useEffect(() => {
-    if (state?.error) setProblem({ error: state.error, field: state.field })
+    if (state?.error) busyWindow.say({ tone: 'problem', title: 'Not saved', text: state.error, field: state.field })
   }, [state])
-  useEffect(() => {
-    if (problem?.field) document.getElementById(problem.field)?.focus()
-    else if (problem) document.getElementById('show-error')?.focus()
-  }, [problem])
   useEffect(() => () => (preview ? URL.revokeObjectURL(preview) : undefined), [preview])
 
   const change = (key: number, update: Partial<AiringRow>) => setLines((all) => all.map((line) => (line.key === key ? { ...line, ...update } : line)))
@@ -73,11 +69,10 @@ export function ShowForm({ values, featuredElsewhere }: ShowFormProps) {
   const removeLine = (key: number) => setLines((all) => (all.length === 1 ? [{ days: [], start: '', end: '', key: nextKey.current++ }] : all.filter((line) => line.key !== key)))
 
   const onChoose = (file: File | undefined) => {
-    setProblem(null)
     setPreview(null)
     if (!file) return
-    if (!PICTURE_TYPES[file.type]) return setProblem({ error: 'The picture must be a JPEG, PNG, WebP or GIF file.', field: 'pictureFile' })
-    if (file.size > PICTURE_MAX_BYTES) return setProblem({ error: 'The picture is larger than 4 MB: make it smaller and try again.', field: 'pictureFile' })
+    const wrong = !PICTURE_TYPES[file.type] ? 'The picture must be a JPEG, PNG, WebP or GIF file.' : file.size > PICTURE_MAX_BYTES ? 'The picture is larger than 4 MB: make it smaller and try again.' : null
+    if (wrong) return busyWindow.say({ tone: 'problem', title: 'This picture cannot be used', text: wrong, field: 'pictureFile' })
     setPreview(URL.createObjectURL(file))
   }
 
@@ -85,7 +80,6 @@ export function ShowForm({ values, featuredElsewhere }: ShowFormProps) {
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (busy) return
-    setProblem(null)
     const form = new FormData(event.currentTarget)
     // A picture refused above is not sent.
     if (!preview) form.delete('pictureFile')
@@ -105,11 +99,6 @@ export function ShowForm({ values, featuredElsewhere }: ShowFormProps) {
     <form onSubmit={onSubmit} className="mt-8">
       {values.id && <input type="hidden" name="id" value={values.id} />}
       <input type="hidden" name="rows" value={lines.length} />
-      {problem && (
-        <p id="show-error" role="alert" tabIndex={-1} className={cx(errorClass, 'mb-6 outline-none')}>
-          {problem.error}
-        </p>
-      )}
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-6">

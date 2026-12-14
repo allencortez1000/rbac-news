@@ -6,8 +6,8 @@ import { ArrowButton } from '@/components/ui/ArrowButton'
 import { VIDEO_TYPES } from '@/lib/admin/uploads'
 import { cx } from '@/lib/cx'
 import { saveAd } from '../../actions'
-import { errorClass, fieldClass, hintClass, labelClass, panelClass } from '../../ui'
-import { landingAction, useBusyWindow, type BusyWork } from '../busyWindow'
+import { fieldClass, hintClass, labelClass, panelClass } from '../../ui'
+import { busyWindow, landingAction, useBusyWindow, type BusyWork } from '../busyWindow'
 import { megabytes, uploadVideo, uploadVideoDirect } from '../videoUpload'
 
 export interface AdFormValues {
@@ -23,6 +23,8 @@ export interface AdFormValues {
 
 /** Saved, the list opens, with the window over the page up until it is on screen. */
 const saveAndOpen = landingAction(saveAd)
+/** Says in the window over the page what could not be done, and why; once it is closed, `field` has the keyboard. */
+const refuse = (title: string, error: string, field?: string) => busyWindow.say({ tone: 'problem', title, text: error, field })
 
 function Field({ id, label, hint, children }: { id: string; label: string; hint?: ReactNode; children: ReactNode }) {
   return (
@@ -47,7 +49,6 @@ export function AdForm({ values, maxVideoBytes, direct = false }: { values: AdFo
   // The upload of the chosen file, kept if saving fails afterwards so it is not sent twice.
   const uploaded = useRef<{ file: File; url: string } | null>(null)
   const [progress, setProgress] = useState<number | null>(null)
-  const [problem, setProblem] = useState<{ error: string; field?: string } | null>(null)
   // The upload and the save after it, as one piece of work: the window over the page stays up from
   // the press to the answer (and, saved, until the list is on screen).
   const [working, startWork] = useTransition()
@@ -56,25 +57,18 @@ export function AdForm({ values, maxVideoBytes, direct = false }: { values: AdFo
   const [subject, setSubject] = useState(values.advertiser)
 
   useEffect(() => {
-    if (state?.error) setProblem({ error: state.error, field: state.field })
+    if (state?.error) refuse('Not saved', state.error, state.field)
   }, [state])
-  useEffect(() => {
-    if (problem?.field) document.getElementById(problem.field)?.focus()
-  }, [problem])
   useEffect(() => () => (chosen ? URL.revokeObjectURL(chosen.preview) : undefined), [chosen])
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (busy) return
-    setProblem(null)
     const form = new FormData(event.currentTarget)
     // The video goes on its own, with progress; the form only carries its address.
     form.delete('videoFile')
     const video = chosen?.file ?? null
-    if (!video && !values.id) {
-      setProblem({ error: 'Choose the video to upload.', field: 'videoFile' })
-      return
-    }
+    if (!video && !values.id) return refuse('Not saved', 'Choose the video to upload.', 'videoFile')
     setSubject(String(form.get('advertiser') ?? '').trim())
     // Set here, not in the work below, whose own changes only show once it is all done.
     if (video && uploaded.current?.file !== video) setProgress(0)
@@ -85,7 +79,7 @@ export function AdForm({ values, maxVideoBytes, direct = false }: { values: AdFo
             uploaded.current = { file: video, url: await (direct ? uploadVideoDirect : uploadVideo)(video, setProgress) }
           } catch (error) {
             setProgress(null)
-            setProblem({ error: (error as Error).message, field: 'videoFile' })
+            refuse('Not uploaded', (error as Error).message, 'videoFile')
             return
           }
           setProgress(null)
@@ -97,11 +91,10 @@ export function AdForm({ values, maxVideoBytes, direct = false }: { values: AdFo
   }
 
   const onChoose = (file: File | undefined) => {
-    setProblem(null)
     if (!file) return setChosen(null)
-    if (!VIDEO_TYPES[file.type]) return setProblem({ error: 'The video must be an MP4 or WebM file. Save or export it as MP4 first.', field: 'videoFile' })
+    if (!VIDEO_TYPES[file.type]) return refuse('This video cannot be used', 'The video must be an MP4 or WebM file. Save or export it as MP4 first.', 'videoFile')
     if (file.size > maxVideoBytes)
-      return setProblem({ error: `The video is ${megabytes(file.size)}, more than ${megabytes(maxVideoBytes)} (the most this site takes): make it shorter or smaller.`, field: 'videoFile' })
+      return refuse('This video cannot be used', `The video is ${megabytes(file.size)}, more than ${megabytes(maxVideoBytes)} (the most this site takes): make it shorter or smaller.`, 'videoFile')
     setChosen({ file, preview: URL.createObjectURL(file) })
   }
 
@@ -121,11 +114,6 @@ export function AdForm({ values, maxVideoBytes, direct = false }: { values: AdFo
   return (
     <form onSubmit={onSubmit} className="mt-8">
       {values.id && <input type="hidden" name="id" value={values.id} />}
-      {problem && (
-        <p role="alert" className={cx(errorClass, 'mb-6')}>
-          {problem.error}
-        </p>
-      )}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-6">
           <div className={cx(panelClass, 'space-y-5')}>

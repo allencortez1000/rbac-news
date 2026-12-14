@@ -1,7 +1,8 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useEffect, useId, useRef, useTransition } from 'react'
+import { useEffect, useId, useRef, useState, useTransition } from 'react'
+import { NoticeDialog } from '../NoticeDialog'
 import { busyWindow, useShownBusyWindow, type BusyWork } from './busyWindow'
 
 /**
@@ -101,14 +102,23 @@ export function BusyDialog({ title, detail, progress = null }: BusyWork) {
 /**
  * The admin's window over the page, in the panel's layout (see busyWindow.ts), so that it stays up
  * while one page gives way to the next. It opens the page that finished work hands it, and goes
- * once that page is on screen.
+ * once that page is on screen; then what was done, or what could not be, shows in its place until
+ * it is closed (NoticeDialog).
  */
 export function BusyHost() {
   const shown = useShownBusyWindow()
   const router = useRouter()
   const [opening, startOpening] = useTransition()
   const started = useRef<string | null>(null)
-  const next = shown?.next ?? null
+  const next = shown.next
+  // A notice that takes the place of the window of the work appears at once, over the same shade.
+  const now = shown.work ? 'work' : shown.notice ? 'notice' : null
+  const [was, setWas] = useState(now)
+  const [afterWork, setAfterWork] = useState(false)
+  if (now !== was) {
+    setWas(now)
+    setAfterWork(was === 'work')
+  }
 
   useEffect(() => {
     if (!next || started.current === next) return
@@ -122,5 +132,8 @@ export function BusyHost() {
     busyWindow.landed()
   }, [opening])
 
-  return shown ? <BusyDialog {...shown.work} /> : null
+  if (shown.work) return <BusyDialog {...shown.work} />
+  const notice = shown.notice
+  if (notice) return <NoticeDialog key={shown.told} notice={notice} instant={afterWork} onClosed={() => busyWindow.closed(notice)} />
+  return null
 }

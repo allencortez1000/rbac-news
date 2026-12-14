@@ -1,9 +1,8 @@
 'use client'
 
-import { startTransition, useActionState, type FormEvent } from 'react'
+import { startTransition, useActionState, useEffect, type FormEvent } from 'react'
 import { deleteAd } from '../../actions'
-import { errorClass } from '../../ui'
-import { landingAction, useBusyWindow } from '../busyWindow'
+import { busyWindow, landingAction, useBusyWindow } from '../busyWindow'
 
 /** Deleted, the list opens, with the window over the page up until it is on screen. */
 const deleteAndOpen = landingAction(deleteAd)
@@ -11,6 +10,10 @@ const deleteAndOpen = landingAction(deleteAd)
 export function DeleteAd({ id, name }: { id: string; name: string }) {
   const [state, dispatch, busy] = useActionState(deleteAndOpen, null)
   useBusyWindow(busy ? { title: 'Deleting the video…', detail: `“${name}”` } : null)
+  // Refused: the window over the page says why.
+  useEffect(() => {
+    if (state?.error) busyWindow.say({ tone: 'problem', title: 'Not deleted', text: state.error })
+  }, [state])
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (busy) return
@@ -25,11 +28,6 @@ export function DeleteAd({ id, name }: { id: string; name: string }) {
       <p className="mt-2 max-w-[60ch] text-[15px] leading-snug text-ink-soft">
         Deleting removes the video and its file for good. To keep it but hide it, untick “Show on the Advertise page” instead.
       </p>
-      {state?.error && (
-        <p role="alert" className={`${errorClass} mt-4`}>
-          {state.error}
-        </p>
-      )}
       <button
         type="submit"
         disabled={busy}

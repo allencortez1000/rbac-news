@@ -273,11 +273,19 @@ export async function copyLegacyChanges(form: FormData): Promise<string> {
   return landOn(form, `/admin?copied=${copied.stories + copied.ads}`)
 }
 
+/** What a form's save did, for the window that says so (NoticeDialog): in a few words, then the rest. */
+export interface Done {
+  title: string
+  text: string
+  /** Saved, but not shown as it was meant to be: the window says it in red. */
+  attention?: boolean
+}
+
 // ── Facebook live ─────────────────────────────────────────────────────────
 
 export interface LiveFormState {
   error: string | null
-  message: string | null
+  done: Done | null
   /** What is saved now: an empty address when no live is set. */
   live: { url: string; title: string }
 }
@@ -290,7 +298,7 @@ export async function saveLive(previous: LiveFormState, form: FormData): Promise
   const clear = form.get('intent') === 'clear'
   let url = String(form.get('url') ?? '').trim()
   let title = String(form.get('title') ?? '').trim()
-  const refuse = (error: string): LiveFormState => ({ error, message: null, live: previous.live })
+  const refuse = (error: string): LiveFormState => ({ error, done: null, live: previous.live })
   let note = ''
 
   if (!clear && !url) return refuse('Paste the address of the live video, or press “End the live” to take it off the site.')
@@ -327,12 +335,18 @@ export async function saveLive(previous: LiveFormState, form: FormData): Promise
   return clear
     ? {
         error: null,
-        message: `Ended: the ${name} live comes off the site within half a minute, also off the pages open in this browser. Pages already open on other computers and phones drop it within about two minutes.`,
+        done: {
+          title: 'Ended',
+          text: `The ${name} live comes off the site within half a minute, also off the pages open in this browser. Pages already open on other computers and phones drop it within about two minutes.`,
+        },
         live: { url: '', title: '' },
       }
     : {
         error: null,
-        message: `Saved: the broadcast shows on the site within half a minute, also on the pages open in this browser. Pages already open on other computers and phones show it within about two minutes.${note}`,
+        done: {
+          title: 'Saved',
+          text: `The broadcast shows on the site within half a minute, also on the pages open in this browser. Pages already open on other computers and phones show it within about two minutes.${note}`,
+        },
         live: { url, title },
       }
 }
@@ -342,7 +356,7 @@ export async function saveLive(previous: LiveFormState, form: FormData): Promise
 export interface SeasonalFormState {
   error: string | null
   field?: string
-  message: string | null
+  done: Done | null
   /** What is saved now: the video, whether it is switched on, and from when until when (ISO instants, or null). */
   seasonal: { url: string; title: string; on: boolean; startsAt: string | null; endsAt: string | null } | null
 }
@@ -357,7 +371,7 @@ export interface SeasonalFormState {
 export async function saveSeasonal(previous: SeasonalFormState, form: FormData): Promise<SeasonalFormState> {
   const user = await requireAdmin()
   const text = (name: string) => String(form.get(name) ?? '').trim()
-  const refuse = (error: string, field?: string): SeasonalFormState => ({ error, field, message: null, seasonal: previous.seasonal })
+  const refuse = (error: string, field?: string): SeasonalFormState => ({ error, field, done: null, seasonal: previous.seasonal })
   let saved: SeasonalFormState['seasonal']
   try {
     saved = (await readLive()).seasonal
@@ -373,7 +387,7 @@ export async function saveSeasonal(previous: SeasonalFormState, form: FormData):
     }
     await dropUpload(uploadName(saved?.url)).catch(() => undefined)
     refreshSite()
-    return { error: null, message: 'Removed: the home page no longer plays it.', seasonal: null }
+    return { error: null, done: { title: 'Removed', text: 'The home page no longer plays it.' }, seasonal: null }
   }
 
   const on = form.get('on') === 'on'
@@ -437,13 +451,13 @@ export async function saveSeasonal(previous: SeasonalFormState, form: FormData):
   const where = 'in its banner while nothing is live, and in the Live slot while RBAC is live'
   return {
     error: null,
-    message: !on
-      ? 'Saved, switched off: the home page does not show it until you switch it on.'
+    done: !on
+      ? { title: 'Saved, switched off', text: 'The home page does not show it until you switch it on.' }
       : endsAt && Date.parse(endsAt) <= now
-        ? `Saved, but its end (${when(endsAt)}) has passed, so the home page does not show it: give a later end, or empty it.`
+        ? { title: 'Saved, but not on the home page', text: `Its end (${when(endsAt)}) has passed, so the home page does not show it: give a later end, or empty it.`, attention: true }
         : startsAt && Date.parse(startsAt) > now
-          ? `Saved: the home page plays it from ${when(startsAt)}${endsAt ? ` until ${when(endsAt)}` : ''}, ${where}.`
-          : `Saved: the home page plays it ${endsAt ? `until ${when(endsAt)}` : 'from now on'}, ${where}, within half a minute.`,
+          ? { title: 'Saved', text: `The home page plays it from ${when(startsAt)}${endsAt ? ` until ${when(endsAt)}` : ''}, ${where}.` }
+          : { title: 'Saved', text: `The home page plays it ${endsAt ? `until ${when(endsAt)}` : 'from now on'}, ${where}, within half a minute.` },
     seasonal,
   }
 }

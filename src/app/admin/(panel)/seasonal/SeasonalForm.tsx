@@ -7,8 +7,8 @@ import { cx } from '@/lib/cx'
 import { formatManilaMoment } from '@/lib/dates'
 import { currentTime } from '@/lib/now'
 import { saveSeasonal, type SeasonalFormState } from '../../actions'
-import { errorClass, fieldClass, hintClass, labelClass, noticeClass, panelClass } from '../../ui'
-import { useBusyWindow, type BusyWork } from '../busyWindow'
+import { fieldClass, hintClass, labelClass, panelClass } from '../../ui'
+import { busyWindow, useBusyWindow, type BusyWork } from '../busyWindow'
 import { megabytes, uploadVideo, uploadVideoDirect } from '../videoUpload'
 
 interface SeasonalFormProps {
@@ -26,6 +26,8 @@ const isUpload = (url: string) => url.startsWith('/uploads/')
 const manilaInput = (iso: string | null | undefined) => (iso ? new Date(Date.parse(iso) + 8 * 3_600_000).toISOString().slice(0, 16) : '')
 /** A typed Manila date and time, as an instant (NaN when not one). */
 const typedTime = (value: string) => Date.parse(`${value}:00+08:00`)
+/** Says in the window over the page what could not be done, and why; once it is closed, `field` has the keyboard. */
+const refuse = (title: string, error: string, field?: string) => busyWindow.say({ tone: 'problem', title, text: error, field })
 
 /**
  * The seasonal greeting video (the head's review, R7): uploaded, or a Facebook or YouTube
@@ -35,7 +37,7 @@ const typedTime = (value: string) => Date.parse(`${value}:00+08:00`)
  * this above the form.
  */
 export function SeasonalForm({ saved: initial, maxBytes, direct, renderedAt }: SeasonalFormProps) {
-  const [state, dispatch, saving] = useActionState(saveSeasonal, { error: null, message: null, seasonal: initial })
+  const [state, dispatch, saving] = useActionState(saveSeasonal, { error: null, done: null, seasonal: initial })
   const saved = state.seasonal
   const [file, setFile] = useState<File | null>(null)
   const [link, setLink] = useState(saved && !isUpload(saved.url) ? saved.url : '')
@@ -45,7 +47,6 @@ export function SeasonalForm({ saved: initial, maxBytes, direct, renderedAt }: S
   const [on, setOn] = useState(saved?.on ?? true)
   const [now, setNow] = useState(() => Date.parse(renderedAt))
   const [progress, setProgress] = useState<number | null>(null)
-  const [problem, setProblem] = useState<{ error: string; field?: string } | null>(null)
   // The upload of the chosen file, kept if saving fails afterwards so it is not sent twice.
   const uploaded = useRef<{ file: File; url: string } | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
@@ -54,9 +55,10 @@ export function SeasonalForm({ saved: initial, maxBytes, direct, renderedAt }: S
   const [intent, setIntent] = useState<'save' | 'remove'>('save')
   const busy = working || saving || progress !== null
 
+  // The answer: the window over the page says what was done, or why not; saved, the fields show what is saved.
   useEffect(() => {
-    setProblem(state.error ? { error: state.error, field: state.field } : null)
-    if (state.message) {
+    if (state.error) refuse(intent === 'remove' ? 'Not removed' : 'Not saved', state.error, state.field)
+    if (state.done) {
       setFile(null)
       if (fileInput.current) fileInput.current.value = ''
       setLink(state.seasonal && !isUpload(state.seasonal.url) ? state.seasonal.url : '')
@@ -65,19 +67,18 @@ export function SeasonalForm({ saved: initial, maxBytes, direct, renderedAt }: S
       setEndsAt(manilaInput(state.seasonal?.endsAt))
       setOn(state.seasonal?.on ?? true)
       setNow(currentTime().getTime())
+      busyWindow.say({ tone: state.done.attention ? 'problem' : 'done', title: state.done.title, text: state.done.text, field: state.done.attention ? 'seasonal-ends' : undefined })
     }
+    // Once for each answer: `intent` is what was asked.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state])
-  useEffect(() => {
-    if (problem?.field) document.getElementById(problem.field)?.focus()
-  }, [problem])
 
   const onChoose = (chosen: File | undefined) => {
-    setProblem(null)
     setFile(null)
     if (!chosen) return
-    if (!VIDEO_TYPES[chosen.type]) return setProblem({ error: 'The video must be an MP4 or WebM file. Save or export it as MP4 first.', field: 'seasonal-file' })
+    if (!VIDEO_TYPES[chosen.type]) return refuse('This video cannot be used', 'The video must be an MP4 or WebM file. Save or export it as MP4 first.', 'seasonal-file')
     if (chosen.size > maxBytes)
-      return setProblem({ error: `The video is ${megabytes(chosen.size)}, and the most the site takes is ${megabytes(maxBytes)}: make it shorter or smaller and try again.`, field: 'seasonal-file' })
+      return refuse('This video cannot be used', `The video is ${megabytes(chosen.size)}, and the most the site takes is ${megabytes(maxBytes)}: make it shorter or smaller and try again.`, 'seasonal-file')
     setFile(chosen)
     setLink('')
   }
@@ -97,9 +98,8 @@ export function SeasonalForm({ saved: initial, maxBytes, direct, renderedAt }: S
 
   const send = (intent: 'save' | 'remove') => {
     if (busy) return
-    setProblem(null)
     const wrong = intent === 'save' ? datesProblem() : null
-    if (wrong) return setProblem(wrong)
+    if (wrong) return refuse('Not saved', wrong.error, wrong.field)
     setIntent(intent)
     const form = new FormData()
     form.set('intent', intent)
@@ -118,7 +118,7 @@ export function SeasonalForm({ saved: initial, maxBytes, direct, renderedAt }: S
             uploaded.current = { file: video, url: await (direct ? uploadVideoDirect : uploadVideo)(video, setProgress) }
           } catch (error) {
             setProgress(null)
-            setProblem({ error: (error as Error).message, field: 'seasonal-file' })
+            refuse('Not uploaded', (error as Error).message, 'seasonal-file')
             return
           }
           setProgress(null)
@@ -166,17 +166,6 @@ export function SeasonalForm({ saved: initial, maxBytes, direct, renderedAt }: S
           {status}
         </p>
       </div>
-      {problem && (
-        <p role="alert" className={errorClass}>
-          {problem.error}
-        </p>
-      )}
-      {state.message && !problem && (
-        <p role="status" className={noticeClass}>
-          {state.message}
-        </p>
-      )}
-
       {saved && isUpload(saved.url) && !file && (
         <video src={saved.url} controls muted playsInline preload="metadata" className="aspect-video w-full rounded-[2px] bg-night" aria-label="The video saved now" />
       )}

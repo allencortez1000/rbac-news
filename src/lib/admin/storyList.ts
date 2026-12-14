@@ -107,7 +107,7 @@ export function listHref(query: ListQuery, change: Partial<ListQuery> = {}, view
 }
 
 /** The notices the list shows once, after something was done; they are not part of a view. */
-const NOTICES = ['saved', 'deleted', 'copied', 'problem', 'did', 'story']
+export const NOTICES = ['saved', 'deleted', 'copied', 'problem', 'did', 'story'] as const
 
 /**
  * Where an action taken on the list goes back to: the view it was taken from (only an address of

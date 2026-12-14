@@ -7,8 +7,8 @@ import type { PublishMode, StoryFormValues } from '@/lib/admin/stories'
 import { cx } from '@/lib/cx'
 import { SECTIONS, SECTION_LABELS } from '@/lib/sections'
 import { saveStory } from '../../actions'
-import { errorClass, fieldClass, hintClass, labelClass, panelClass } from '../../ui'
-import { landingAction, useBusyWindow } from '../busyWindow'
+import { fieldClass, hintClass, labelClass, panelClass } from '../../ui'
+import { busyWindow, landingAction, useBusyWindow } from '../busyWindow'
 import { PicturePanel } from './PicturePanel'
 
 interface StoryFormProps {
@@ -114,9 +114,9 @@ export function StoryForm({ values, authors, fiveToday, upcoming }: StoryFormPro
     startTransition(() => dispatch(form))
   }
 
+  // Refused: the window over the page says why, and the field to put right has the keyboard once it is closed.
   useEffect(() => {
-    if (state?.field) document.getElementById(state.field)?.focus()
-    else if (state?.error) document.getElementById('story-error')?.focus()
+    if (state?.error) busyWindow.say({ tone: 'problem', title: 'Not saved', text: state.error, field: state.field })
   }, [state])
 
   const save = (
@@ -130,11 +130,6 @@ export function StoryForm({ values, authors, fiveToday, upcoming }: StoryFormPro
   return (
     <form onSubmit={onSubmit} className="mt-8">
       {values.id && <input type="hidden" name="id" value={values.id} />}
-      {state?.error && (
-        <p id="story-error" role="alert" tabIndex={-1} className={cx(errorClass, 'mb-6 outline-none')}>
-          {state.error}
-        </p>
-      )}
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-6">

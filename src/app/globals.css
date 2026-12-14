@@ -220,11 +220,15 @@ html:has([data-admin-header]) {
 }
 
 /* The admin's window over the page while an update runs (src/app/admin/(panel)/BusyDialog.tsx):
-   it fades in, and its red bar keeps moving across until the update is done. */
-.busy-dialog[open] {
+   it fades in, and its red bar keeps moving across until the update is done. What was done, or
+   what could not be, then shows in its place (src/app/admin/NoticeDialog.tsx), over the same shade:
+   only the window itself changes, and the shade does not fade in again. */
+.busy-dialog[open],
+.notice-dialog[open] {
   animation: busy-in .18s var(--ease-editorial);
 }
-.busy-dialog[open]::backdrop {
+.busy-dialog[open]::backdrop,
+.notice-dialog[open]:not([data-instant])::backdrop {
   animation: busy-fade .18s var(--ease-editorial);
 }
 .busy-bar {

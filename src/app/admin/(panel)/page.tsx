@@ -10,6 +10,7 @@ import { requireAdmin } from '@/lib/admin/session'
 import type { AdminStory } from '@/lib/admin/store'
 import {
   EVERY_STORY,
+  NOTICES,
   PLACEMENTS,
   SORTS,
   STATUSES,
@@ -32,10 +33,12 @@ import { currentTime } from '@/lib/now'
 import { SECTIONS, SECTION_LABELS, type Section } from '@/lib/sections'
 import { cancelSchedule, copyLegacyChanges, deleteStoryFromList, movePick, setStoryShown } from '../actions'
 import { inPickOrder } from '@/components/home/todayPicks'
-import { controlClass, errorClass, noticeClass } from '../ui'
+import type { Notice } from '../NoticeDialog'
+import { controlClass, errorClass, noticeButtonClass, noticeClass } from '../ui'
 import { ActionButton, ActionForm } from './ActionForm'
 import { AutoSubmitSelect } from './AutoSubmitSelect'
 import { ClockOffIcon, CloseIcon, EditIcon, ExternalIcon, EyeIcon, EyeOffIcon, SearchIcon, SortIcon, TrashIcon } from './icons'
+import { PageNotice } from './PageNotice'
 import { PublishDue } from './PublishDue'
 
 export const metadata: Metadata = { title: 'Stories' }
@@ -79,6 +82,57 @@ function LegacyNotice({ changes }: { changes: LegacyChanges }) {
       </ActionButton>
     </ActionForm>
   )
+}
+
+/** A link of the window over the page to a story on the site. */
+function SeeIt({ story }: { story: AdminStory }) {
+  return (
+    <a href={`/${story.article.section}/${story.article.slug}`} target="_blank" rel="noreferrer" className={noticeButtonClass}>
+      See it on the site ↗
+    </a>
+  )
+}
+
+interface ListNoticeFacts {
+  /** The story a form saved (?saved=), or one a button of the list acted on (?did=, ?story=). */
+  savedStory?: AdminStory
+  actedOn?: AdminStory
+  /** This view of the list, for Undo to come back to. */
+  here: string
+  now: Date
+}
+
+/**
+ * What the list says, in the window over the page, after a form that opened it saved or deleted a
+ * story, or after one of its own buttons did something (see NOTICES); null when it says nothing.
+ */
+function listNotice(params: Partial<Record<Param, string>>, { savedStory, actedOn, here, now }: ListNoticeFacts): Notice | null {
+  if (params.problem) return { tone: 'problem', title: 'That could not be done', text: params.problem }
+  if (savedStory) {
+    const name = `“${savedStory.article.title}”`
+    if (savedStory.published) return { title: 'Saved', text: `${name} is on the site.`, actions: <SeeIt story={savedStory} /> }
+    if (savedStory.schedule === 'scheduled') return { title: 'Saved', text: `${name} goes out by itself ${formatWhen(savedStory.article.publishedAt, now, true)}.` }
+    return { title: 'Saved', text: `${name} is hidden: the site does not show it.` }
+  }
+  if (actedOn) {
+    const name = `“${actedOn.article.title}”`
+    if (params.did === 'hid')
+      return {
+        title: 'Hidden',
+        text: `${name} is hidden: the site no longer shows it.`,
+        actions: (
+          <ActionForm action={setStoryShown} fields={{ id: actedOn.article._id, show: '1', back: here }} busy={{ title: 'Putting the story back on the site…', detail: name }}>
+            <ActionButton className={noticeButtonClass}>Undo</ActionButton>
+          </ActionForm>
+        ),
+      }
+    if (params.did === 'out') return { title: 'On the site', text: `${name} is on the site now, before its time.`, actions: <SeeIt story={actedOn} /> }
+    if (params.did === 'unscheduled') return { title: 'Schedule cancelled', text: `${name} will not go out: it stays here, hidden.` }
+    if (params.did === 'showed') return { title: 'On the site', text: `${name} shows on the site again.`, actions: <SeeIt story={actedOn} /> }
+  }
+  if (params.deleted) return { title: 'Deleted', text: params.deleted === '1' ? 'The story is off the site and out of this list.' : `“${params.deleted}” is off the site and out of this list.` }
+  if (params.copied !== undefined) return { title: 'Copied into the database', text: 'What was saved here before shows on the site now.' }
+  return null
 }
 
 function Badge({ children, tone = 'plain' }: { children: string; tone?: 'plain' | 'red' | 'dark' }) {
@@ -517,13 +571,14 @@ export default async function StoriesPage({ searchParams }: StoriesPageProps) {
   const query = readListQuery(params, SECTIONS)
   const per = perPage(params.per, (await cookies()).get(PER_PAGE_COOKIE)?.value)
   const now = currentTime()
-  let problem: string | null = params.problem ?? null
+  // Said on the page, not in a window: it is why the list is empty.
+  let unreadable: string | null = null
   let all: AdminStory[] = []
   try {
     all = await listStories()
   } catch (error) {
     console.error('[admin] the stories could not be read', error)
-    problem = `The stories could not be read: ${error instanceof Error ? error.message : error}. Reload the page in a moment.`
+    unreadable = `The stories could not be read: ${error instanceof Error ? error.message : error}. Reload the page in a moment.`
   }
   const legacy = await legacyChanges().catch(() => null)
 
@@ -546,6 +601,7 @@ export default async function StoriesPage({ searchParams }: StoriesPageProps) {
   const find = (id?: string) => (id ? all.find((s) => s.article._id === id) : undefined)
   const savedStory = find(params.saved)
   const actedOn = ['hid', 'showed', 'out', 'unscheduled'].includes(params.did ?? '') ? find(params.story) : undefined
+  const notice = listNotice(params, { savedStory, actedOn, here, now })
   const tiles = placementTiles(all, currentTime())
   const pickDay = manilaDayOf(currentTime().toISOString())
   const picks = inPickOrder(all.filter((s) => s.published && s.article.top5 && manilaDayOf(s.article.publishedAt) === pickDay).map((s) => s.article))
@@ -585,69 +641,12 @@ export default async function StoriesPage({ searchParams }: StoriesPageProps) {
         </ArrowButton>
       </div>
 
+      {/* What was just done, in the window over the page. */}
+      {notice && <PageNotice params={NOTICES} {...notice} />}
       <div className="mt-6 space-y-3 empty:hidden">
-        {problem && (
+        {unreadable && (
           <p role="alert" className={errorClass}>
-            {problem}
-          </p>
-        )}
-        {savedStory && (
-          <p role="status" className={noticeClass}>
-            Saved “{savedStory.article.title}”.{' '}
-            {savedStory.published ? (
-              <a href={`/${savedStory.article.section}/${savedStory.article.slug}`} target="_blank" rel="noreferrer" className="underline underline-offset-4">
-                See it on the site ↗
-              </a>
-            ) : savedStory.schedule === 'scheduled' ? (
-              `It goes out by itself ${formatWhen(savedStory.article.publishedAt, now, true)}.`
-            ) : (
-              'It is hidden: the site does not show it.'
-            )}
-          </p>
-        )}
-        {actedOn && params.did === 'hid' && (
-          <ActionForm
-            action={setStoryShown}
-            fields={{ id: actedOn.article._id, show: '1', back: here }}
-            busy={{ title: 'Putting the story back on the site…', detail: `“${actedOn.article.title}”` }}
-            role="status"
-            className={cx(noticeClass, 'flex flex-wrap items-center gap-x-4 gap-y-2')}
-          >
-            <span className="min-w-[240px] flex-1">“{actedOn.article.title}” is hidden: the site no longer shows it.</span>
-            <ActionButton className="h-9 rounded-[2px] border border-ink px-3.5 text-[14px] transition-colors hover:bg-ink hover:text-white disabled:opacity-60">
-              Undo
-            </ActionButton>
-          </ActionForm>
-        )}
-        {actedOn && params.did === 'out' && (
-          <p role="status" className={noticeClass}>
-            “{actedOn.article.title}” is on the site now, before its time.{' '}
-            <a href={`/${actedOn.article.section}/${actedOn.article.slug}`} target="_blank" rel="noreferrer" className="underline underline-offset-4">
-              See it ↗
-            </a>
-          </p>
-        )}
-        {actedOn && params.did === 'unscheduled' && (
-          <p role="status" className={noticeClass}>
-            “{actedOn.article.title}” will not go out: its schedule is cancelled, and it stays here, hidden.
-          </p>
-        )}
-        {actedOn && params.did === 'showed' && (
-          <p role="status" className={noticeClass}>
-            “{actedOn.article.title}” shows on the site again.{' '}
-            <a href={`/${actedOn.article.section}/${actedOn.article.slug}`} target="_blank" rel="noreferrer" className="underline underline-offset-4">
-              See it ↗
-            </a>
-          </p>
-        )}
-        {params.deleted && (
-          <p role="status" className={noticeClass}>
-            {params.deleted === '1' ? 'The story was deleted.' : `Deleted “${params.deleted}”.`}
-          </p>
-        )}
-        {params.copied !== undefined && (
-          <p role="status" className={noticeClass}>
-            Copied into the database: what was saved here before shows on the site now.
+            {unreadable}
           </p>
         )}
         {legacy && <LegacyNotice changes={legacy} />}

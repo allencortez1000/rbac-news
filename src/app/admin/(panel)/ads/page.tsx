@@ -5,8 +5,10 @@ import { requireAdmin } from '@/lib/admin/session'
 import { listAds } from '@/lib/admin/data'
 import { cx } from '@/lib/cx'
 import { moveAd } from '../../actions'
-import { errorClass, noticeClass } from '../../ui'
+import type { Notice } from '../../NoticeDialog'
+import { noticeButtonClass } from '../../ui'
 import { ActionButton, ActionForm } from '../ActionForm'
+import { PageNotice } from '../PageNotice'
 
 export const metadata: Metadata = { title: 'Advertisers' }
 
@@ -35,6 +37,21 @@ export default async function AdsPage({ searchParams }: AdsPageProps) {
   const { saved, deleted, problem } = await searchParams
   const ads = await listAds()
   const shown = ads.filter((ad) => ad.published).length
+  // What was just done, in the window over the page.
+  const notice: Notice | null = problem
+    ? { tone: 'problem', title: 'That could not be done', text: problem }
+    : saved
+      ? {
+          title: 'Saved',
+          actions: (
+            <a href="/advertise#advertisers" target="_blank" rel="noreferrer" className={noticeButtonClass}>
+              See the Advertise page ↗
+            </a>
+          ),
+        }
+      : deleted
+        ? { title: 'Deleted', text: 'The video is off the Advertise page.' }
+        : null
 
   return (
     <>
@@ -57,26 +74,7 @@ export default async function AdsPage({ searchParams }: AdsPageProps) {
         </ArrowButton>
       </div>
 
-      <div className="mt-6 space-y-3">
-        {problem && (
-          <p role="alert" className={errorClass}>
-            {problem}
-          </p>
-        )}
-        {saved && (
-          <p role="status" className={noticeClass}>
-            Saved.{' '}
-            <a href="/advertise#advertisers" target="_blank" rel="noreferrer" className="underline underline-offset-4">
-              See the Advertise page ↗
-            </a>
-          </p>
-        )}
-        {deleted && (
-          <p role="status" className={noticeClass}>
-            The video was deleted.
-          </p>
-        )}
-      </div>
+      {notice && <PageNotice params={['saved', 'deleted', 'problem']} {...notice} />}
 
       {ads.length === 0 ? (
         <div className="mt-10 rounded-[3px] border border-dashed border-field px-6 py-14 text-center">

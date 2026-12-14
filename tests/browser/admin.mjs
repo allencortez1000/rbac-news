@@ -10,7 +10,10 @@
 // live takes over until it ends) until closed, given dates, and turned off; advertisers' videos
 // saved, moved, changed and deleted. Each save, upload, move and delete must put up the window over
 // the page (BusyDialog), which nothing closes before the work is done, not even for a moment, and
-// which stays up until the page a save opens is on screen.
+// which stays up until the page a save opens is on screen. What was done, or what could not be and
+// why, must then say so in a window in the middle of the page (NoticeDialog), at once in the place
+// of the first, until it is closed (OK, Esc, or a click beside it), with the field to put right then
+// given the keyboard; and the notice a page opens with must not come back after a reload.
 //
 // It never touches the real database. It starts the site itself without it (SUPABASE_URL and
 // SUPABASE_SECRET_KEY set empty, which Next.js keeps over .env.local), on a port nothing else uses,
@@ -159,8 +162,55 @@ async function hydrated(page) {
     return !!form && Object.keys(form).some((key) => key.startsWith('__reactProps'))
   })
 }
-const notice = (page, text) => page.getByRole('status').filter({ hasText: text }).first().waitFor({ timeout: 15000 })
+/** The window in the middle of the page that says what was done, or what could not be (NoticeDialog). */
+const noticeWindow = (page) => page.locator('dialog.notice-dialog[open]')
+/** Closes that window: with OK, Esc, or a click on the shade beside it. */
+async function closeNotice(page, how = 'ok') {
+  const window = noticeWindow(page)
+  if (how === 'esc') await page.keyboard.press('Escape')
+  else if (how === 'beside') await page.mouse.click(6, 6)
+  else await window.getByRole('button', { name: 'OK', exact: true }).click()
+  await window.waitFor({ state: 'detached', timeout: 5000 })
+}
+/**
+ * Waits for the window to say `text` (in its title or under it), as what was done ('done') or in red
+ * ('problem'), and closes it with OK; with `keep`, leaves it up and gives it.
+ */
+async function notice(page, text, { tone = 'done', keep = false, timeout = 15000 } = {}) {
+  const window = noticeWindow(page).filter({ hasText: text })
+  await window.waitFor({ timeout })
+  const said = await window.getAttribute('data-notice')
+  expect(said === tone, `the window saying “${text}” is “${said}”, not “${tone}”`)
+  if (keep) return window
+  await closeNotice(page)
+}
+/** What has the keyboard: the id of the element. */
+const focused = (page) => page.evaluate(() => document.activeElement?.id ?? '')
+/** Whether the element `id` gets the keyboard (a closed window gives it once it has told the page that it closed). */
+const getsKeyboard = (page, id) => page.waitForFunction((want) => document.activeElement?.id === want, id, { timeout: 3000 }).then(() => true, () => false)
+/**
+ * The next address the page goes to that `pattern` matches, as it was then: the page takes a
+ * notice's parameters (?saved=…) off its address as soon as it shows the notice. Ask before the press.
+ */
+function nextAddress(page, pattern, timeout = 20000) {
+  return new Promise((resolve, reject) => {
+    const went = (frame) => {
+      if (frame !== page.mainFrame() || !pattern.test(frame.url())) return
+      clearTimeout(timer)
+      page.off('framenavigated', went)
+      resolve(frame.url())
+    }
+    const timer = setTimeout(() => {
+      page.off('framenavigated', went)
+      reject(new Error(`the page did not go to ${pattern} within ${timeout / 1000} s`))
+    }, timeout)
+    page.on('framenavigated', went)
+  })
+}
 const publicStatus = (href) => fetch(`${BASE}${href}`, { redirect: 'manual' }).then((r) => r.status)
+
+/** What the list says of a story just saved, published now, scheduled or kept hidden. */
+const SAID_OF_SAVED = { now: 'is on the site.', schedule: 'goes out by itself', hidden: 'is hidden: the site does not show it.' }
 
 /** Writes a new story in the form and saves it; returns its id and its address on the site. */
 async function newStory(page, title, { publish = 'now', top5 = false, file = null } = {}) {
@@ -171,10 +221,10 @@ async function newStory(page, title, { publish = 'now', top5 = false, file = nul
   if (file) await page.setInputFiles('#imageFile', file)
   if (publish !== 'now') await page.check(`#publish-${publish}`)
   if (top5) await page.getByRole('checkbox', { name: /5 things today/ }).check()
+  const opened = nextAddress(page, /\/admin\?saved=/)
   await page.getByRole('button', { name: { now: 'Publish story', schedule: 'Schedule story', hidden: 'Save draft' }[publish] }).first().click()
-  await page.waitForURL(/\/admin\?saved=/, { timeout: 20000 })
-  await notice(page, `Saved “${title}”.`)
-  const id = decodeURIComponent(new URL(page.url()).searchParams.get('saved'))
+  const id = new URL(await opened).searchParams.get('saved')
+  await notice(page, `“${title}” ${SAID_OF_SAVED[publish]}`)
   return { id, href: `/news/${await storySlug(page, id)}` }
 }
 const storySlug = async (page, id) => {
@@ -220,7 +270,7 @@ try {
   page.on('dialog', (dialog) => dialog.accept())
 
   // ── signing in ──
-  await step('sign-in: the admin sends a visitor to the sign-in page, and a wrong password is refused', async () => {
+  await step('sign-in: the admin sends a visitor to the sign-in page, and a wrong password is refused, in a window', async () => {
     const visitor = await browser.newContext()
     const login = await visitor.newPage()
     await login.goto(`${BASE}/admin`)
@@ -229,7 +279,8 @@ try {
     await login.fill('input[name=username]', 'rbacadmin')
     await login.fill('input[name=password]', `not the password ${run}`)
     await login.getByRole('button', { name: 'Sign in' }).click()
-    await login.getByText('Wrong username or password.').waitFor({ timeout: 15000 })
+    await notice(login, 'Wrong username or password.', { tone: 'problem' })
+    expect(await getsKeyboard(login, 'password'), `after the window, “${await focused(login)}” has the keyboard, not the password`)
     await visitor.close()
   })
 
@@ -265,7 +316,7 @@ try {
     await page.fill('#title', edited)
     await page.getByRole('button', { name: 'Save changes' }).first().click()
     await page.waitForURL(/\/admin\?saved=/, { timeout: 20000 })
-    await notice(page, `Saved “${edited}”.`)
+    await notice(page, `“${edited}” is on the site.`)
   })
 
   await step('story: Rotate 90° turns the picture, which is saved upright as a portrait', async () => {
@@ -290,10 +341,10 @@ try {
     await page.goto(`${BASE}/admin`)
     await hydrated(page)
     await page.getByRole('button', { name: `Hide “${edited}” from the site` }).click()
-    await notice(page, `“${edited}” is hidden: the site no longer shows it.`)
+    // Undo is in the window that says so.
+    const hidden = await notice(page, `“${edited}” is hidden: the site no longer shows it.`, { keep: true })
     expect((await publicStatus(story.href)) === 404, 'the hidden story still answers on the site')
-    await hydrated(page)
-    await page.getByRole('button', { name: 'Undo' }).click()
+    await hidden.getByRole('button', { name: 'Undo' }).click()
     await notice(page, `“${edited}” shows on the site again.`)
     expect((await publicStatus(story.href)) === 200, 'the story did not come back on the site')
   })
@@ -321,7 +372,6 @@ try {
   await step('story: Schedule story, then Publish now from Upcoming', async () => {
     const title = named('scheduled, put out early')
     const scheduled = await newStory(page, title, { publish: 'schedule' })
-    await notice(page, 'It goes out by itself')
     expect((await publicStatus(scheduled.href)) === 404, 'a scheduled story already answers on the site')
     await hydrated(page)
     await page.getByRole('button', { name: `Put “${title}” out now` }).first().click()
@@ -340,7 +390,6 @@ try {
   await step('story: Save draft (Keep hidden), then Show on the site from the Hidden tab', async () => {
     const title = named('draft')
     const draft = await newStory(page, title, { publish: 'hidden' })
-    await notice(page, 'It is hidden: the site does not show it.')
     expect((await publicStatus(draft.href)) === 404, 'a draft answers on the site')
     await page.locator('nav[aria-label="On the site or hidden"] a', { hasText: 'Hidden' }).click()
     await page.waitForURL(/status=hidden/)
@@ -355,7 +404,7 @@ try {
     const doomed = await newStory(page, title)
     await hydrated(page)
     await page.getByRole('button', { name: `Delete “${title}”` }).click()
-    await notice(page, `Deleted “${title}”.`)
+    await notice(page, `“${title}” is off the site and out of this list.`)
     expect((await publicStatus(doomed.href)) === 404, 'the deleted story still answers on the site')
   })
 
@@ -364,7 +413,7 @@ try {
     await hydrated(page)
     await page.getByRole('button', { name: 'Delete this story' }).click()
     await page.waitForURL(/\/admin\?deleted=1/, { timeout: 20000 })
-    await notice(page, 'The story was deleted.')
+    await notice(page, 'The story is off the site and out of this list.')
     expect((await publicStatus(story.href)) === 404, 'the deleted story still answers on the site')
   })
 
@@ -409,10 +458,10 @@ try {
     await page.getByRole('checkbox', { name: 'Sunday' }).first().check({ force: true })
     await page.fill('#start-0', '03:10')
     await page.fill('#end-0', '03:40')
+    const opened = nextAddress(page, /\/admin\/shows\?saved=/)
     await page.getByRole('button', { name: 'Save show' }).first().click()
-    await page.waitForURL(/\/admin\/shows\?saved=/, { timeout: 20000 })
-    await notice(page, `Saved: “${show}”.`)
-    showId = decodeURIComponent(new URL(page.url()).searchParams.get('saved'))
+    showId = new URL(await opened).searchParams.get('saved')
+    await notice(page, `“${show}”: the site shows the change within a minute.`)
   })
 
   await step('show: Save changes, with a new host and as the featured show', async () => {
@@ -422,7 +471,7 @@ try {
     await page.locator('input[name=featured]').check()
     await page.getByRole('button', { name: 'Save changes' }).first().click()
     await page.waitForURL(/\/admin\/shows\?saved=/, { timeout: 20000 })
-    await notice(page, `Saved: “${show}”.`)
+    await notice(page, `“${show}”: the site shows the change within a minute.`)
     await page.goto(`${BASE}/admin/shows/${encodeURIComponent(showId)}`)
     expect((await page.inputValue('#host')) === 'The admin check, changed', 'the new host was not kept')
     expect(await page.locator('input[name=featured]').isChecked(), 'the show is not the featured one')
@@ -432,7 +481,7 @@ try {
     await hydrated(page)
     await page.getByRole('button', { name: 'Delete this show' }).click()
     await page.waitForURL(/\/admin\/shows\?deleted=/, { timeout: 20000 })
-    await notice(page, `“${show}” was deleted.`)
+    await notice(page, `“${show}” is off the Shows page`)
   })
 
   // ── the live, and the seasonal video ──
@@ -444,23 +493,25 @@ try {
     await facebook.locator('#facebook-url').fill('https://www.facebook.com/rbacnews/videos/1234567890123456/')
     await facebook.locator('#facebook-title').fill(named('live'))
     await facebook.getByRole('button', { name: 'Put it on the site' }).click()
-    await facebook.getByRole('status').filter({ hasText: 'Saved:' }).waitFor({ timeout: 15000 })
+    await notice(page, 'The broadcast shows on the site')
+    expect((await page.locator('main [role=status], main [role=alert]').count()) === 0, 'the form still says it on the page as well')
     await facebook.getByRole('button', { name: 'End the live' }).click()
-    await facebook.getByRole('status').filter({ hasText: 'Ended:' }).waitFor({ timeout: 15000 })
+    await notice(page, 'The Facebook live comes off the site')
   })
 
-  await step('live: an address that is not a YouTube video is refused, with a message', async () => {
+  await step('live: an address that is not a YouTube video is refused, in a window, and its box then has the keyboard', async () => {
     const youtube = page.locator('form[aria-labelledby="youtube-heading"]')
     await youtube.locator('#youtube-url').fill('https://example.com/not-a-video')
     await youtube.getByRole('button', { name: 'Put it on the site' }).click()
-    await youtube.getByRole('alert').filter({ hasText: 'That is not the address of a video on YouTube.' }).waitFor({ timeout: 15000 })
+    await notice(page, 'That is not the address of a video on YouTube.', { tone: 'problem' })
+    expect(await getsKeyboard(page, 'youtube-url'), `after the window, “${await focused(page)}” has the keyboard, not the address`)
   })
 
   const greeting = named('greeting')
   const seasonalForm = page.locator('form', { has: page.locator('#seasonal-file') })
   const saveSeasonal = async (message) => {
     await seasonalForm.getByRole('button', { name: 'Save', exact: true }).click()
-    await seasonalForm.getByRole('status').filter({ hasText: message }).waitFor({ timeout: 30000 })
+    await notice(page, message, { timeout: 30000 })
   }
   /** The home page as a new visitor opens it, in a browser of its own, without loading Facebook's and YouTube's players. */
   const homePage = async () => {
@@ -508,7 +559,11 @@ try {
     } finally {
       answer()
     }
-    await seasonalForm.getByRole('status').filter({ hasText: 'Saved: the home page plays it from now on' }).waitFor({ timeout: 30000 })
+    // What was done takes the place of the window of the work at once, over the same shade.
+    const said = await notice(page, 'The home page plays it from now on', { timeout: 30000, keep: true })
+    expect((await said.getAttribute('data-instant')) !== null, 'the window that says it was saved did not take the place of the other at once')
+    expect((await said.locator('[data-notice-title]').textContent()) === 'Saved', `the window's title is “${await said.locator('[data-notice-title]').textContent()}”`)
+    await closeNotice(page)
     await page.unroute(upload)
     expect((await busyWindow(page).count()) === 0, 'the window is still up after the save')
     expect(await page.locator('video[aria-label="The video saved now"]').count(), 'the saved video is not shown')
@@ -538,12 +593,12 @@ try {
     const facebook = page.locator('form[aria-labelledby="facebook-heading"]')
     const endLive = async () => {
       await facebook.getByRole('button', { name: 'End the live' }).click()
-      await facebook.getByRole('status').filter({ hasText: 'Ended:' }).waitFor({ timeout: 15000 })
+      await notice(page, 'The Facebook live comes off the site')
     }
     await facebook.locator('#facebook-url').fill('https://www.facebook.com/rbacnews/videos/1234567890123456/')
     await facebook.locator('#facebook-title').fill(named('live'))
     await facebook.getByRole('button', { name: 'Put it on the site' }).click()
-    await facebook.getByRole('status').filter({ hasText: 'Saved:' }).waitFor({ timeout: 15000 })
+    await notice(page, 'The broadcast shows on the site')
     let live = true
     try {
       const { home, inBanner, inBand, close } = await homePage()
@@ -591,7 +646,7 @@ try {
     let live = false
     const endLive = async () => {
       await facebook.getByRole('button', { name: 'End the live' }).click()
-      await facebook.getByRole('status').filter({ hasText: 'Ended:' }).waitFor({ timeout: 15000 })
+      await notice(page, 'The Facebook live comes off the site')
       live = false
     }
     try {
@@ -618,7 +673,7 @@ try {
       await facebook.locator('#facebook-url').fill('https://www.facebook.com/rbacnews/videos/1234567890123456/')
       await facebook.locator('#facebook-title').fill(named('live'))
       await facebook.getByRole('button', { name: 'Put it on the site' }).click()
-      await facebook.getByRole('status').filter({ hasText: 'Saved:' }).waitFor({ timeout: 15000 })
+      await notice(page, 'The broadcast shows on the site')
       live = true
       await home.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
       await liveCorner.locator('iframe[title$="(Facebook Live)"]').waitFor({ state: 'attached', timeout: 15000 })
@@ -650,12 +705,15 @@ try {
     await hydrated(page)
     await page.fill('#seasonal-ends', '2020-01-01T00:00')
     await seasonalForm.getByRole('button', { name: 'Save', exact: true }).click()
-    await seasonalForm.getByRole('alert').filter({ hasText: 'That end has passed' }).waitFor({ timeout: 15000 })
+    // Refused in red, closed with Esc this time: the end's box then has the keyboard, to put it right.
+    await notice(page, 'That end has passed', { tone: 'problem', keep: true })
+    await closeNotice(page, 'esc')
+    expect(await getsKeyboard(page, 'seasonal-ends'), `after the window, “${await focused(page)}” has the keyboard, not the end`)
     await page.fill('#seasonal-ends', '')
     // The day after tomorrow, 6:00 PM in Manila.
     const later = new Date(Date.now() + 2 * 86_400_000 + 8 * 3_600_000).toISOString().slice(0, 10)
     await page.fill('#seasonal-starts', `${later}T18:00`)
-    await saveSeasonal('Saved: the home page plays it from ')
+    await saveSeasonal('The home page plays it from ')
     const status = await page.locator('[data-seasonal-status]').textContent()
     expect(status.trim().startsWith('Starts '), `the status says “${status.trim()}”`)
     const { home, inBanner, inBand, close } = await homePage()
@@ -687,7 +745,7 @@ try {
     await page.fill('#advertiser', advertiser)
     await page.getByRole('button', { name: 'Save video' }).first().click()
     await page.waitForURL(/\/admin\/ads\?saved=1/, { timeout: 30000 })
-    await notice(page, 'Saved.')
+    await notice(page, 'See the Advertise page')
   }
   await step('ads: Save video, twice (with an uploaded video)', async () => {
     await newAd(adA)
@@ -726,7 +784,7 @@ try {
     await page.fill('#title', named('ad title'))
     await page.getByRole('button', { name: 'Save changes' }).first().click()
     await page.waitForURL(/\/admin\/ads\?saved=1/, { timeout: 20000 })
-    await notice(page, 'Saved.')
+    await notice(page, 'See the Advertise page')
     expect(await page.locator('main ol > li', { hasText: named('ad title') }).count(), 'the new title is not in the list')
   })
 
@@ -737,13 +795,13 @@ try {
       await hydrated(page)
       await page.getByRole('button', { name: 'Delete this video' }).click()
       await page.waitForURL(/\/admin\/ads\?deleted=1/, { timeout: 20000 })
-      await notice(page, 'The video was deleted.')
+      await notice(page, 'The video is off the Advertise page.')
     }
     expect((await page.locator('main ol > li', { hasText: 'Admin check' }).count()) === 0, 'a deleted video is still listed')
   })
 
   // ── the window over the page ──
-  await step('the window over the page: up from the press until the next page is on screen, and nothing closes it before', async () => {
+  await step('the window over the page: up from the press until the next page is on screen, nothing closes it before, and what was done then says so in its place, once', async () => {
     const other = await context.newPage()
     other.on('pageerror', (error) => pageErrors.push(`${other.url()}: ${error.message}`))
     other.on('console', (message) => message.type() === 'error' && pageErrors.push(`${other.url()}: ${message.text()}`))
@@ -792,11 +850,11 @@ try {
       } finally {
         answer()
       }
-      await facebook.getByRole('status').filter({ hasText: 'Saved:' }).waitFor({ timeout: 15000 })
+      await notice(other, 'The broadcast shows on the site')
       expect((await busy.count()) === 0, 'the window stayed up after the save')
       await other.unroute(livePage)
       await facebook.getByRole('button', { name: 'End the live' }).click()
-      await facebook.getByRole('status').filter({ hasText: 'Ended:' }).waitFor({ timeout: 15000 })
+      await notice(other, 'The Facebook live comes off the site')
 
       // A draft saved, the list it opens held: the window stays up until the list is on screen.
       const draft = named('window over the page')
@@ -812,6 +870,7 @@ try {
         await opening
         await route.continue().catch(() => undefined)
       })
+      const opened = nextAddress(other, /\/admin\?saved=/)
       try {
         const saved = other.waitForResponse((response) => response.request().method() === 'POST' && new URL(response.url()).pathname === '/admin/stories/new')
         await other.getByRole('button', { name: 'Save draft' }).first().click()
@@ -821,17 +880,27 @@ try {
       } finally {
         open()
       }
-      await other.waitForURL(/\/admin\?saved=/, { timeout: 20000 })
-      await notice(other, `Saved “${draft}”.`)
+      const id = new URL(await opened).searchParams.get('saved')
+      // Once the list is on screen, what was done takes the place of the window at once; Esc closes it.
+      const said = await notice(other, `“${draft}” is hidden: the site does not show it.`, { keep: true })
       expect((await busy.count()) === 0, 'the window is still up over the list')
+      expect((await said.getAttribute('data-instant')) !== null, 'the window that says it was saved did not take the place of the other at once')
       await other.unroute(theList)
-      // Deleted again, from its own page.
-      const id = decodeURIComponent(new URL(other.url()).searchParams.get('saved'))
+      await closeNotice(other, 'esc')
+      // Said once: the address no longer has it, and a reload does not say it again.
+      expect(!new URL(other.url()).searchParams.has('saved'), `the address still has the notice: ${other.url()}`)
+      await other.reload()
+      await hydrated(other)
+      await other.waitForTimeout(500)
+      expect((await noticeWindow(other).count()) === 0, 'the notice came back after a reload')
+      // Deleted again, from its own page; this time a click beside the window closes it.
       await other.goto(`${BASE}/admin/stories/${encodeURIComponent(id)}`)
       await hydrated(other)
       other.once('dialog', (dialog) => void dialog.accept())
       await other.getByRole('button', { name: 'Delete this story' }).click()
       await other.waitForURL(/\/admin\?deleted=1/, { timeout: 20000 })
+      await notice(other, 'The story is off the site and out of this list.', { keep: true })
+      await closeNotice(other, 'beside')
     } finally {
       await other.close()
     }

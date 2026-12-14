@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { PICTURE_MAX_BYTES, PICTURE_TYPES } from '@/lib/admin/uploads'
 import { cx } from '@/lib/cx'
 import { fieldClass, hintClass, labelClass } from '../../ui'
+import { busyWindow } from '../busyWindow'
 
 type Mode = 'portrait' | 'landscape'
 
@@ -86,7 +87,6 @@ export function PicturePanel({ imageUrl, mode: initialMode }: PicturePanelProps)
   // The mode follows the picture's shape until it is chosen by hand.
   const [modeChosen, setModeChosen] = useState(Boolean(imageUrl))
   const [size, setSize] = useState<{ width: number; height: number } | null>(null)
-  const [problem, setProblem] = useState<string | null>(null)
   const [turning, setTurning] = useState(false)
 
   useEffect(() => () => (file ? URL.revokeObjectURL(file.url) : undefined), [file])
@@ -109,19 +109,14 @@ export function PicturePanel({ imageUrl, mode: initialMode }: PicturePanelProps)
 
   /** Puts a file in the upload box, as if it had been chosen there. */
   const choose = (chosen: File | null) => {
-    setProblem(null)
     setSize(null)
     setModeChosen(false)
     if (!chosen) return setFile(null)
-    if (!PICTURE_TYPES[chosen.type]) {
+    const wrong = !PICTURE_TYPES[chosen.type] ? 'The picture must be a JPEG, PNG, WebP or GIF file.' : chosen.size > PICTURE_MAX_BYTES ? 'The picture is larger than 4 MB: make it smaller and try again.' : null
+    if (wrong) {
       if (fileInput.current) fileInput.current.value = ''
       setFile(null)
-      return setProblem('The picture must be a JPEG, PNG, WebP or GIF file.')
-    }
-    if (chosen.size > PICTURE_MAX_BYTES) {
-      if (fileInput.current) fileInput.current.value = ''
-      setFile(null)
-      return setProblem('The picture is larger than 4 MB: make it smaller and try again.')
+      return busyWindow.say({ tone: 'problem', title: 'This picture cannot be used', text: wrong, field: 'imageFile' })
     }
     setFile({ file: chosen, url: URL.createObjectURL(chosen) })
   }
@@ -129,7 +124,6 @@ export function PicturePanel({ imageUrl, mode: initialMode }: PicturePanelProps)
   const rotate = async () => {
     if (!source) return
     setTurning(true)
-    setProblem(null)
     try {
       const turned = await rotated(source, file?.file.name ?? source.split('/').pop() ?? 'picture', file?.file.type ?? '')
       const list = new DataTransfer()
@@ -137,7 +131,7 @@ export function PicturePanel({ imageUrl, mode: initialMode }: PicturePanelProps)
       if (fileInput.current) fileInput.current.files = list.files
       choose(turned)
     } catch {
-      setProblem('This picture cannot be turned here: its site does not allow it. Download it, then upload it here and turn it.')
+      busyWindow.say({ tone: 'problem', title: 'Not turned', text: 'This picture cannot be turned here: its site does not allow it. Download it, then upload it here and turn it.' })
     } finally {
       setTurning(false)
     }
@@ -214,11 +208,6 @@ export function PicturePanel({ imageUrl, mode: initialMode }: PicturePanelProps)
       >
         {turning ? 'Turning…' : 'Rotate 90°'}
       </button>
-      {problem && (
-        <p role="alert" className="text-[14px] leading-snug text-rbac-red-deep">
-          {problem}
-        </p>
-      )}
 
       <Field
         id="imageFile"

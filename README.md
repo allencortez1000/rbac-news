@@ -117,6 +117,13 @@ browser lets a page hold it (Chrome, Edge), and closing or reloading the tab ask
 itself once the change is made, and where a save opens another page (the list, after a story, a
 show or a video is saved or deleted), once that page is on screen.
 
+What was done, or what could not be and why, then shows in a window in the same place ("Saved",
+"Deleted"; "Not saved" in red, with the reason), until it is closed with OK, Esc or a click beside
+it; a refused file, picture or date says so the same way, and so does a wrong password at sign-in.
+Closed, it gives the keyboard to the box to put right, if any. A list that opens with a notice
+(`?saved=…`, `?deleted=…`) shows it once: the address then loses it, so a reload or Back does not
+show it again. Only what stands on a page, such as the Live page's notes, stays on the page.
+
 Where it saves: in the database (Supabase, below) when it is set up; otherwise (the site shows the
 changes at once):
 
@@ -146,7 +153,8 @@ the site settings and advertisers' videos read back from them as the site has th
 `npm run verify:browser` does what the newsroom does, in Chrome: it signs in (a wrong password
 is refused), publishes, edits, turns, hides, schedules, drafts and deletes stories, moves the
 "5 things today" picks, saves and deletes a show, puts the Facebook live on and ends it, uploads
-the seasonal video and advertisers' videos, and signs out, each ending without an error. On the
+the seasonal video and advertisers' videos, and signs out, each ending without an error, and each
+saying what was done, or why not, in the window in the middle of the page. On the
 home page it sees the seasonal video play in the banner, move down to the Live slot while the
 Facebook live is on and come back once it ends, and wait for its start; and on the next pages,
 carry on small in the corner, give the corner to the Facebook live and come back after it, and

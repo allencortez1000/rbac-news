@@ -5,8 +5,8 @@ import { announceLiveChanged } from '@/components/live/liveStore'
 import { ArrowButton } from '@/components/ui/ArrowButton'
 import { cx } from '@/lib/cx'
 import { saveLive } from '../../actions'
-import { errorClass, fieldClass, hintClass, labelClass, noticeClass, panelClass } from '../../ui'
-import { useBusyWindow } from '../busyWindow'
+import { fieldClass, hintClass, labelClass, panelClass } from '../../ui'
+import { busyWindow, useBusyWindow } from '../busyWindow'
 
 const COPY = {
   facebook: {
@@ -31,7 +31,7 @@ interface LiveFormProps {
 
 export function LiveForm({ platform, url: savedUrl, title: savedTitle }: LiveFormProps) {
   const copy = COPY[platform]
-  const [state, dispatch, pending] = useActionState(saveLive, { error: null, message: null, live: { url: savedUrl, title: savedTitle } })
+  const [state, dispatch, pending] = useActionState(saveLive, { error: null, done: null, live: { url: savedUrl, title: savedTitle } })
   const [url, setUrl] = useState(savedUrl)
   const [title, setTitle] = useState(savedTitle)
   // What is being done, for the window over the page.
@@ -46,14 +46,19 @@ export function LiveForm({ platform, url: savedUrl, title: savedTitle }: LiveFor
       : null,
   )
 
-  // After a save, the fields show what is saved (empty after "End the live"), and the site's
-  // pages open in this browser's other tabs ask again at once.
+  // After a save, the window over the page says what was done, or why not; the fields show what is
+  // saved (empty after "End the live"), and the site's pages open in this browser's other tabs ask
+  // again at once.
   useEffect(() => {
-    if (state.message) {
+    if (state.error) busyWindow.say({ tone: 'problem', title: intent === 'clear' ? 'Not ended' : 'Not saved', text: state.error, field: intent === 'clear' ? undefined : `${platform}-url` })
+    if (state.done) {
       setUrl(state.live.url)
       setTitle(state.live.title)
       announceLiveChanged()
+      busyWindow.say(state.done)
     }
+    // Once for each answer: `intent` is what was asked.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state])
 
   const send = (intent: 'save' | 'clear') => {
@@ -83,16 +88,6 @@ export function LiveForm({ platform, url: savedUrl, title: savedTitle }: LiveFor
           {live ? `On the site: ${state.live.title || 'RBAC News Live'}` : 'No live set here.'}
         </p>
       </div>
-      {state.error && (
-        <p role="alert" className={errorClass}>
-          {state.error}
-        </p>
-      )}
-      {state.message && (
-        <p role="status" className={noticeClass}>
-          {state.message}
-        </p>
-      )}
       <div>
         <label htmlFor={id('url')} className={labelClass}>
           Address of the live video

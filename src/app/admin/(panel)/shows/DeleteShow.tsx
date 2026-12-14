@@ -1,9 +1,8 @@
 'use client'
 
-import { startTransition, useActionState, type FormEvent } from 'react'
+import { startTransition, useActionState, useEffect, type FormEvent } from 'react'
 import { deleteShow } from '../../actions'
-import { errorClass } from '../../ui'
-import { landingAction, useBusyWindow } from '../busyWindow'
+import { busyWindow, landingAction, useBusyWindow } from '../busyWindow'
 
 /** Deleted, the list opens, with the window over the page up until it is on screen. */
 const deleteAndOpen = landingAction(deleteShow)
@@ -12,6 +11,10 @@ const deleteAndOpen = landingAction(deleteShow)
 export function DeleteShow({ id, title, episodes }: { id: string; title: string; episodes: number }) {
   const [state, dispatch, busy] = useActionState(deleteAndOpen, null)
   useBusyWindow(busy ? { title: 'Deleting the show…', detail: `“${title}”` } : null)
+  // Refused: the window over the page says why.
+  useEffect(() => {
+    if (state?.error) busyWindow.say({ tone: 'problem', title: 'Not deleted', text: state.error })
+  }, [state])
   const withEpisodes = episodes ? `, with its ${episodes} past episode${episodes === 1 ? '' : 's'}` : ''
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -27,11 +30,6 @@ export function DeleteShow({ id, title, episodes }: { id: string; title: string;
       <p className="mt-2 max-w-[60ch] text-[15px] leading-snug text-ink-soft">
         Deleting removes the show{withEpisodes} for good. To take it off the weekly schedule only, clear its times on air instead.
       </p>
-      {state?.error && (
-        <p role="alert" className={`${errorClass} mt-4`}>
-          {state.error}
-        </p>
-      )}
       <button
         type="submit"
         disabled={busy}

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useSyncExternalStore } from 'react'
+import type { Notice } from '../NoticeDialog'
 
 /** What the window over the page says while a change is being made. */
 export interface BusyWork {
@@ -12,44 +13,75 @@ export interface BusyWork {
   progress?: number | null
 }
 
-interface Shown {
-  work: BusyWork
+export interface Shown {
+  /** The work being done: while there is some, the window says so, and nothing closes it. */
+  work: BusyWork | null
   /** The page the finished work opens: the window stays up until it is on screen. */
   next: string | null
+  /** What was done, or what could not be, once the work is over: up until it is closed. */
+  notice: Notice | null
+  /** Counts the notices, so that each opens a window of its own. */
+  told: number
 }
 
-let shown: Shown | null = null
+const NOTHING: Shown = { work: null, next: null, notice: null, told: 0 }
+let shown = NOTHING
+// What had the keyboard when the window came up (the button pressed), for it to have it back.
+let before: HTMLElement | null = null
 const listeners = new Set<() => void>()
-const tell = () => listeners.forEach((listener) => listener())
+const change = (next: Partial<Shown>) => {
+  shown = { ...shown, ...next }
+  listeners.forEach((listener) => listener())
+}
+const remember = () => {
+  if (shown.work || shown.notice) return
+  const active = document.activeElement
+  before = active instanceof HTMLElement && active !== document.body ? active : null
+}
 
 /**
- * The admin's one window over the page (BusyDialog), which BusyHost shows from the panel's layout,
- * so that it stays up while one page gives way to the next: even when the page under it is gone
- * (a story deleted from its own page). A form puts it up while its work runs (useBusyWindow); work
- * that ends by opening another page hands that page over (`land`), and the window goes once the
- * page is on screen.
+ * The admin's one window over the page (BusyDialog, then NoticeDialog), which BusyHost shows from
+ * the panel's layout, so that it stays up while one page gives way to the next: even when the page
+ * under it is gone (a story deleted from its own page). A form puts it up while its work runs
+ * (useBusyWindow); work that ends by opening another page hands that page over (`land`), and the
+ * window goes once the page is on screen. What was done, or what could not be (`say`), then shows
+ * in it until it is closed.
  */
 export const busyWindow = {
-  /** Puts the window up, or changes what it says. */
+  /** Puts the window up, or changes what it says; a notice still up goes. */
   show(work: BusyWork) {
-    shown = { work, next: shown?.next ?? null }
-    tell()
+    remember()
+    change({ work, notice: null })
   },
-  /** The work is over, with no page to open: the window goes (not while a page it opens is on its way). */
+  /** The work is over, with no page to open: the window goes (not while a page it opens is on its way), unless it has something to say. */
   hide() {
-    if (!shown || shown.next) return
-    shown = null
-    tell()
+    if (!shown.work || shown.next) return
+    change({ work: null })
   },
   /** The work is done: `href` opens, and the window goes once it is on screen. */
   land(href: string) {
-    shown = { work: shown?.work ?? { title: 'Opening the page…' }, next: href }
-    tell()
+    change({ work: shown.work ?? { title: 'Opening the page…' }, next: href })
   },
   /** For BusyHost: the page is on screen. */
   landed() {
-    shown = null
-    tell()
+    change({ work: null, next: null })
+  },
+  /** Says what was done, or what could not be: shown once the work is over, until closed. */
+  say(notice: Notice) {
+    remember()
+    change({ notice, told: shown.told + 1 })
+  },
+  /**
+   * For BusyHost: `notice` was closed. The keyboard goes to the field it names, or back to what had
+   * it before the window came up.
+   */
+  closed(notice: Notice) {
+    if (shown.notice !== notice) return
+    change({ notice: null })
+    const field = notice.field ? document.getElementById(notice.field) : null
+    const back = field ?? (before?.isConnected ? before : null)
+    before = null
+    back?.focus()
   },
 }
 
@@ -60,12 +92,12 @@ function subscribe(listener: () => void) {
   }
 }
 
-/** The window as it stands: null while there is none, and on the server. */
-export function useShownBusyWindow(): Shown | null {
+/** The window as it stands: nothing on the server. */
+export function useShownBusyWindow(): Shown {
   return useSyncExternalStore(
     subscribe,
     () => shown,
-    () => null,
+    () => NOTHING,
   )
 }
 

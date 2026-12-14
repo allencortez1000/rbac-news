@@ -1,9 +1,8 @@
 'use client'
 
-import { startTransition, useActionState, type FormEvent } from 'react'
+import { startTransition, useActionState, useEffect, type FormEvent } from 'react'
 import { deleteStory } from '../../actions'
-import { errorClass } from '../../ui'
-import { landingAction, useBusyWindow } from '../busyWindow'
+import { busyWindow, landingAction, useBusyWindow } from '../busyWindow'
 
 /** Deleted, the list opens, with the window over the page up until it is on screen. */
 const deleteAndOpen = landingAction(deleteStory)
@@ -11,6 +10,10 @@ const deleteAndOpen = landingAction(deleteStory)
 export function DeleteStory({ id, title, builtIn }: { id: string; title: string; builtIn: boolean }) {
   const [state, dispatch, busy] = useActionState(deleteAndOpen, null)
   useBusyWindow(busy ? { title: 'Deleting the story…', detail: `“${title}”` } : null)
+  // Refused: the window over the page says why.
+  useEffect(() => {
+    if (state?.error) busyWindow.say({ tone: 'problem', title: 'Not deleted', text: state.error })
+  }, [state])
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (busy) return
@@ -27,11 +30,6 @@ export function DeleteStory({ id, title, builtIn }: { id: string; title: string;
           ? 'This story came with the site. Deleting it takes it off the site; to keep it but hide it, untick “Show on the site” instead.'
           : 'Deleting the story takes it off the site for good; to keep it but hide it, untick “Show on the site” instead.'}
       </p>
-      {state?.error && (
-        <p role="alert" className={`${errorClass} mt-4`}>
-          {state.error}
-        </p>
-      )}
       <button
         type="submit"
         disabled={busy}
