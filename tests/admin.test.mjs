@@ -529,4 +529,56 @@ await check('the admin’s saved shows and featured show are kept in .data/admin
   }
 })
 
+await check('a scheduled story goes out at its time; an hourly filler stays out when another story went out in the hour before its time', async () => {
+  const { dueNow, isDue, FILLER_WINDOW_MS } = await import('../src/lib/admin/scheduled.ts')
+  // Times in Manila: "15:00" is 3:00 PM on 12 December 2026.
+  const at = (hhmm) => new Date(`2026-12-12T${hhmm}:00+08:00`)
+  const entry = (id, hhmm, over = {}) => ({ id, publishedAt: at(hhmm).toISOString(), published: false, schedule: 'scheduled', filler: false, ...over })
+  const out = (id, hhmm, over = {}) => entry(id, hhmm, { published: true, schedule: null, ...over })
+  const now = at('15:00')
+  const none = { publish: [], skip: [] }
+
+  assert.equal(FILLER_WINDOW_MS, 60 * 60_000)
+  // A story set for 3:00 PM goes out at 3:00 PM, not a minute before.
+  assert.equal(isDue(entry('a', '15:00'), now), true)
+  assert.deepEqual(dueNow([entry('a', '15:00')], now), { publish: ['a'], skip: [] })
+  assert.deepEqual(dueNow([entry('a', '15:00')], at('14:59')), none)
+  assert.deepEqual(dueNow([entry('a', '15:01')], now), none)
+  // Late (a minute the cron missed): it still goes out, the earliest first.
+  assert.deepEqual(dueNow([entry('b', '14:30'), entry('a', '13:00')], now).publish, ['a', 'b'])
+  // Only stories still waiting: a hidden one, one on the site, a cancelled or a skipped one stays as it is.
+  assert.deepEqual(dueNow([entry('h', '14:00', { schedule: null }), out('p', '14:00', { schedule: 'scheduled' }), entry('s', '14:00', { schedule: 'skipped' })], now), none)
+
+  const filler = entry('f', '15:00', { filler: true })
+  // An hourly filler goes out when nothing went out in the hour before its time…
+  assert.deepEqual(dueNow([filler], now), { publish: ['f'], skip: [] })
+  assert.deepEqual(dueNow([filler, out('early', '14:00')], now), { publish: ['f'], skip: [] }, 'a full hour before is not within the hour')
+  // …and stays out when another story did, real-time or scheduled, even one going out in the same minute.
+  assert.deepEqual(dueNow([filler, out('live', '14:20')], now), { publish: [], skip: ['f'] })
+  assert.deepEqual(dueNow([filler, out('same', '15:00')], now), { publish: [], skip: ['f'] }, 'one dated at its very time counts')
+  assert.deepEqual(dueNow([filler, entry('s', '14:30')], now), { publish: ['s'], skip: ['f'] })
+  assert.deepEqual(dueNow([entry('a-filler', '15:00', { filler: true }), entry('z-story', '15:00')], now), { publish: ['z-story'], skip: ['a-filler'] }, 'at the same time, the story goes first')
+  // Another filler that went out does not keep it out, nor does a story dated after its time.
+  assert.deepEqual(dueNow([filler, out('g', '14:30', { filler: true })], now), { publish: ['f'], skip: [] })
+  assert.deepEqual(dueNow([entry('f2', '14:00', { filler: true }), out('after', '14:30')], now), { publish: ['f2'], skip: [] })
+})
+
+await check('the list’s tabs: a scheduled story is under Scheduled, a skipped filler under Hidden', async () => {
+  const list = await import('../src/lib/admin/storyList.ts')
+  const read = (params) => list.readListQuery(params, ['news'])
+  assert.equal(read({ status: 'scheduled' }).status, 'scheduled')
+  const story = (id, published, schedule) => ({
+    article: { _id: id, title: `Story ${id}`, kicker: 'News', dek: '', slug: `story-${id}`, section: 'news', publishedAt: '2026-12-12T00:00:00Z', featured: false, top5: false, breaking: false, documentary: false },
+    published,
+    schedule,
+    savedAt: null,
+  })
+  const stories = [story('a', true, null), story('b', false, 'scheduled'), story('c', false, null), story('d', false, 'skipped'), story('e', false, undefined)]
+  const pick = (status) => list.filterStories(stories, read({ status }), new Date('2026-12-12T04:00:00Z')).map((s) => s.article._id).join('')
+  assert.equal(pick('live'), 'a')
+  assert.equal(pick('scheduled'), 'b')
+  assert.equal(pick('hidden'), 'cde', 'a skipped filler, and a story saved before scheduling existed, are hidden')
+  assert.equal(list.statusOf({ published: true, schedule: 'scheduled' }), 'live', 'a story on the site is on the site')
+})
+
 console.log(`\n${passed} admin checks passed.`)

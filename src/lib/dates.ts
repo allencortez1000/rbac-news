@@ -41,6 +41,28 @@ export function formatTime(iso: string): string {
   return timeFormat.format(new Date(iso))
 }
 
+const dayFormat = new Intl.DateTimeFormat('en-PH', { weekday: 'short', month: 'short', day: 'numeric', timeZone: TIME_ZONE })
+/** The Manila date of an instant (UTC+8 all year), "2026-12-12". */
+const manilaDay = (time: number) => new Date(time + 8 * 3_600_000).toISOString().slice(0, 10)
+
+/**
+ * When a scheduled story goes out, in Manila time: "Today, 3:00 PM", "Tomorrow, 9:00 AM",
+ * "Mon, Dec 14, 3:00 PM"; in a sentence, "today, 3:00 PM".
+ */
+export function formatWhen(iso: string, now: Date = currentTime(), inSentence = false): string {
+  const day = manilaDay(Date.parse(iso))
+  const today = now.getTime()
+  const name =
+    day === manilaDay(today)
+      ? 'Today'
+      : day === manilaDay(today + 86_400_000)
+        ? 'Tomorrow'
+        : day === manilaDay(today - 86_400_000)
+          ? 'Yesterday'
+          : dayFormat.format(new Date(iso))
+  return `${inSentence && !name.includes(' ') ? name.toLowerCase() : name}, ${formatTime(iso)}`
+}
+
 /** "13:00" (24-hour, as stored in schedules) to "1:00 PM". */
 export function formatClock(hhmm: string): string {
   const [h, m] = hhmm.split(':').map(Number)

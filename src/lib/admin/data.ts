@@ -29,6 +29,7 @@ import {
   type TagRow,
 } from '../supabase/rows'
 import { SUPABASE_UPLOAD_MAX_BYTES, UPLOADS_BUCKET, allRows as every, must, publicUploadUrl, supabase, usingSupabase } from '../supabase/server'
+import { FILLER_WINDOW_MS, dueNow, isSchedule, isScheduled, type ScheduleEntry } from './scheduled'
 import * as legacy from './store'
 import type { AdminProgram, AdminStore, AdminStory, StoredAdVideo, StoredArticle, StoredProgram } from './store'
 import { NETLIFY_VIDEO_MAX_BYTES, SERVED_TYPES, STORAGE_CACHE_SECONDS, VIDEO_MAX_BYTES, looksLikeVideo, uploadName } from './uploads'
@@ -75,6 +76,8 @@ export async function listStories(): Promise<AdminStory[]> {
     article: rowToArticle(row, lookups),
     origin: storyOrigin(row),
     published: row.published,
+    schedule: !row.published && isSchedule(row.schedule) ? row.schedule : null,
+    filler: Boolean(row.filler),
     savedAt: iso(row.saved_at),
     savedBy: row.saved_by,
   }))
@@ -89,8 +92,66 @@ export async function putStory(article: StoredArticle, existing: AdminStory | nu
     return
   }
   const origin = existing && existing.origin !== 'new' ? 'built-in' : 'admin'
-  const row = articleToRow(article, { published: article.published, origin, savedAt: article.savedAt, savedBy: article.savedBy })
+  const row = articleToRow(article, { published: article.published, origin, savedAt: article.savedAt, savedBy: article.savedBy, schedule: article.schedule, filler: article.filler })
   must(await db().from('articles').upsert(row), 'saving the story')
+}
+
+const scheduleEntry = (story: AdminStory): ScheduleEntry => ({
+  id: story.article._id,
+  publishedAt: story.article.publishedAt,
+  published: story.published,
+  schedule: story.schedule,
+  filler: story.filler,
+})
+
+type ScheduleRow = Pick<ArticleRow, 'id' | 'published_at' | 'published' | 'schedule' | 'filler'>
+
+/**
+ * Puts out the scheduled stories whose time has come, and keeps out the hourly fillers that another
+ * story made unneeded (the head's review, R4; the rules are in ./scheduled.ts). Only stories still
+ * waiting change: one cancelled or moved meanwhile stays as it was saved. Returns what it changed.
+ */
+export async function publishDueStories(now: Date): Promise<{ published: string[]; skipped: string[] }> {
+  if (!usingSupabase()) {
+    const { publish, skip } = dueNow((await listStories()).map(scheduleEntry), now)
+    if (publish.length || skip.length) {
+      await legacy.updateAdminStore((store) => {
+        for (const id of [...publish, ...skip]) {
+          const stored = store.articles[id]
+          if (!stored || !isScheduled({ published: stored.published, schedule: stored.schedule ?? null })) continue
+          store.articles[id] = publish.includes(id) ? { ...stored, published: true, schedule: null } : { ...stored, schedule: 'skipped' }
+        }
+      })
+    }
+    return { published: publish, skipped: skip }
+  }
+  const columns = 'id,published_at,published,schedule,filler'
+  const due = must(
+    await db().from('articles').select(columns).eq('schedule', 'scheduled').eq('published', false).lte('published_at', now.toISOString()).order('published_at').returns<ScheduleRow[]>(),
+    'reading the scheduled stories',
+  )
+  if (due.length === 0) return { published: [], skipped: [] }
+  // The stories that went out in the hour before the earliest one due: those keep hourly fillers out.
+  const since = new Date(Date.parse(due[0].published_at) - FILLER_WINDOW_MS).toISOString()
+  const recent = must(
+    await db().from('articles').select(columns).eq('published', true).eq('filler', false).gt('published_at', since).lte('published_at', now.toISOString()).returns<ScheduleRow[]>(),
+    'reading the stories of the past hour',
+  )
+  const { publish, skip } = dueNow(
+    [...due, ...recent].map((row) => ({
+      id: row.id,
+      publishedAt: iso(row.published_at),
+      published: row.published,
+      schedule: isSchedule(row.schedule) ? row.schedule : null,
+      filler: Boolean(row.filler),
+    })),
+    now,
+  )
+  const change = (ids: string[], values: Partial<ArticleRow>) =>
+    db().from('articles').update(values).in('id', ids).eq('schedule', 'scheduled').eq('published', false).lte('published_at', now.toISOString())
+  if (publish.length) must(await change(publish, { published: true, schedule: null }), 'putting out the scheduled stories')
+  if (skip.length) must(await change(skip, { schedule: 'skipped' }), 'keeping out the hourly fillers')
+  return { published: publish, skipped: skip }
 }
 
 /** Gives today's "5 things today" picks their places, in the order given (1 first). */

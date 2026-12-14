@@ -10,7 +10,11 @@ import { readingMinutes } from '../content/text'
 import type { Article, Author, BodyBlock, Section } from '../content/types'
 import { LANDSCAPE_CROP, PORTRAIT_CROP, isPortrait } from '../image-loader'
 import { SECTION_LABELS, isSection } from '../sections'
+import { isScheduled } from './scheduled'
 import type { AdminStory, StoredArticle } from './store'
+
+/** Publish now, schedule (out by itself at its date and time: the head's review, R4), or keep hidden. */
+export type PublishMode = 'now' | 'schedule' | 'hidden'
 
 export interface StoryFormValues {
   /** Null for a new story. */
@@ -38,7 +42,9 @@ export interface StoryFormValues {
   top5: boolean
   featured: boolean
   documentary: boolean
-  published: boolean
+  publish: PublishMode
+  /** An hourly filler (see src/lib/admin/scheduled.ts). */
+  filler: boolean
   /** Parts of the text other than paragraphs and the video (pictures, quotes, embeds), kept as they are. */
   otherParts: number
 }
@@ -64,6 +70,9 @@ export function fiveToday(stories: AdminStory[], exceptId: string | null, now: D
   const others = stories.filter((s) => s.published && s.article.top5 && s.article._id !== exceptId && manilaDayOf(s.article.publishedAt) === today).length
   return { today, others }
 }
+
+/** How far ahead a story published now may be dated (clocks differ a little). */
+const AHEAD_MS = 5 * 60_000
 
 function fromManilaInput(value: string): string | null {
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return null
@@ -105,7 +114,8 @@ export function storyFormValues(story: AdminStory | null, authors: Author[], sec
       top5: false,
       featured: false,
       documentary: false,
-      published: true,
+      publish: 'now',
+      filler: false,
       otherParts: 0,
     }
   }
@@ -134,7 +144,8 @@ export function storyFormValues(story: AdminStory | null, authors: Author[], sec
     top5: a.top5,
     featured: a.featured,
     documentary: a.documentary,
-    published: story.published,
+    publish: story.published ? 'now' : story.schedule === 'scheduled' ? 'schedule' : 'hidden',
+    filler: story.filler,
     otherParts: a.body.filter((b) => !isParagraph(b) && b !== video).length,
   }
 }
@@ -213,6 +224,12 @@ export function storyFromForm(form: FormData, context: ParseContext): StoredArti
   const publishedInput = text('publishedAt')
   const publishedAt = fromManilaInput(publishedInput)
   if (!publishedAt) return { error: 'Give the date and time of the story.', field: 'publishedAt' }
+
+  // Published now, scheduled for its date and time, or kept hidden (the head's review, R4).
+  const chosen = text('publish')
+  const publish: PublishMode = chosen === 'now' || chosen === 'schedule' || chosen === 'hidden' ? chosen : checked('published') ? 'now' : 'hidden'
+  if (publish === 'schedule' && Date.parse(publishedAt) <= now.getTime()) return { error: 'To schedule the story, give a time still to come: this one has passed.', field: 'publishedAt' }
+  if (publish === 'now' && Date.parse(publishedAt) > now.getTime() + AHEAD_MS) return { error: 'This date and time are still to come. To put the story out then, choose “Schedule”.', field: 'publishedAt' }
 
   // "5 things today" takes only stories of today, Manila time, five a day at most (the head's review, R5).
   if (checked('top5')) {
@@ -295,7 +312,10 @@ export function storyFromForm(form: FormData, context: ParseContext): StoredArti
     type: previous?.type ?? 'standard',
     body,
     sourceUrl: sourceUrl || null,
-    published: checked('published'),
+    published: publish === 'now',
+    schedule: publish === 'schedule' ? 'scheduled' : null,
+    // Ticked only while scheduling; a story that went out or was hidden stays what it was.
+    filler: publish === 'schedule' ? checked('filler') : Boolean(existing?.filler),
     savedAt: now.toISOString(),
     savedBy: username,
   }
@@ -309,6 +329,11 @@ export function storyFromForm(form: FormData, context: ParseContext): StoredArti
     (previous.title !== title || previous.dek !== dek || previous.heroImage.url !== heroImage.url || JSON.stringify(previous.body) !== JSON.stringify(body))
   if (corrected && now.getTime() - new Date(publishedAt).getTime() > 30 * 60_000) article.updatedAt = now.toISOString()
   return article
+}
+
+/** The stories waiting to go out, soonest first (the head's review, R4). */
+export function upcomingStories(stories: AdminStory[]): AdminStory[] {
+  return stories.filter(isScheduled).sort((a, b) => Date.parse(a.article.publishedAt) - Date.parse(b.article.publishedAt))
 }
 
 /** Shows the change everywhere at once instead of after the five-minute cache (of the pages, and of what they read from Supabase). */

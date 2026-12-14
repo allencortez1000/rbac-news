@@ -148,7 +148,7 @@ function landOn(form: FormData, href: string): string {
   redirect(href)
 }
 
-/** Hides a story from the site, or shows it again. */
+/** Hides a story from the site, or shows it (a scheduled one goes out at once). */
 export async function setStoryShown(form: FormData): Promise<string> {
   const user = await requireAdmin()
   const id = String(form.get('id') ?? '')
@@ -159,10 +159,33 @@ export async function setStoryShown(form: FormData): Promise<string> {
     if (!existing) notice = { problem: GONE }
     else {
       if (existing.published !== show) {
-        await putStory({ ...existing.article, published: show, savedAt: new Date().toISOString(), savedBy: user.username }, existing)
+        // Put out before its time, a scheduled story is dated now.
+        const now = currentTime()
+        const early = show && existing.schedule === 'scheduled' && Date.parse(existing.article.publishedAt) > now.getTime()
+        const article = { ...existing.article, ...(early ? { publishedAt: now.toISOString() } : {}) }
+        await putStory({ ...article, published: show, schedule: null, filler: existing.filler, savedAt: now.toISOString(), savedBy: user.username }, existing)
         refreshSite()
       }
-      notice = { did: show ? 'showed' : 'hid', story: id }
+      notice = { did: !show ? 'hid' : existing.schedule === 'scheduled' ? 'out' : 'showed', story: id }
+    }
+  } catch (error) {
+    notice = { problem: saveProblem(error) }
+  }
+  return landOn(form, backToList(form.get('back'), notice))
+}
+
+/** Cancels a story's schedule (the head's review, R4): it stays in the admin, hidden, until shown or scheduled again. */
+export async function cancelSchedule(form: FormData): Promise<string> {
+  const user = await requireAdmin()
+  const id = String(form.get('id') ?? '')
+  let notice: Record<string, string>
+  try {
+    const existing = (await listStories()).find((s) => s.article._id === id)
+    if (!existing) notice = { problem: GONE }
+    else if (existing.schedule !== 'scheduled') notice = { problem: existing.published ? `“${existing.article.title}” already went out.` : `“${existing.article.title}” is not scheduled.` }
+    else {
+      await putStory({ ...existing.article, published: false, schedule: null, filler: existing.filler, savedAt: new Date().toISOString(), savedBy: user.username }, existing)
+      notice = { did: 'unscheduled', story: id }
     }
   } catch (error) {
     notice = { problem: saveProblem(error) }

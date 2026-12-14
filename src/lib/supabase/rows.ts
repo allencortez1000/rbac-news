@@ -6,6 +6,7 @@
  * Type imports only, so the tests and the import script can load this file as it is
  * (tests/supabase.test.mjs).
  */
+import type { Schedule } from '../admin/scheduled'
 import type { StoredAdVideo } from '../admin/store'
 import type { AdVideo, Article, Author, AuthorSummary, BodyBlock, Episode, LiveStatus, LiveUpdate, Program, ProgramSummary, SeasonalVideo, Section, SiteSettings, Tag } from '../content/types'
 
@@ -89,6 +90,9 @@ export interface ArticleRow {
   origin: ArticleOrigin
   saved_at: string | null
   saved_by: string | null
+  /** Added by the R4 migration (20261212160000): absent before it runs. See StoredArticle (src/lib/admin/store.ts). */
+  schedule?: string | null
+  filler?: boolean
 }
 
 /** What the admin keeps beside a story. */
@@ -97,6 +101,10 @@ export interface StoryMeta {
   origin: ArticleOrigin
   savedAt: string | null
   savedBy: string | null
+  /** Where it stands in the schedule (the head's review, R4); none when left out. */
+  schedule?: Schedule | null
+  /** An hourly filler; not one when left out. */
+  filler?: boolean
 }
 
 export function articleToRow(article: Article, meta: StoryMeta): ArticleRow {
@@ -127,6 +135,8 @@ export function articleToRow(article: Article, meta: StoryMeta): ArticleRow {
     origin: meta.origin,
     saved_at: meta.savedAt,
     saved_by: meta.savedBy,
+    schedule: meta.published ? null : (meta.schedule ?? null),
+    filler: Boolean(meta.filler),
   }
 }
 

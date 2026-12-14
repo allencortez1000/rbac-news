@@ -2,8 +2,9 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { requireAdmin } from '@/lib/admin/session'
 import { listStories } from '@/lib/admin/data'
-import { fiveToday, storyFormValues } from '@/lib/admin/stories'
+import { fiveToday, storyFormValues, upcomingStories } from '@/lib/admin/stories'
 import { getAuthors } from '@/lib/content'
+import { formatWhen } from '@/lib/dates'
 import { currentTime } from '@/lib/now'
 import { isSection } from '@/lib/sections'
 import { StoryForm } from '../StoryForm'
@@ -24,6 +25,7 @@ export default async function NewStoryPage({ searchParams }: { searchParams: Pro
         values={storyFormValues(null, authors, section && isSection(section) ? section : 'news')}
         authors={authors.map(({ slug, name }) => ({ slug, name }))}
         fiveToday={fiveToday(stories, null, currentTime())}
+        upcoming={upcomingStories(stories).map((s) => ({ id: s.article._id, title: s.article.title, when: formatWhen(s.article.publishedAt, currentTime()), filler: s.filler }))}
       />
     </>
   )

@@ -3,9 +3,9 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { requireAdmin } from '@/lib/admin/session'
 import { listStories } from '@/lib/admin/data'
-import { fiveToday, storyFormValues } from '@/lib/admin/stories'
+import { fiveToday, storyFormValues, upcomingStories } from '@/lib/admin/stories'
 import { getAuthors } from '@/lib/content'
-import { formatDateTime } from '@/lib/dates'
+import { formatDateTime, formatWhen } from '@/lib/dates'
 import { currentTime } from '@/lib/now'
 import { DeleteStory } from '../DeleteStory'
 import { StoryForm } from '../StoryForm'
@@ -33,8 +33,17 @@ export default async function EditStoryPage({ params }: { params: Promise<{ id: 
             See it on the site ↗
           </a>
         )}
+        {story.schedule === 'scheduled' && `It goes out by itself ${formatWhen(a.publishedAt, currentTime(), true)}.`}
+        {story.schedule === 'skipped' && 'An hourly filler that stayed out: another story went out in the hour before its time.'}
       </p>
-      <StoryForm values={storyFormValues(story, authors)} authors={authors.map(({ slug, name }) => ({ slug, name }))} fiveToday={fiveToday(stories, a._id, currentTime())} />
+      <StoryForm
+        values={storyFormValues(story, authors)}
+        authors={authors.map(({ slug, name }) => ({ slug, name }))}
+        fiveToday={fiveToday(stories, a._id, currentTime())}
+        upcoming={upcomingStories(stories)
+          .filter((s) => s.article._id !== a._id)
+          .map((s) => ({ id: s.article._id, title: s.article.title, when: formatWhen(s.article.publishedAt, currentTime()), filler: s.filler }))}
+      />
       <DeleteStory id={a._id} title={a.title} builtIn={story.origin !== 'new'} />
     </>
   )

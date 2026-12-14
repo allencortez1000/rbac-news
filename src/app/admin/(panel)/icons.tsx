@@ -82,3 +82,19 @@ export const SortIcon = ({ direction, ...props }: IconProps & { direction: 'up' 
     {direction !== 'up' && <path d="m8 14.5 4 4 4-4" opacity={direction === 'down' ? 1 : 0.45} />}
   </Icon>
 )
+
+export const ClockIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <circle cx="12" cy="12" r="8" />
+    <path d="M12 7.5V12l3 2" />
+  </Icon>
+)
+
+/** A clock struck through: a schedule cancelled. */
+export const ClockOffIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <circle cx="12" cy="12" r="8" />
+    <path d="M12 7.5V12l3 2" />
+    <path d="m4.5 4.5 15 15" />
+  </Icon>
+)

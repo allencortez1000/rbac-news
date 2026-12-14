@@ -19,21 +19,24 @@ import {
   listHref,
   readListQuery,
   sortStories,
+  statusOf,
   type ListQuery,
   type Placement,
   type Status,
 } from '@/lib/admin/storyList'
-import { manilaDayOf } from '@/lib/admin/stories'
+import { isDue } from '@/lib/admin/scheduled'
+import { manilaDayOf, upcomingStories } from '@/lib/admin/stories'
 import { cx } from '@/lib/cx'
-import { formatDate, formatTime, relativeTime } from '@/lib/dates'
+import { formatDate, formatTime, formatWhen, relativeTime } from '@/lib/dates'
 import { currentTime } from '@/lib/now'
 import { SECTIONS, SECTION_LABELS, type Section } from '@/lib/sections'
-import { copyLegacyChanges, deleteStoryFromList, movePick, setStoryShown } from '../actions'
+import { cancelSchedule, copyLegacyChanges, deleteStoryFromList, movePick, setStoryShown } from '../actions'
 import { inPickOrder } from '@/components/home/todayPicks'
 import { controlClass, errorClass, noticeClass } from '../ui'
 import { ActionButton, ActionForm } from './ActionForm'
 import { AutoSubmitSelect } from './AutoSubmitSelect'
-import { CloseIcon, EditIcon, ExternalIcon, EyeIcon, EyeOffIcon, SearchIcon, SortIcon, TrashIcon } from './icons'
+import { ClockOffIcon, CloseIcon, EditIcon, ExternalIcon, EyeIcon, EyeOffIcon, SearchIcon, SortIcon, TrashIcon } from './icons'
+import { PublishDue } from './PublishDue'
 
 export const metadata: Metadata = { title: 'Stories' }
 
@@ -100,20 +103,103 @@ function placementBadges(story: AdminStory) {
     a.featured && <Badge key="featured" tone="dark">Big Story</Badge>,
     a.top5 && <Badge key="top5">5 things</Badge>,
     a.documentary && <Badge key="documentary">Documentary</Badge>,
+    story.filler && <Badge key="filler">Hourly filler</Badge>,
   ].filter(Boolean)
 }
 
-function StatusPill({ published }: { published: boolean }) {
-  return published ? (
-    <span className="inline-flex items-center gap-2 whitespace-nowrap text-[14px] text-ink">
-      <span className="size-2 rounded-full bg-ink" aria-hidden="true" />
-      On the site
-    </span>
-  ) : (
-    <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-dashed border-ink/45 px-2.5 py-0.5 text-[13.5px] text-ink-soft">
+/** Why an hourly filler stayed out. */
+const SKIPPED_NOTE = 'An hourly filler that stayed out: another story went out in the hour before its time.'
+
+function StatusPill({ story }: { story: AdminStory }) {
+  if (story.published) {
+    return (
+      <span className="inline-flex items-center gap-2 whitespace-nowrap text-[14px] text-ink">
+        <span className="size-2 rounded-full bg-ink" aria-hidden="true" />
+        On the site
+      </span>
+    )
+  }
+  if (story.schedule === 'scheduled') {
+    return (
+      <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-ink px-2.5 py-0.5 text-[13.5px] text-ink">
+        <span className="size-2 rounded-full bg-rbac-red" aria-hidden="true" />
+        Scheduled
+      </span>
+    )
+  }
+  return (
+    <span
+      title={story.schedule === 'skipped' ? SKIPPED_NOTE : undefined}
+      className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-dashed border-ink/45 px-2.5 py-0.5 text-[13.5px] text-ink-soft"
+    >
       <span className="size-2 rounded-full border border-ink-soft" aria-hidden="true" />
-      Hidden
+      {story.schedule === 'skipped' ? 'Skipped' : 'Hidden'}
     </span>
+  )
+}
+
+/**
+ * The stories waiting to go out, soonest first, each with buttons to put it out now or cancel its
+ * schedule (the head's review, R4); then today's hourly fillers that stayed out.
+ */
+function Upcoming({ stories, skipped, back, now }: { stories: AdminStory[]; skipped: AdminStory[]; back: string; now: Date }) {
+  return (
+    <section aria-labelledby="upcoming-title" className="mt-8">
+      <h2 id="upcoming-title" className="kicker text-ink-soft">
+        Upcoming
+      </h2>
+      <ol className="mt-3 divide-y divide-rule rounded-[3px] border border-rule bg-paper-raised/60">
+        {stories.map(({ article: a, filler }) => {
+          const edit = `/admin/stories/${encodeURIComponent(a._id)}`
+          return (
+            <li key={a._id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+              <span className="meta w-[9.5rem] shrink-0 text-ink">{isDue({ published: false, schedule: 'scheduled', publishedAt: a.publishedAt }, now) ? 'Going out now' : formatWhen(a.publishedAt, now)}</span>
+              <span className="flex min-w-[200px] flex-1 flex-wrap items-center gap-x-2 gap-y-1">
+                <Link href={edit} className="text-[15.5px] font-medium leading-snug text-ink hover:underline hover:underline-offset-4">
+                  {a.title}
+                </Link>
+                {filler && <Badge>Hourly filler</Badge>}
+              </span>
+              <span className="flex flex-wrap items-center gap-1.5">
+                <Link href={edit} className={rowButton}>
+                  <EditIcon />
+                  Edit
+                </Link>
+                <ActionForm action={setStoryShown} fields={{ id: a._id, show: '1', back }} busy={{ title: 'Putting the story out now…', detail: `“${a.title}”` }}>
+                  <ActionButton label={`Put “${a.title}” out now`} className={rowButton}>
+                    <EyeIcon />
+                    Publish now
+                  </ActionButton>
+                </ActionForm>
+                <ActionForm
+                  action={cancelSchedule}
+                  fields={{ id: a._id, back }}
+                  confirm={`Cancel the schedule of “${a.title}”? It stays here, hidden, until you show it or schedule it again.`}
+                  fallback={edit}
+                  busy={{ title: 'Cancelling the schedule…', detail: `“${a.title}”` }}
+                >
+                  <ActionButton label={`Cancel the schedule of “${a.title}”`} className={rowButton}>
+                    <ClockOffIcon />
+                    Cancel
+                  </ActionButton>
+                </ActionForm>
+              </span>
+            </li>
+          )
+        })}
+        {skipped.map(({ article: a }) => (
+          <li key={a._id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-ink-soft">
+            <span className="meta w-[9.5rem] shrink-0">Skipped, {formatTime(a.publishedAt)}</span>
+            <span className="min-w-[200px] flex-1 text-[15px] leading-snug">
+              <Link href={`/admin/stories/${encodeURIComponent(a._id)}`} className="hover:text-ink hover:underline hover:underline-offset-4">
+                {a.title}
+              </Link>
+              <span className="block text-[13.5px]">{SKIPPED_NOTE}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
   )
 }
 
@@ -321,6 +407,7 @@ function StoryRow({ story, back, now }: { story: AdminStory; back: string; now: 
       {formatDate(a.publishedAt)}, {formatTime(a.publishedAt)}
     </>
   )
+  const scheduled = story.schedule === 'scheduled'
   return (
     <tr className={cx('block border-b border-rule transition-colors last:border-b-0 hover:bg-paper-raised md:table-row', !story.published && 'bg-paper/50')}>
       <td className="block px-4 pt-4 md:table-cell md:py-3.5 md:pl-5 md:pr-4 md:align-middle">
@@ -344,7 +431,7 @@ function StoryRow({ story, back, now }: { story: AdminStory; back: string; now: 
       </td>
       <td className="hidden px-4 py-3.5 align-middle text-[15px] md:table-cell">{SECTION_LABELS[a.section]}</td>
       <td className="hidden px-4 py-3.5 align-middle md:table-cell">
-        <StatusPill published={story.published} />
+        <StatusPill story={story} />
       </td>
       <td className="hidden whitespace-nowrap px-4 py-3.5 align-middle md:table-cell">
         <span className="block text-[15px]">{formatDate(a.publishedAt)}</span>
@@ -352,7 +439,7 @@ function StoryRow({ story, back, now }: { story: AdminStory; back: string; now: 
       </td>
       <td className="block px-4 pb-4 pt-3 md:table-cell md:py-3.5 md:pl-4 md:pr-5 md:align-middle">
         <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-[14px] text-ink-soft md:hidden">
-          <StatusPill published={story.published} />
+          <StatusPill story={story} />
           <span>{SECTION_LABELS[a.section]}</span>
           <span>{date}</span>
         </div>
@@ -380,16 +467,32 @@ function StoryRow({ story, back, now }: { story: AdminStory; back: string; now: 
           <ActionForm
             action={setStoryShown}
             fields={{ id: a._id, show: story.published ? '0' : '1', back }}
-            busy={{ title: story.published ? 'Hiding the story from the site…' : 'Putting the story back on the site…', detail: `“${a.title}”` }}
+            busy={{
+              title: story.published ? 'Hiding the story from the site…' : scheduled ? 'Putting the story out now…' : 'Putting the story back on the site…',
+              detail: `“${a.title}”`,
+            }}
           >
             <ActionButton
-              label={story.published ? `Hide “${a.title}” from the site` : `Show “${a.title}” on the site`}
-              title={story.published ? 'Hide from the site' : 'Show on the site'}
+              label={story.published ? `Hide “${a.title}” from the site` : scheduled ? `Put “${a.title}” out now` : `Show “${a.title}” on the site`}
+              title={story.published ? 'Hide from the site' : scheduled ? 'Publish now, before its time' : 'Show on the site'}
               className={iconButton}
             >
               {story.published ? <EyeOffIcon /> : <EyeIcon />}
             </ActionButton>
           </ActionForm>
+          {scheduled && (
+            <ActionForm
+              action={cancelSchedule}
+              fields={{ id: a._id, back }}
+              confirm={`Cancel the schedule of “${a.title}”? It stays here, hidden, until you show it or schedule it again.`}
+              fallback={edit}
+              busy={{ title: 'Cancelling the schedule…', detail: `“${a.title}”` }}
+            >
+              <ActionButton label={`Cancel the schedule of “${a.title}”`} title="Cancel the schedule" className={iconButton}>
+                <ClockOffIcon />
+              </ActionButton>
+            </ActionForm>
+          )}
           {/* Delete asks first. Without the page's script it cannot, so it opens the story, whose own Delete asks too. */}
           <ActionForm
             action={deleteStoryFromList}
@@ -428,10 +531,11 @@ export default async function StoriesPage({ searchParams }: StoriesPageProps) {
   const anyStatus = filterStories(all, query, now, 'status')
   const statusCount: Record<Status | '', number> = {
     '': anyStatus.length,
-    live: anyStatus.filter((s) => s.published).length,
-    hidden: anyStatus.filter((s) => !s.published).length,
+    live: anyStatus.filter((s) => statusOf(s) === 'live').length,
+    scheduled: anyStatus.filter((s) => statusOf(s) === 'scheduled').length,
+    hidden: anyStatus.filter((s) => statusOf(s) === 'hidden').length,
   }
-  const shown = sortStories(query.status ? anyStatus.filter((s) => (query.status === 'live') === s.published) : anyStatus, query.sort)
+  const shown = sortStories(query.status ? anyStatus.filter((s) => statusOf(s) === query.status) : anyStatus, query.sort)
   const { page, pages, from, to, items } = paginate(shown, params.page, per)
   /** This view of the list, for the buttons on it to come back to. */
   const here = listHref(query, {}, { per, page })
@@ -441,11 +545,15 @@ export default async function StoriesPage({ searchParams }: StoriesPageProps) {
 
   const find = (id?: string) => (id ? all.find((s) => s.article._id === id) : undefined)
   const savedStory = find(params.saved)
-  const actedOn = params.did === 'hid' || params.did === 'showed' ? find(params.story) : undefined
+  const actedOn = ['hid', 'showed', 'out', 'unscheduled'].includes(params.did ?? '') ? find(params.story) : undefined
   const tiles = placementTiles(all, currentTime())
   const pickDay = manilaDayOf(currentTime().toISOString())
   const picks = inPickOrder(all.filter((s) => s.published && s.article.top5 && manilaDayOf(s.article.publishedAt) === pickDay).map((s) => s.article))
-  const hiddenTotal = all.filter((s) => !s.published).length
+  const hiddenTotal = all.filter((s) => statusOf(s) === 'hidden').length
+  // The schedule (the head's review, R4): what waits to go out, and today's fillers that stayed out.
+  const upcoming = upcomingStories(all)
+  const skippedToday = all.filter((s) => s.schedule === 'skipped' && manilaDayOf(s.article.publishedAt) === pickDay)
+  const late = upcoming.some((s) => isDue({ ...s, publishedAt: s.article.publishedAt }, now))
   const dateSort = query.sort === 'newest' ? 'down' : query.sort === 'oldest' ? 'up' : null
   const clearAll = listHref(EVERY_STORY, { sort: query.sort }, { per })
   // An empty list: no stories at all, an empty tab (and nothing else asked), or no match.
@@ -454,8 +562,10 @@ export default async function StoriesPage({ searchParams }: StoriesPageProps) {
     all.length === 0
       ? { title: 'No stories yet.', hint: 'Write the first one.', link: null }
       : onlyTab && query.status === 'hidden'
-        ? { title: 'No hidden stories.', hint: 'Every story is on the site. To hide one, press its eye button.', link: { href: view({ status: '' }), text: 'See all stories' } }
-        : onlyTab
+        ? { title: 'No hidden stories.', hint: 'Every story is on the site or scheduled. To hide one, press its eye button.', link: { href: view({ status: '' }), text: 'See all stories' } }
+        : onlyTab && query.status === 'scheduled'
+          ? { title: 'No story is scheduled.', hint: 'To schedule one, choose “Schedule” in its form and give the time it goes out.', link: { href: view({ status: '' }), text: 'See all stories' } }
+          : onlyTab
           ? { title: 'No story is on the site.', hint: 'Every story is hidden.', link: { href: view({ status: '' }), text: 'See all stories' } }
           : { title: 'No story matches.', hint: 'Try another search, or clear the filters.', link: { href: clearAll, text: 'Clear the filters' } }
 
@@ -465,6 +575,7 @@ export default async function StoriesPage({ searchParams }: StoriesPageProps) {
         <div>
           <p className="kicker text-ink-soft">
             {count(all.length, 'story', 'stories')}
+            {upcoming.length > 0 && `, ${upcoming.length} scheduled`}
             {hiddenTotal > 0 && `, ${hiddenTotal} hidden`}
           </p>
           <h1 className="headline mt-1 text-[40px] leading-[1] md:text-[52px]">Stories</h1>
@@ -487,6 +598,8 @@ export default async function StoriesPage({ searchParams }: StoriesPageProps) {
               <a href={`/${savedStory.article.section}/${savedStory.article.slug}`} target="_blank" rel="noreferrer" className="underline underline-offset-4">
                 See it on the site ↗
               </a>
+            ) : savedStory.schedule === 'scheduled' ? (
+              `It goes out by itself ${formatWhen(savedStory.article.publishedAt, now, true)}.`
             ) : (
               'It is hidden: the site does not show it.'
             )}
@@ -505,6 +618,19 @@ export default async function StoriesPage({ searchParams }: StoriesPageProps) {
               Undo
             </ActionButton>
           </ActionForm>
+        )}
+        {actedOn && params.did === 'out' && (
+          <p role="status" className={noticeClass}>
+            “{actedOn.article.title}” is on the site now, before its time.{' '}
+            <a href={`/${actedOn.article.section}/${actedOn.article.slug}`} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+              See it ↗
+            </a>
+          </p>
+        )}
+        {actedOn && params.did === 'unscheduled' && (
+          <p role="status" className={noticeClass}>
+            “{actedOn.article.title}” will not go out: its schedule is cancelled, and it stays here, hidden.
+          </p>
         )}
         {actedOn && params.did === 'showed' && (
           <p role="status" className={noticeClass}>
@@ -526,6 +652,9 @@ export default async function StoriesPage({ searchParams }: StoriesPageProps) {
         )}
         {legacy && <LegacyNotice changes={legacy} />}
       </div>
+
+      {late && <PublishDue />}
+      {(upcoming.length > 0 || skippedToday.length > 0) && <Upcoming stories={upcoming} skipped={skippedToday} back={here} now={now} />}
 
       <section aria-labelledby="places-title" className="mt-8">
         <h2 id="places-title" className="kicker text-ink-soft">
@@ -563,7 +692,7 @@ export default async function StoriesPage({ searchParams }: StoriesPageProps) {
 
       <section aria-label="The stories" className="mt-8 overflow-hidden rounded-[3px] border border-rule bg-paper-raised/50">
         <nav aria-label="On the site or hidden" className="flex gap-1 overflow-x-auto border-b border-rule px-2 md:px-3">
-          {(['', 'live', 'hidden'] as const).map((key) => {
+          {(['', 'live', 'scheduled', 'hidden'] as const).map((key) => {
             const active = query.status === key
             return (
               <Link

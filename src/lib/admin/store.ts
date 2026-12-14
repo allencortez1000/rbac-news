@@ -16,6 +16,7 @@ import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { getStore } from '@netlify/blobs'
 import type { AdVideo, Article, Program } from '../content/types'
+import type { Schedule } from './scheduled'
 
 export interface StoredAdVideo extends AdVideo {
   /** False: kept in the admin, off the Advertise page. */
@@ -27,6 +28,10 @@ export interface StoredAdVideo extends AdVideo {
 export interface StoredArticle extends Article {
   /** False: kept in the admin, off the site. */
   published: boolean
+  /** "scheduled": off the site until its date and time, then out by itself (the head's review, R4); "skipped": an hourly filler that stayed out. */
+  schedule?: Schedule | null
+  /** An hourly filler: a scheduled story that stays out when another story went out in the hour before its time. */
+  filler?: boolean
   /** When it was last saved in the admin, and by whom (an admin username). */
   savedAt: string
   savedBy: string
@@ -146,7 +151,7 @@ export function isReadOnlyError(error: unknown): boolean {
 
 /** Removes the admin's own fields, so they never reach the site's pages or its API. */
 export function toArticle(stored: StoredArticle): Article {
-  const { published: _published, savedAt: _savedAt, savedBy: _savedBy, ...article } = stored
+  const { published: _published, schedule: _schedule, filler: _filler, savedAt: _savedAt, savedBy: _savedBy, ...article } = stored
   return article
 }
 
@@ -157,9 +162,19 @@ export interface AdminStory {
   article: Article
   origin: StoryOrigin
   published: boolean
+  /** See StoredArticle. */
+  schedule: Schedule | null
+  filler: boolean
   savedAt: string | null
   savedBy: string | null
 }
+
+/** Whether a saved story is on the site, and where it stands in the schedule (stories saved before R4 have neither). */
+const scheduleOf = (stored: StoredArticle): Pick<AdminStory, 'published' | 'schedule' | 'filler'> => ({
+  published: stored.published,
+  schedule: stored.published ? null : (stored.schedule ?? null),
+  filler: Boolean(stored.filler),
+})
 
 /** Every story the admin manages, hidden ones included, in no particular order. */
 export function adminStories(builtIn: Article[], store: AdminStore): AdminStory[] {
@@ -171,13 +186,13 @@ export function adminStories(builtIn: Article[], store: AdminStore): AdminStory[
     const stored = store.articles[article._id]
     stories.push(
       stored
-        ? { article: toArticle(stored), origin: 'changed', published: stored.published, savedAt: stored.savedAt, savedBy: stored.savedBy }
-        : { article, origin: 'built-in', published: true, savedAt: null, savedBy: null },
+        ? { article: toArticle(stored), origin: 'changed', ...scheduleOf(stored), savedAt: stored.savedAt, savedBy: stored.savedBy }
+        : { article, origin: 'built-in', published: true, schedule: null, filler: false, savedAt: null, savedBy: null },
     )
   }
   for (const stored of Object.values(store.articles)) {
     if (builtInIds.has(stored._id) || deleted.has(stored._id)) continue
-    stories.push({ article: toArticle(stored), origin: 'new', published: stored.published, savedAt: stored.savedAt, savedBy: stored.savedBy })
+    stories.push({ article: toArticle(stored), origin: 'new', ...scheduleOf(stored), savedAt: stored.savedAt, savedBy: stored.savedBy })
   }
   return stories
 }

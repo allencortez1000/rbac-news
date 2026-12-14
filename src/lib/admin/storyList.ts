@@ -1,8 +1,8 @@
-// The admin's list of stories: what its address asks for (a search, a section, on the site or
-// hidden, a placement, a time, an order), the stories that answer it, and the addresses of its
-// other views. No imports: the tests load this file as it is.
+// The admin's list of stories: what its address asks for (a search, a section, on the site,
+// scheduled or hidden, a placement, a time, an order), the stories that answer it, and the
+// addresses of its other views. No imports: the tests load this file as it is.
 
-export const STATUSES = { live: 'On the site', hidden: 'Hidden' } as const
+export const STATUSES = { live: 'On the site', scheduled: 'Scheduled', hidden: 'Hidden' } as const
 export type Status = keyof typeof STATUSES
 
 /** The places a story can be given on the site, as the story's form names them. */
@@ -32,8 +32,14 @@ export const EVERY_STORY: ListQuery = { q: '', section: '', status: '', place: '
 export interface ListedStory {
   article: { title: string; kicker: string; dek: string; slug: string; section: string; publishedAt: string } & Record<Placement, boolean>
   published: boolean
+  /** "scheduled" while it waits to go out by itself (see scheduled.ts). */
+  schedule?: string | null
   savedAt: string | null
 }
+
+/** The tab a story is listed under: on the site, waiting to go out, or hidden. */
+export const statusOf = (story: Pick<ListedStory, 'published' | 'schedule'>): Status =>
+  story.published ? 'live' : story.schedule === 'scheduled' ? 'scheduled' : 'hidden'
 
 const isKey = <T extends object>(choices: T, value: string | undefined): value is Extract<keyof T, string> =>
   value !== undefined && Object.hasOwn(choices, value)
@@ -66,7 +72,7 @@ export function filterStories<T extends ListedStory>(stories: readonly T[], quer
   return stories.filter((s) => {
     const a = s.article
     if (query.section && a.section !== query.section) return false
-    if (except !== 'status' && query.status && (query.status === 'live') !== s.published) return false
+    if (except !== 'status' && query.status && statusOf(s) !== query.status) return false
     if (query.place && !a[query.place]) return false
     if (since !== null && !(Date.parse(a.publishedAt) >= since)) return false
     return !words || `${a.title} ${a.kicker} ${a.dek} ${a.slug}`.toLowerCase().includes(words)

@@ -114,8 +114,10 @@ await check('a built-in story reads back from its row as the site has it, and it
     // The admin saves a story with articleToRow: the same row.
     assert.deepEqual(rows.articleToRow(article, { published: row.published, origin: row.origin, savedAt: row.saved_at, savedBy: row.saved_by }), {
       ...row,
-      // The import leaves her order alone; the admin's save writes it, empty for a built-in story.
+      // The import leaves her order and the schedule alone; the admin's save writes them, empty for a built-in story.
       top5_rank: null,
+      schedule: null,
+      filler: false,
       published_at: article.publishedAt,
     })
   }
@@ -142,6 +144,13 @@ await check('a story saved in the admin fits the table, live updates and the tim
   assert.equal(rows.rowToArticle(placed, lookups).top5Rank, 2)
   assert.equal(row.top5_rank, null, 'no place: empty')
   assert.equal(back.top5Rank, undefined)
+  // A scheduled story (an hourly filler here) goes to the table as such; once on the site it has no schedule.
+  const scheduled = rows.articleToRow(article, { published: false, origin: 'admin', savedAt: '2026-12-11T07:01:00+00:00', savedBy: 'rbacadmin', schedule: 'scheduled', filler: true })
+  fitsTable('articles', [scheduled])
+  assert.equal(scheduled.schedule, 'scheduled')
+  assert.equal(scheduled.filler, true)
+  assert.equal(rows.articleToRow(article, { published: true, origin: 'admin', savedAt: null, savedBy: null, schedule: 'scheduled' }).schedule, null)
+  assert.ok(!('schedule' in rows.rowToArticle(scheduled, lookups)) && !('filler' in rows.rowToArticle(scheduled, lookups)), 'the site’s story has no schedule')
   assert.equal(rows.rowToArticle({ ...row, author_slug: 'gone' }, lookups).author.name, 'RBAC News', 'an author no longer there: the newsroom')
 })
 
@@ -255,6 +264,19 @@ await check('an advertiser’s video fits its table and reads back as saved, the
   fitsTable('ad_videos', [row])
   assert.deepEqual(rows.rowToStoredAd({ ...row, saved_at: '2026-12-11T07:00:00+00:00' }), ad)
   assert.deepEqual(rows.rowToAdVideo(row), { id: ad.id, advertiser: ad.advertiser, title: ad.title, description: null, video: ad.video, poster: ad.poster })
+})
+
+await check('every minute, while a scheduled story is due, Supabase’s cron asks the site to put it out', async () => {
+  const job = sql.match(/select cron\.schedule\(\s*'rbac-news-scheduled-stories',\s*'\* \* \* \* \*',\s*\$job\$([\s\S]*?)\$job\$\s*\);/)
+  assert.ok(job, 'the migrations schedule the job, every minute')
+  const command = job[1]
+  assert.match(command, /net\.http_post\(url := 'https:\/\/rbac-news\.netlify\.app\/api\/scheduled'/, 'it calls the site’s route')
+  assert.match(command, /where exists \(select 1 from public\.articles where schedule = 'scheduled' and not published and published_at <= now\(\)\)/, 'only while a story is due')
+  assert.match(sql, /create extension if not exists pg_cron/)
+  assert.match(sql, /create extension if not exists pg_net/)
+  assert.match(sql, /delete from cron\.job_run_details where end_time < now\(\) - interval '7 days'/, 'its notes of each run are cleared')
+  const route = await readFile(path.join(ROOT, 'src', 'app', 'api', 'scheduled', 'route.ts'), 'utf8')
+  assert.match(route, /export async function POST\(/)
 })
 
 await check('the forms’ rows fit their tables', () => {
