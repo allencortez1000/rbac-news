@@ -1,0 +1,495 @@
+// Every button of the admin, pressed in a real browser (the head's review, R2). A button failed in
+// the head's demo and its steps were not written down, so each action of the admin is tried here and
+// must end without an error: signing in and out; a story published (with a picture), edited, turned
+// with Rotate 90°, hidden and shown again, moved in "5 things today", scheduled and put out early,
+// scheduled and cancelled, kept as a draft and shown, and deleted from the list and from its page;
+// every link of the Stories page; a show saved, changed, featured and deleted; the Facebook live put
+// on and ended; the seasonal video uploaded and turned off; advertisers' videos saved, moved,
+// changed and deleted.
+//
+// It never touches the real database. It starts the site itself without it (SUPABASE_URL and
+// SUPABASE_SECRET_KEY set empty, which Next.js keeps over .env.local), on a port nothing else uses,
+// so the admin saves into a folder of its own that is deleted at the end. It signs in with a session
+// cookie, since the built-in account's password is not in the code (a wrong one is tried too).
+//
+// Usage: npm run build, then npm run verify:browser   (Node 24 or later, Google Chrome)
+//        node tests/browser/admin.mjs [--port=3200] [--keep]   (--keep leaves the folders)
+import { spawn } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import pngjs from 'pngjs'
+import { chromium } from 'playwright-core'
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+const option = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=')[1]
+const PORT = Number(option('port') ?? 3200)
+const BASE = `http://localhost:${PORT}`
+const KEEP = process.argv.includes('--keep')
+
+if (!existsSync(path.join(ROOT, '.next', 'BUILD_ID'))) {
+  console.error('There is no build of the site: run npm run build first.')
+  process.exit(1)
+}
+// Something already answering on the port could be a site with the real database behind it.
+if (await fetch(BASE).then(() => true, () => false)) {
+  console.error(`Something already answers on port ${PORT}: stop it, or pick another port with --port=.`)
+  process.exit(1)
+}
+
+const { signSession } = await import('../../src/lib/admin/auth.ts')
+
+// ── what the check needs: its folders, a picture, a video ────────────────────
+
+const DATA = mkdtempSync(path.join(os.tmpdir(), 'rbac-admin-check-data-'))
+const run = randomBytes(3).toString('hex')
+const named = (what) => `Admin check ${run} ${what}`
+
+/** A landscape PNG, 900 × 600, with a gradient so that turning it shows. */
+function picture(width, height) {
+  const png = new pngjs.PNG({ width, height })
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = (width * y + x) << 2
+      png.data[i] = Math.round((x / width) * 255)
+      png.data[i + 1] = Math.round((y / height) * 255)
+      png.data[i + 2] = 120
+      png.data[i + 3] = 255
+    }
+  }
+  return pngjs.PNG.sync.write(png)
+}
+const PICTURE = { name: 'admin-check.png', mimeType: 'image/png', buffer: picture(900, 600) }
+// An MP4's first box and some bytes: the site takes it as a video (it is not played here).
+const VIDEO = {
+  name: 'admin-check.mp4',
+  mimeType: 'video/mp4',
+  buffer: Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from('ftypisom'), Buffer.from([0, 0, 2, 0]), Buffer.from('isomiso2'), Buffer.alloc(8192)]),
+}
+
+// ── the site, without the database ──────────────────────────────────────────
+
+const secret = randomBytes(32).toString('base64url')
+const serverLog = []
+const server = spawn(process.execPath, [path.join(ROOT, 'node_modules', 'next', 'dist', 'bin', 'next'), 'start', '-p', String(PORT)], {
+  cwd: ROOT,
+  env: { ...process.env, SUPABASE_URL: '', SUPABASE_SECRET_KEY: '', ADMIN_DATA_DIR: DATA, ADMIN_SESSION_SECRET: secret, NETLIFY_BLOBS_CONTEXT: '' },
+  stdio: ['ignore', 'pipe', 'pipe'],
+})
+for (const stream of [server.stdout, server.stderr]) stream.on('data', (chunk) => serverLog.push(...String(chunk).split(/\r?\n/).filter(Boolean)))
+
+async function siteReady() {
+  for (let i = 0; i < 120; i++) {
+    if (server.exitCode !== null) throw new Error(`the site stopped: ${serverLog.slice(-5).join(' | ')}`)
+    if (await fetch(`${BASE}/admin/login`).then((r) => r.ok, () => false)) return
+    await new Promise((resolve) => setTimeout(resolve, 500))
+  }
+  throw new Error('the site did not start within a minute')
+}
+
+// ── steps ───────────────────────────────────────────────────────────────────
+
+const results = []
+async function step(name, check) {
+  try {
+    const detail = await check()
+    results.push(true)
+    console.log(`ok    ${name}${detail ? `  (${detail})` : ''}`)
+  } catch (error) {
+    results.push(false)
+    console.log(`FAIL  ${name}\n      ${String(error?.message ?? error).split('\n')[0]}`)
+  }
+}
+const expect = (condition, message) => {
+  if (!condition) throw new Error(message)
+}
+
+/** Waits until React has taken over the page's forms (a press before that may go unanswered). */
+async function hydrated(page) {
+  await page.waitForLoadState('load')
+  await page.waitForFunction(() => {
+    const form = document.querySelector('main form') ?? document.querySelector('form')
+    return !!form && Object.keys(form).some((key) => key.startsWith('__reactProps'))
+  })
+}
+const notice = (page, text) => page.getByRole('status').filter({ hasText: text }).first().waitFor({ timeout: 15000 })
+const publicStatus = (href) => fetch(`${BASE}${href}`, { redirect: 'manual' }).then((r) => r.status)
+
+/** Writes a new story in the form and saves it; returns its id and its address on the site. */
+async function newStory(page, title, { publish = 'now', top5 = false, file = null } = {}) {
+  await page.goto(`${BASE}/admin/stories/new`)
+  await hydrated(page)
+  await page.fill('#title', title)
+  await page.fill('#body', `${title}, written by the admin check.\n\nA second paragraph.`)
+  if (file) await page.setInputFiles('#imageFile', file)
+  if (publish !== 'now') await page.check(`#publish-${publish}`)
+  if (top5) await page.getByRole('checkbox', { name: /5 things today/ }).check()
+  await page.getByRole('button', { name: { now: 'Publish story', schedule: 'Schedule story', hidden: 'Save draft' }[publish] }).first().click()
+  await page.waitForURL(/\/admin\?saved=/, { timeout: 20000 })
+  await notice(page, `Saved “${title}”.`)
+  const id = decodeURIComponent(new URL(page.url()).searchParams.get('saved'))
+  return { id, href: `/news/${await storySlug(page, id)}` }
+}
+const storySlug = async (page, id) => {
+  const html = await (await page.request.get(`${BASE}/admin/stories/${encodeURIComponent(id)}`)).text()
+  const input = /<input[^>]*id="slug"[^>]*>/.exec(html)?.[0] ?? ''
+  const slug = /value="([^"]+)"/.exec(input)?.[1]
+  if (!slug) throw new Error(`no web address on the page of story ${id}`)
+  return slug
+}
+
+let failedEarly = null
+const browser = await chromium.launch({ channel: 'chrome' }).catch((error) => {
+  failedEarly = `Google Chrome could not be started: ${error.message.split('\n')[0]}`
+  return null
+})
+
+try {
+  if (failedEarly) throw new Error(failedEarly)
+  await siteReady()
+  console.log(`The site runs without the database on port ${PORT}; the admin saves into ${DATA}\n`)
+
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
+  await context.addCookies([{ name: 'rbac_admin', value: signSession('rbacadmin', secret, 3600), domain: 'localhost', path: '/admin', httpOnly: true, sameSite: 'Lax' }])
+  const page = await context.newPage()
+  const pageErrors = []
+  page.on('pageerror', (error) => pageErrors.push(`${page.url()}: ${error.message}`))
+  page.on('console', (message) => message.type() === 'error' && pageErrors.push(`${page.url()}: ${message.text()}`))
+  page.on('dialog', (dialog) => dialog.accept())
+
+  // ── signing in ──
+  await step('sign-in: the admin sends a visitor to the sign-in page, and a wrong password is refused', async () => {
+    const visitor = await browser.newContext()
+    const login = await visitor.newPage()
+    await login.goto(`${BASE}/admin`)
+    expect(login.url().includes('/admin/login'), `not sent to the sign-in page but to ${login.url()}`)
+    await hydrated(login)
+    await login.fill('input[name=username]', 'rbacadmin')
+    await login.fill('input[name=password]', `not the password ${run}`)
+    await login.getByRole('button', { name: 'Sign in' }).click()
+    await login.getByText('Wrong username or password.').waitFor({ timeout: 15000 })
+    await visitor.close()
+  })
+
+  // ── a story, from writing to deleting ──
+  const first = named('story with a picture')
+  let story = null
+  await step('story: Publish story, with an uploaded picture', async () => {
+    story = await newStory(page, first, { file: PICTURE })
+    return story.href
+  })
+
+  // Before anything else is saved: the save must have gone into this check's own folder.
+  const saved = existsSync(path.join(DATA, 'admin.json')) ? readFileSync(path.join(DATA, 'admin.json'), 'utf8') : ''
+  if (!saved.includes(first)) throw new Error(`STOP: the story was not saved into the check's folder (${DATA}). Nothing else is tried.`)
+  results.push(true)
+  console.log('ok    the save went into the check’s own folder, not a database')
+
+  await step('story: it is on the site at once, with its picture', async () => {
+    const response = await fetch(`${BASE}${story.href}`)
+    const html = await response.text()
+    expect(response.status === 200 && html.includes(first), `${story.href} answered ${response.status}${response.status === 200 ? ' without the headline' : ''}`)
+    const upload = /\/uploads\/[\w.-]+\.png/.exec(html)?.[0]
+    expect(upload, 'the page has no uploaded picture')
+    const image = await fetch(`${BASE}${upload}`)
+    expect(image.status === 200 && image.headers.get('content-type') === 'image/png', `the picture answered ${image.status} ${image.headers.get('content-type')}`)
+    return upload
+  })
+
+  const edited = `${first} (edited)`
+  await step('story: Save changes, with a new headline', async () => {
+    await page.goto(`${BASE}/admin/stories/${encodeURIComponent(story.id)}`)
+    await hydrated(page)
+    await page.fill('#title', edited)
+    await page.getByRole('button', { name: 'Save changes' }).first().click()
+    await page.waitForURL(/\/admin\?saved=/, { timeout: 20000 })
+    await notice(page, `Saved “${edited}”.`)
+  })
+
+  await step('story: Rotate 90° turns the picture, which is saved upright as a portrait', async () => {
+    await page.goto(`${BASE}/admin/stories/${encodeURIComponent(story.id)}`)
+    await hydrated(page)
+    await page.waitForFunction(() => document.querySelector('input[name=imageWidth]')?.value === '900')
+    await page.getByRole('button', { name: 'Rotate 90°' }).click()
+    await page.getByText(/it is uploaded when you save/).waitFor({ timeout: 15000 })
+    expect(await page.getByRole('radio', { name: 'Portrait 3:4' }).isChecked(), 'the photo mode did not follow the turned picture to Portrait')
+    await page.getByRole('button', { name: 'Save changes' }).first().click()
+    await page.waitForURL(/\/admin\?saved=/, { timeout: 20000 })
+    await page.goto(`${BASE}/admin/stories/${encodeURIComponent(story.id)}`)
+    await hydrated(page)
+    await page.waitForFunction(() => document.querySelector('input[name=imageWidth]')?.value !== '')
+    const size = await page.evaluate(() => `${document.querySelector('input[name=imageWidth]').value} × ${document.querySelector('input[name=imageHeight]').value}`)
+    expect(size === '600 × 900', `the saved picture is ${size}, not 600 × 900`)
+    expect(await page.getByRole('radio', { name: 'Portrait 3:4' }).isChecked(), 'the saved story is not in Portrait mode')
+    return size
+  })
+
+  await step('story: Hide from the site, then Undo', async () => {
+    await page.goto(`${BASE}/admin`)
+    await hydrated(page)
+    await page.getByRole('button', { name: `Hide “${edited}” from the site` }).click()
+    await notice(page, `“${edited}” is hidden: the site no longer shows it.`)
+    expect((await publicStatus(story.href)) === 404, 'the hidden story still answers on the site')
+    await hydrated(page)
+    await page.getByRole('button', { name: 'Undo' }).click()
+    await notice(page, `“${edited}” shows on the site again.`)
+    expect((await publicStatus(story.href)) === 200, 'the story did not come back on the site')
+  })
+
+  await step('story: the order of “5 things today”, moved with ↓', async () => {
+    const a = named('pick A')
+    const b = named('pick B')
+    await newStory(page, a, { top5: true })
+    await newStory(page, b, { top5: true })
+    const order = () => page.locator('section[aria-labelledby="order-title"] ol > li a').allTextContents()
+    await page.goto(`${BASE}/admin`)
+    await hydrated(page)
+    const before = (await order()).filter((title) => title === a || title === b)
+    expect(before.length === 2, `the picks list shows ${before.length} of the 2 picks`)
+    await page.getByRole('button', { name: `Move “${before[0]}” down` }).click()
+    await page.waitForFunction(([was, next]) => {
+      const titles = [...document.querySelectorAll('section[aria-labelledby="order-title"] ol > li a')].map((link) => link.textContent)
+      return titles.indexOf(next) > -1 && titles.indexOf(was) > titles.indexOf(next)
+    }, before, { timeout: 15000 })
+    const after = (await order()).filter((title) => title === a || title === b)
+    expect(after[0] === before[1] && after[1] === before[0], `the order is ${after.join(', ')}`)
+    return `${before[1].slice(-6)} now first`
+  })
+
+  await step('story: Schedule story, then Publish now from Upcoming', async () => {
+    const title = named('scheduled, put out early')
+    const scheduled = await newStory(page, title, { publish: 'schedule' })
+    await notice(page, 'It goes out by itself')
+    expect((await publicStatus(scheduled.href)) === 404, 'a scheduled story already answers on the site')
+    await hydrated(page)
+    await page.getByRole('button', { name: `Put “${title}” out now` }).first().click()
+    await notice(page, `“${title}” is on the site now, before its time.`)
+    expect((await publicStatus(scheduled.href)) === 200, 'the story put out early is not on the site')
+  })
+
+  await step('story: Schedule story, then Cancel its schedule', async () => {
+    const title = named('scheduled, cancelled')
+    await newStory(page, title, { publish: 'schedule' })
+    await hydrated(page)
+    await page.getByRole('button', { name: `Cancel the schedule of “${title}”` }).first().click()
+    await notice(page, `“${title}” will not go out`)
+  })
+
+  await step('story: Save draft (Keep hidden), then Show on the site from the Hidden tab', async () => {
+    const title = named('draft')
+    const draft = await newStory(page, title, { publish: 'hidden' })
+    await notice(page, 'It is hidden: the site does not show it.')
+    expect((await publicStatus(draft.href)) === 404, 'a draft answers on the site')
+    await page.locator('nav[aria-label="On the site or hidden"] a', { hasText: 'Hidden' }).click()
+    await page.waitForURL(/status=hidden/)
+    await hydrated(page)
+    await page.getByRole('button', { name: `Show “${title}” on the site` }).click()
+    await notice(page, `“${title}” shows on the site again.`)
+    expect((await publicStatus(draft.href)) === 200, 'the draft did not go on the site')
+  })
+
+  await step('story: Delete from the list', async () => {
+    const title = named('deleted from the list')
+    const doomed = await newStory(page, title)
+    await hydrated(page)
+    await page.getByRole('button', { name: `Delete “${title}”` }).click()
+    await notice(page, `Deleted “${title}”.`)
+    expect((await publicStatus(doomed.href)) === 404, 'the deleted story still answers on the site')
+  })
+
+  await step('story: Delete this story, from its own page', async () => {
+    await page.goto(`${BASE}/admin/stories/${encodeURIComponent(story.id)}`)
+    await hydrated(page)
+    await page.getByRole('button', { name: 'Delete this story' }).click()
+    await page.waitForURL(/\/admin\?deleted=1/, { timeout: 20000 })
+    await notice(page, 'The story was deleted.')
+    expect((await publicStatus(story.href)) === 404, 'the deleted story still answers on the site')
+  })
+
+  await step('stories: every link of the Stories page opens (tabs, filters, sorting, pages)', async () => {
+    await page.goto(`${BASE}/admin`)
+    const links = [...new Set(await page.locator('main a[href^="/admin"]').evaluateAll((all) => all.map((a) => a.getAttribute('href'))))].filter((href) => !href.startsWith('/admin/stories/'))
+    const broken = []
+    for (const href of links) {
+      const response = await page.goto(`${BASE}${href}`)
+      if (!response || response.status() !== 200) broken.push(`${href} (${response?.status()})`)
+    }
+    expect(broken.length === 0, `broken: ${broken.join(', ')}`)
+    return `${links.length} links`
+  })
+
+  // ── a show ──
+  const show = named('show')
+  let showId = null
+  await step('show: Save show, with a time on air', async () => {
+    await page.goto(`${BASE}/admin/shows/new`)
+    await hydrated(page)
+    await page.fill('#title', show)
+    await page.fill('#host', 'The admin check')
+    await page.getByRole('checkbox', { name: 'Sunday' }).first().check({ force: true })
+    await page.fill('#start-0', '03:10')
+    await page.fill('#end-0', '03:40')
+    await page.getByRole('button', { name: 'Save show' }).first().click()
+    await page.waitForURL(/\/admin\/shows\?saved=/, { timeout: 20000 })
+    await notice(page, `Saved: “${show}”.`)
+    showId = decodeURIComponent(new URL(page.url()).searchParams.get('saved'))
+  })
+
+  await step('show: Save changes, with a new host and as the featured show', async () => {
+    await page.goto(`${BASE}/admin/shows/${encodeURIComponent(showId)}`)
+    await hydrated(page)
+    await page.fill('#host', 'The admin check, changed')
+    await page.locator('input[name=featured]').check()
+    await page.getByRole('button', { name: 'Save changes' }).first().click()
+    await page.waitForURL(/\/admin\/shows\?saved=/, { timeout: 20000 })
+    await notice(page, `Saved: “${show}”.`)
+    await page.goto(`${BASE}/admin/shows/${encodeURIComponent(showId)}`)
+    expect((await page.inputValue('#host')) === 'The admin check, changed', 'the new host was not kept')
+    expect(await page.locator('input[name=featured]').isChecked(), 'the show is not the featured one')
+  })
+
+  await step('show: Delete this show', async () => {
+    await hydrated(page)
+    await page.getByRole('button', { name: 'Delete this show' }).click()
+    await page.waitForURL(/\/admin\/shows\?deleted=/, { timeout: 20000 })
+    await notice(page, `“${show}” was deleted.`)
+  })
+
+  // ── the live, and the seasonal video ──
+  await step('live: Put it on the site (Facebook), then End the live', async () => {
+    await page.goto(`${BASE}/admin/live`)
+    await hydrated(page)
+    const facebook = page.locator('form[aria-labelledby="facebook-heading"]')
+    await facebook.locator('#facebook-url').fill('https://www.facebook.com/rbacnews/videos/1234567890123456/')
+    await facebook.locator('#facebook-title').fill(named('live'))
+    await facebook.getByRole('button', { name: 'Put it on the site' }).click()
+    await facebook.getByRole('status').filter({ hasText: 'Saved:' }).waitFor({ timeout: 15000 })
+    await facebook.getByRole('button', { name: 'End the live' }).click()
+    await facebook.getByRole('status').filter({ hasText: 'Ended:' }).waitFor({ timeout: 15000 })
+  })
+
+  await step('live: an address that is not a YouTube video is refused, with a message', async () => {
+    const youtube = page.locator('form[aria-labelledby="youtube-heading"]')
+    await youtube.locator('#youtube-url').fill('https://example.com/not-a-video')
+    await youtube.getByRole('button', { name: 'Put it on the site' }).click()
+    await youtube.getByRole('alert').filter({ hasText: 'That is not the address of a video on YouTube.' }).waitFor({ timeout: 15000 })
+  })
+
+  await step('seasonal video: Save, with an uploaded video, turned on; then turned off', async () => {
+    await page.goto(`${BASE}/admin/live`)
+    await hydrated(page)
+    const seasonal = page.locator('form', { has: page.locator('#seasonal-file') })
+    await page.setInputFiles('#seasonal-file', VIDEO)
+    await page.fill('#seasonal-title', named('greeting'))
+    await page.check('#seasonal-on')
+    await seasonal.getByRole('button', { name: 'Save', exact: true }).click()
+    await seasonal.getByRole('status').filter({ hasText: 'Saved: the home page’s Live slot plays it' }).waitFor({ timeout: 30000 })
+    expect(await page.locator('video[aria-label="The video saved now"]').count(), 'the saved video is not shown')
+    const src = await page.locator('video[aria-label="The video saved now"]').getAttribute('src')
+    const served = await fetch(`${BASE}${src}`, { headers: { Range: 'bytes=0-15' } })
+    expect([200, 206].includes(served.status), `the uploaded video answered ${served.status}`)
+    await page.uncheck('#seasonal-on')
+    await seasonal.getByRole('button', { name: 'Save', exact: true }).click()
+    await seasonal.getByRole('status').filter({ hasText: 'Saved, switched off' }).waitFor({ timeout: 15000 })
+    await page.reload()
+    await hydrated(page)
+    expect(!(await page.isChecked('#seasonal-on')), 'the video is still switched on after a reload')
+    return src
+  })
+
+  // ── advertisers' videos ──
+  const adA = named('advertiser A')
+  const adB = named('advertiser B')
+  const newAd = async (advertiser) => {
+    await page.goto(`${BASE}/admin/ads/new`)
+    await hydrated(page)
+    await page.setInputFiles('input[name=videoFile]', VIDEO)
+    await page.fill('#advertiser', advertiser)
+    await page.getByRole('button', { name: 'Save video' }).first().click()
+    await page.waitForURL(/\/admin\/ads\?saved=1/, { timeout: 30000 })
+    await notice(page, 'Saved.')
+  }
+  await step('ads: Save video, twice (with an uploaded video)', async () => {
+    await newAd(adA)
+    await newAd(adB)
+  })
+
+  const adOrder = async () => (await page.locator('main ol > li').allTextContents()).map((text) => (text.includes(adA) ? 'A' : text.includes(adB) ? 'B' : '')).filter(Boolean).join('')
+  await step('ads: Move down, then Move up', async () => {
+    await page.goto(`${BASE}/admin/ads`)
+    const before = await adOrder()
+    expect(before.length === 2, `the list shows ${before.length} of the 2 videos`)
+    const top = before[0] === 'A' ? adA : adB
+    await page.locator('main ol > li', { hasText: top }).getByRole('button', { name: 'Move down: later on the page' }).click()
+    await page.waitForLoadState('load')
+    await page.waitForFunction((was) => {
+      const texts = [...document.querySelectorAll('main ol > li')].map((li) => li.textContent)
+      return texts.findIndex((t) => t.includes(was)) > 0
+    }, top, { timeout: 15000 })
+    const moved = await adOrder()
+    expect(moved === [...before].reverse().join(''), `after Move down the order is ${moved}`)
+    await page.locator('main ol > li', { hasText: top }).getByRole('button', { name: 'Move up: earlier on the page' }).click()
+    await page.waitForLoadState('load')
+    await page.waitForFunction((was) => {
+      const texts = [...document.querySelectorAll('main ol > li')].map((li) => li.textContent)
+      const at = texts.findIndex((t) => t.includes(was))
+      return at > -1 && texts.slice(0, at).every((t) => !t.includes('Admin check'))
+    }, top, { timeout: 15000 })
+    expect((await adOrder()) === before, `after Move up the order is ${await adOrder()}`)
+  })
+
+  await step('ads: Save changes, with a title', async () => {
+    await page.goto(`${BASE}/admin/ads`)
+    await page.locator('main ol > li', { hasText: adA }).getByRole('link', { name: 'Edit' }).click()
+    await hydrated(page)
+    await page.fill('#title', named('ad title'))
+    await page.getByRole('button', { name: 'Save changes' }).first().click()
+    await page.waitForURL(/\/admin\/ads\?saved=1/, { timeout: 20000 })
+    await notice(page, 'Saved.')
+    expect(await page.locator('main ol > li', { hasText: named('ad title') }).count(), 'the new title is not in the list')
+  })
+
+  await step('ads: Delete this video, for both', async () => {
+    for (const advertiser of [adA, adB]) {
+      await page.goto(`${BASE}/admin/ads`)
+      await page.locator('main ol > li', { hasText: advertiser }).getByRole('link', { name: 'Edit' }).click()
+      await hydrated(page)
+      await page.getByRole('button', { name: 'Delete this video' }).click()
+      await page.waitForURL(/\/admin\/ads\?deleted=1/, { timeout: 20000 })
+      await notice(page, 'The video was deleted.')
+    }
+    expect((await page.locator('main ol > li', { hasText: 'Admin check' }).count()) === 0, 'a deleted video is still listed')
+  })
+
+  // ── signing out ──
+  await step('Sign out, after which the admin asks to sign in again', async () => {
+    await page.goto(`${BASE}/admin`)
+    await page.getByRole('button', { name: 'Sign out' }).click()
+    await page.waitForURL(/\/admin\/login/, { timeout: 15000 })
+    await page.goto(`${BASE}/admin`)
+    expect(page.url().includes('/admin/login'), `after signing out, /admin opened ${page.url()}`)
+  })
+
+  await step('no errors in the browser', async () => {
+    expect(pageErrors.length === 0, pageErrors.slice(0, 3).join(' | '))
+  })
+  await step('no errors from the site', async () => {
+    const errors = serverLog.filter((line) => /error|unhandled|failed/i.test(line) && !/ExperimentalWarning|trace-warnings/.test(line))
+    expect(errors.length === 0, errors.slice(0, 3).join(' | '))
+  })
+} catch (error) {
+  results.push(false)
+  console.log(`\nFAIL  ${error.message}`)
+} finally {
+  await browser?.close()
+  server.kill()
+  await new Promise((resolve) => (server.exitCode !== null ? resolve() : server.once('exit', resolve)))
+  if (KEEP) console.log(`\nKept: ${DATA}`)
+  else rmSync(DATA, { recursive: true, force: true })
+}
+
+const passed = results.filter(Boolean).length
+console.log(`\n${passed} of ${results.length} admin checks passed`)
+process.exit(passed === results.length && results.length > 0 ? 0 : 1)

@@ -32,6 +32,7 @@ radio programmes of the official site, rbacnews.com (75 articles, 8 programmes).
 | `npm run build` / `npm start` | Production build and server |
 | `npm run typecheck` | TypeScript check |
 | `npm test` | Checks the admin's sign-in and saving, the database's tables and rows, the Sanity schema, queries and import, and the Facebook live check, without a database, a Sanity project or Facebook |
+| `npm run verify:browser` | After `npm run build`: presses every button of the admin in Chrome, on a copy of the site without the database that saves into a folder it deletes afterwards (see Admin) |
 | `npm run supabase:import` | Copies the built-in content into the database (see Database) |
 | `npm run admin:user -- …` | Adds, changes, removes or lists the admin's accounts in the database (see Database) |
 | `npm run admin:password -- "…"` | Prints the hash of a password for the admin's accounts without the database (see Admin) |
@@ -118,6 +119,13 @@ real MP4 and WebM files are kept as advertisers' videos, and that the admin's li
 filters, orders and pages them as asked. With no database either, it checks that
 every row the import and the admin write fits the tables, and that stories, programmes, the live,
 the site settings and advertisers' videos read back from them as the site has them.
+
+`npm run verify:browser` does what the newsroom does, in Chrome: it signs in (a wrong password
+is refused), publishes, edits, turns, hides, schedules, drafts and deletes stories, moves the
+"5 things today" picks, saves and deletes a show, puts the Facebook live on and ends it, uploads
+the seasonal video and advertisers' videos, and signs out, each ending without an error. It starts
+the built site itself without the database (`SUPABASE_URL` and `SUPABASE_SECRET_KEY` empty), so
+nothing real is changed, and stops before anything else if a save lands anywhere but its own folder.
 
 ### Database: Supabase
 
