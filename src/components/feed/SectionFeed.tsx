@@ -90,7 +90,7 @@ export function SectionFeed({ section, tag, author, initial, total: initialTotal
             type="button"
             onClick={() => selectTag(null)}
             aria-pressed={!activeTag}
-            className={cx(FILTER_BUTTON, activeTag ? 'border-field text-ink hover:bg-paper-raised' : 'border-ink bg-ink text-white')}
+            className={cx(FILTER_BUTTON, activeTag ? 'border-field text-ink hover:bg-paper-raised' : 'border-ink bg-ink text-on-ink')}
           >
             All
           </button>
@@ -100,7 +100,7 @@ export function SectionFeed({ section, tag, author, initial, total: initialTotal
               type="button"
               onClick={() => selectTag(t.slug)}
               aria-pressed={activeTag === t.slug}
-              className={cx(FILTER_BUTTON, activeTag === t.slug ? 'border-ink bg-ink text-white' : 'border-field text-ink hover:bg-paper-raised')}
+              className={cx(FILTER_BUTTON, activeTag === t.slug ? 'border-ink bg-ink text-on-ink' : 'border-field text-ink hover:bg-paper-raised')}
             >
               {t.name}
             </button>

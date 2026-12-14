@@ -18,7 +18,7 @@ export function ShareRow({ url, title, className, tone = 'light' }: ShareRowProp
   const buttonClass =
     tone === 'dark'
       ? 'grid h-11 w-11 place-items-center rounded-[3px] bg-night-raised text-white transition-colors hover:bg-rbac-red'
-      : 'grid h-11 w-11 place-items-center rounded-[3px] bg-paper-raised text-ink transition-colors hover:bg-ink hover:text-white'
+      : 'grid h-11 w-11 place-items-center rounded-[3px] bg-paper-raised text-ink transition-colors hover:bg-ink hover:text-on-ink'
   const [status, setStatus] = useState<string | null>(null)
 
   useEffect(() => {

@@ -23,6 +23,9 @@
   --color-night-soft: #ababb0;
   --color-night-field: #8a8a8f;
   --color-coal: #141416;
+  /* Text on an ink fill (white on the light theme), and red text on the paper (the head's review, R14). */
+  --color-on-ink: #fff;
+  --color-rbac-red-ink: #a81c25;
   --ease-editorial: cubic-bezier(.22, 1, .36, 1);
   --container-site: 1360px;
 }
@@ -131,14 +134,14 @@
   }
   .btn-dark {
     background: var(--color-ink);
-    color: #fff;
+    color: var(--color-on-ink);
   }
   .btn-dark:hover {
-    background: #000;
+    background: var(--button-dark-hover);
   }
   .btn-white {
     color: var(--color-ink);
-    background: #fff;
+    background: var(--button-white);
   }
   .btn-white:hover {
     background: var(--color-paper-raised);
@@ -153,6 +156,47 @@
   --surface: var(--color-paper-raised);
   --gutter: 20px;
   --header-h: 64px;
+  --button-white: #fff;
+  --button-dark-hover: #000;
+  color-scheme: light;
+}
+
+/*
+ * The dark theme (the head's review, R14), set on <html> before the page shows by
+ * src/components/site/theme-script.ts: the paper turns dark and the ink light. The night and red
+ * surfaces (data-surface) look the same in both themes, so inside them the light values of the
+ * @theme block and of :root above come back: keep the two lists in step with those.
+ */
+html[data-theme=dark] {
+  --color-paper: #19191b;
+  --color-paper-raised: #252528;
+  --color-rule: #39393d;
+  --color-field: #8a8a8f;
+  --color-ink: #ededef;
+  --color-ink-soft: #b1b1b7;
+  --color-on-ink: #19191b;
+  --color-rbac-red-ink: #ff6b74;
+  --button-white: #2f2f33;
+  --button-dark-hover: #fff;
+  color-scheme: dark;
+}
+
+html[data-theme=dark] :is([data-surface=night], [data-surface=red]) {
+  --color-paper: #d9d9d9;
+  --color-paper-raised: #f2f2f2;
+  --color-rule: #b9b9bc;
+  --color-field: #6e6e73;
+  --color-ink: #212123;
+  --color-ink-soft: #4b4b4f;
+  --color-on-ink: #fff;
+  --color-rbac-red-ink: #a81c25;
+  --button-white: #fff;
+  --button-dark-hover: #000;
+  --bg: var(--color-paper);
+  --fg: var(--color-ink);
+  --fg-soft: var(--color-ink-soft);
+  --line: var(--color-rule);
+  --surface: var(--color-paper-raised);
   color-scheme: light;
 }
 
@@ -230,7 +274,7 @@ body {
 .skip-link {
   z-index: 100;
   background: var(--color-ink);
-  color: #fff;
+  color: var(--color-on-ink);
   padding: 10px 14px;
   font-size: 14px;
   position: fixed;

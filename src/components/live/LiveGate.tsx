@@ -102,10 +102,10 @@ export function LiveGate({ channelId, youtubeUrl, next }: LiveGateProps) {
               </Link>
             )}
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <button type="button" onClick={close} autoFocus className="h-11 rounded-[2px] bg-ink px-5 text-[15px] font-medium text-white transition-colors hover:bg-rbac-red">
+              <button type="button" onClick={close} autoFocus className="h-11 rounded-[2px] bg-ink px-5 text-[15px] font-medium text-on-ink transition-colors hover:bg-rbac-red hover:text-white">
                 Close
               </button>
-              <a href={youtubeUrl} target="_blank" rel="noopener noreferrer" onClick={close} className="h-11 rounded-[2px] border border-ink px-5 text-[15px] leading-[42px] transition-colors hover:bg-ink hover:text-white">
+              <a href={youtubeUrl} target="_blank" rel="noopener noreferrer" onClick={close} className="h-11 rounded-[2px] border border-ink px-5 text-[15px] leading-[42px] transition-colors hover:bg-ink hover:text-on-ink">
                 Past broadcasts on YouTube ↗
               </a>
             </div>

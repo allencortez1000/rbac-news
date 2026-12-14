@@ -39,11 +39,11 @@ export default function EditorialPolicyPage() {
       <div className="mt-12 grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-6">
         <nav aria-label="Contents" className="lg:col-span-4">
           <div className="lg:sticky lg:top-24">
-            <h2 className="inline-block bg-ink px-3 py-1.5 text-[14px] font-medium text-white">Contents</h2>
+            <h2 className="inline-block bg-ink px-3 py-1.5 text-[14px] font-medium text-on-ink">Contents</h2>
             <ol className="border-t-[3px] border-ink">
               {sections.map((section) => (
                 <li key={section.id} className="border-b border-rule">
-                  <a href={`#${section.id}`} className="flex min-h-11 items-baseline gap-3 py-2 text-[15px] text-ink hover:text-rbac-red-deep">
+                  <a href={`#${section.id}`} className="flex min-h-11 items-baseline gap-3 py-2 text-[15px] text-ink hover:text-rbac-red-ink">
                     <span className="mono w-9 shrink-0 text-[12px] text-ink-soft">{section.number}</span>
                     {section.title}
                   </a>

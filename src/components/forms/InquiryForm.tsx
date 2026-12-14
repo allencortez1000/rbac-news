@@ -32,7 +32,7 @@ export function InquiryForm({ kind, initialMessage = '', className, tone = 'ligh
       ? 'border-night-field text-white placeholder:text-night-soft focus-visible:border-white'
       : 'border-field text-ink placeholder:text-ink-soft focus-visible:border-ink',
   )
-  const errorClass = cx('mt-1.5 text-[14px]', dark ? 'text-white' : 'text-rbac-red-deep')
+  const errorClass = cx('mt-1.5 text-[14px]', dark ? 'text-white' : 'text-rbac-red-ink')
   const id = useId()
   const [values, setValues] = useState<Values>({ name: '', company: '', email: '', phone: '', budget: '', message: initialMessage })
   const [errors, setErrors] = useState<Errors>({})
@@ -152,7 +152,7 @@ export function InquiryForm({ kind, initialMessage = '', className, tone = 'ligh
         <input id={`${id}-website`} type="text" name="website" tabIndex={-1} autoComplete="off" />
       </div>
       {errors.form && (
-        <p role="alert" className={cx('text-[15px]', dark ? 'text-white' : 'text-rbac-red-deep')}>
+        <p role="alert" className={cx('text-[15px]', dark ? 'text-white' : 'text-rbac-red-ink')}>
           {errors.form}
         </p>
       )}

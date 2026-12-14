@@ -96,7 +96,7 @@ export default async function SectionPage({ params }: SectionPageProps) {
           <div className="sticky top-24 space-y-10">
             <OnAirWidget onAir={onAir} next={next} compact />
             <div>
-              <h2 className="inline-block bg-ink px-3 py-1.5 text-[14px] font-medium text-white">Latest in {label}</h2>
+              <h2 className="inline-block bg-ink px-3 py-1.5 text-[14px] font-medium text-on-ink">Latest in {label}</h2>
               <ol className="border-t-[3px] border-ink">
                 {items.map((article, i) => (
                   <li key={article._id} className="flex gap-4 border-b border-rule">

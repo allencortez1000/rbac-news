@@ -13,6 +13,7 @@ import { StoryCard } from '../cards/StoryCard'
 import { EASE } from '../motion/ease'
 import { ArrowIcon } from '../ui/ArrowButton'
 import { SocialIcon, socialLabel } from '../ui/SocialIcon'
+import { ThemeToggle } from './ThemeToggle'
 
 const NAV: { label: string; href: string; section?: Section }[] = [
   { label: 'News', href: '/news', section: 'news' },
@@ -286,6 +287,7 @@ export function SiteHeader({ megaMenu, livePlatform, hasShows, status, contact }
           <button type="button" onClick={openSearch} aria-label="Search (Ctrl+K)" className="grid h-11 w-11 place-items-center text-white/85 transition-colors hover:text-white max-[359px]:hidden xl:hidden">
             <SearchGlyph />
           </button>
+          <ThemeToggle className="grid h-11 w-11 place-items-center text-white/85 transition-colors hover:text-white max-[359px]:hidden" />
           <Link href="/advertise" className="btn-arrow btn-light hidden sm:inline-flex">
             <span>Advertise</span>
             <span className="btn-arrow-box">
@@ -430,6 +432,7 @@ export function SiteHeader({ megaMenu, livePlatform, hasShows, status, contact }
                   </m.li>
                 ))}
               </ul>
+              <ThemeToggle labelled className="mt-6 flex h-12 w-full items-center gap-3 rounded-[3px] border border-night-rule bg-night-raised px-4 text-left text-[16px] text-white" />
               {(isLive || status) && (
               <div className="mt-8 space-y-4 border-t border-night-rule pt-6">
                 {isLive && (

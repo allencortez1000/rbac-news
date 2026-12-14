@@ -50,7 +50,7 @@ export function LiveBlog({ slug, initial, interval = 60000, tone = 'light' }: Li
   return (
     <section aria-label="Live updates" className={dark ? 'mt-10 border-t border-night-rule' : 'mt-10 border-t border-rule'}>
       <div className="flex items-center justify-between py-4">
-        <p className={dark ? 'kicker flex items-center gap-2 text-white' : 'kicker flex items-center gap-2 text-rbac-red-deep'}>
+        <p className={dark ? 'kicker flex items-center gap-2 text-white' : 'kicker flex items-center gap-2 text-rbac-red-ink'}>
           <span className="live-dot" style={{ width: 8, height: 8 }} aria-hidden="true" />
           {' Live updates'}
         </p>
@@ -69,7 +69,7 @@ export function LiveBlog({ slug, initial, interval = 60000, tone = 'light' }: Li
                   className={
                     dark
                       ? 'kicker mt-2 inline-block border border-white px-1.5 py-0.5 text-[10px] text-white'
-                      : 'kicker mt-2 inline-block border border-rbac-red px-1.5 py-0.5 text-[10px] text-rbac-red-deep'
+                      : 'kicker mt-2 inline-block border border-rbac-red px-1.5 py-0.5 text-[10px] text-rbac-red-ink'
                   }
                 >
                   Pinned

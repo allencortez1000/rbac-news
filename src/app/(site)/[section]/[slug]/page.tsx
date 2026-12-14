@@ -155,7 +155,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                     <li key={tag.slug}>
                       <Link
                         href={`/topic/${tag.slug}`}
-                        className="mono inline-flex min-h-11 items-center rounded-[2px] border border-field px-3 text-[12px] uppercase tracking-[0.1em] text-ink transition-colors hover:bg-ink hover:text-white"
+                        className="mono inline-flex min-h-11 items-center rounded-[2px] border border-field px-3 text-[12px] uppercase tracking-[0.1em] text-ink transition-colors hover:bg-ink hover:text-on-ink"
                       >
                         {tag.name}
                       </Link>
@@ -186,7 +186,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             <OnAirWidget onAir={onAir} next={next} compact />
             <HouseAd size="mpu" />
             <div className="hidden lg:block">
-              <h2 className="inline-block bg-ink px-3 py-1.5 text-[14px] font-medium text-white">Latest</h2>
+              <h2 className="inline-block bg-ink px-3 py-1.5 text-[14px] font-medium text-on-ink">Latest</h2>
               <ul className="divide-y divide-rule border-t-[3px] border-ink">
                 {latest.map((story) => (
                   <li key={story._id}>

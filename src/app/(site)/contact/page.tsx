@@ -68,7 +68,7 @@ export default async function ContactPage() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`${socialLabel(social.platform)}: ${social.handle}`}
-                    className="flex min-h-11 items-center gap-2 rounded-[3px] bg-ink px-3 text-[15px] text-white transition-colors hover:bg-rbac-red-deep"
+                    className="flex min-h-11 items-center gap-2 rounded-[3px] bg-ink px-3 text-[15px] text-on-ink transition-colors hover:bg-rbac-red-deep hover:text-white"
                   >
                     <SocialIcon platform={social.platform} size={18} />
                     {social.handle}

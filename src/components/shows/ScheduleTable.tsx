@@ -21,7 +21,7 @@ interface ScheduleTableProps {
 export function ScheduleTable({ programs, tone = 'light', at = currentTime(), live = false, className }: ScheduleTableProps) {
   const dark = tone === 'dark'
   const soft = dark ? 'text-night-soft' : 'text-ink-soft'
-  const strong = dark ? 'text-white' : 'text-rbac-red-deep'
+  const strong = dark ? 'text-white' : 'text-rbac-red-ink'
   const { day: today, time } = manilaClock(at)
   const days = DAY_KEYS.map((day) => ({
     day,

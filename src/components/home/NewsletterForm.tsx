@@ -89,7 +89,7 @@ export function NewsletterForm({ source = 'home', tone = 'light', className }: N
         <input id={`${id}-website`} type="text" name="website" tabIndex={-1} autoComplete="off" />
       </div>
       {error && (
-        <p id={`${id}-error`} role="alert" className={cx('mt-2 text-[14px]', dark ? 'text-white' : 'text-rbac-red-deep')}>
+        <p id={`${id}-error`} role="alert" className={cx('mt-2 text-[14px]', dark ? 'text-white' : 'text-rbac-red-ink')}>
           <span className="marker" />
           {error}
         </p>
