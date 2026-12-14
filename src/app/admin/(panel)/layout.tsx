@@ -24,12 +24,14 @@ export default async function PanelLayout({ children }: { children: ReactNode })
             </span>
             <span className="kicker text-night-soft">Admin</span>
           </Link>
-          <AdminNav />
+          {/* On a phone the tabs take the last row, under the logo and the buttons. */}
+          <AdminNav className="max-md:order-last max-md:w-full" />
           <div className="ml-auto flex items-center gap-1">
             <a href="/" target="_blank" rel="noreferrer" className={`${quietButtonClass} text-night-soft hover:text-white`}>
               View site ↗
             </a>
-            <span className="hidden px-2.5 text-[14px] text-night-soft lg:inline">{user.name}</span>
+            {/* Only from 1280 px wide, so that narrower screens keep the header on one row. */}
+            <span className="hidden px-2.5 text-[14px] text-night-soft xl:inline">{user.name}</span>
             <form action={signOut}>
               <button type="submit" className={`${quietButtonClass} border border-night-rule text-white hover:border-white`}>
                 Sign out

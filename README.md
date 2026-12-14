@@ -86,6 +86,11 @@ In it, editors can:
   live** when it ends. Before a YouTube address is saved, YouTube is asked whether the video may
   be shown on other sites, and the video's own title is used when none is given. Facebook comes first when both are set;
   `RBAC_FACEBOOK_LIVE_URL`, when set, comes before the admin's Facebook address (the page says so).
+- **Play a greeting for the season**: Seasonal video → upload the video (MP4 or WebM, up to 50 MB
+  with the database; best kept to a minute and a half) or paste its address on Facebook or
+  YouTube, give it a title if wanted → **Save**. While **Show it on the home page** is ticked, the
+  home page's Live slot plays it, without sound until the visitor turns it on, whenever nothing is
+  live; a live always comes first. **Remove the video** takes it away, with its file.
 - **Show an advertiser's video**: Advertisers → **Add a video**. The video (MP4 or WebM, up to
   50 MB with the database; MP4 plays in every browser), the advertiser's name, and if wanted a title, a line of
   description and a picture shown before it plays; then **Save video**. The upload shows its

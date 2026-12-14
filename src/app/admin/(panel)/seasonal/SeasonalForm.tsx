@@ -21,7 +21,8 @@ const isUpload = (url: string) => url.startsWith('/uploads/')
 /**
  * The seasonal greeting video (the head's review, R7): uploaded, or a Facebook or YouTube
  * address; a title; and a switch. While switched on, the home page's Live slot plays it whenever
- * nothing is live; a live always comes first, and the video never shows a LIVE badge.
+ * nothing is live; a live always comes first, and the video never shows a LIVE badge. It has its
+ * own tab in the admin, Seasonal video (page.tsx), which explains this above the form.
  */
 export function SeasonalForm({ saved: initial, maxBytes, direct }: SeasonalFormProps) {
   const [state, dispatch, saving] = useActionState(saveSeasonal, { error: null, message: null, seasonal: initial })
@@ -96,17 +97,13 @@ export function SeasonalForm({ saved: initial, maxBytes, direct }: SeasonalFormP
     <form onSubmit={onSubmit} aria-labelledby="seasonal-heading" className={cx(panelClass, 'space-y-5')}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 id="seasonal-heading" className="headline text-[26px] leading-none">
-          Seasonal video
+          The video
         </h2>
         <p className="flex items-center gap-2 text-[15px]">
           <span className={cx('inline-block size-2.5 rounded-full', saved?.on ? 'bg-ink' : 'bg-field')} aria-hidden="true" />
           {status}
         </p>
       </div>
-      <p className="text-[15px] leading-snug text-ink-soft">
-        A greeting for the season, up to a minute and a half. While it is switched on, the home page’s Live slot plays it (without sound until the visitor turns it on)
-        whenever nothing is live. A live always comes first, and the video never shows a LIVE badge.
-      </p>
       {problem && (
         <p role="alert" className={errorClass}>
           {problem.error}

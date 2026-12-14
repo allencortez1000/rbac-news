@@ -3,9 +3,9 @@
 // must end without an error: signing in and out; a story published (with a picture), edited, turned
 // with Rotate 90°, hidden and shown again, moved in "5 things today", scheduled and put out early,
 // scheduled and cancelled, kept as a draft and shown, and deleted from the list and from its page;
-// every link of the Stories page; a show saved, changed, featured and deleted; the Facebook live put
-// on and ended; the seasonal video uploaded and turned off; advertisers' videos saved, moved,
-// changed and deleted.
+// every link of the Stories page; every tab of the header; a show saved, changed, featured and
+// deleted; the Facebook live put on and ended; the seasonal video (on its own tab) uploaded and
+// turned off; advertisers' videos saved, moved, changed and deleted.
 //
 // It never touches the real database. It starts the site itself without it (SUPABASE_URL and
 // SUPABASE_SECRET_KEY set empty, which Next.js keeps over .env.local), on a port nothing else uses,
@@ -320,6 +320,24 @@ try {
     return `${links.length} links`
   })
 
+  // ── the header's tabs ──
+  await step('header: each tab opens its page and is the one marked, Seasonal video too', async () => {
+    await page.goto(`${BASE}/admin`)
+    await hydrated(page)
+    const nav = page.locator('nav[aria-label="Admin"]')
+    const tabs = await nav.locator('a').evaluateAll((all) => all.map((a) => ({ href: a.getAttribute('href'), label: a.textContent.trim() })))
+    expect(tabs.some((tab) => tab.href === '/admin/seasonal' && tab.label === 'Seasonal video'), `no Seasonal video tab, only ${tabs.map((tab) => tab.label).join(', ')}`)
+    // From Stories, each of the others in turn, then back to Stories.
+    for (const tab of [...tabs.slice(1), tabs[0]]) {
+      await nav.getByRole('link', { name: tab.label, exact: true }).click()
+      await page.waitForURL(`${BASE}${tab.href}`, { timeout: 15000 })
+      await page.getByRole('heading', { level: 1, name: tab.label, exact: true }).waitFor({ timeout: 15000 })
+      const marked = (await nav.locator('a[aria-current="page"]').allTextContents()).map((text) => text.trim())
+      expect(marked.length === 1 && marked[0] === tab.label, `on ${tab.href} the tab marked is ${marked.join(', ') || 'none'}`)
+    }
+    return tabs.map((tab) => tab.label).join(', ')
+  })
+
   // ── a show ──
   const show = named('show')
   let showId = null
@@ -361,6 +379,7 @@ try {
   await step('live: Put it on the site (Facebook), then End the live', async () => {
     await page.goto(`${BASE}/admin/live`)
     await hydrated(page)
+    expect((await page.locator('#seasonal-file').count()) === 0, 'the Live page still has the seasonal video, which has its own tab')
     const facebook = page.locator('form[aria-labelledby="facebook-heading"]')
     await facebook.locator('#facebook-url').fill('https://www.facebook.com/rbacnews/videos/1234567890123456/')
     await facebook.locator('#facebook-title').fill(named('live'))
@@ -378,7 +397,7 @@ try {
   })
 
   await step('seasonal video: Save, with an uploaded video, turned on; then turned off', async () => {
-    await page.goto(`${BASE}/admin/live`)
+    await page.goto(`${BASE}/admin/seasonal`)
     await hydrated(page)
     const seasonal = page.locator('form', { has: page.locator('#seasonal-file') })
     await page.setInputFiles('#seasonal-file', VIDEO)

@@ -1,11 +1,9 @@
 import type { Metadata } from 'next'
 import { requireAdmin } from '@/lib/admin/session'
-import { readLive, usingSupabase, videoMaxBytes } from '@/lib/admin/data'
-import { SEASONAL_VIDEO_MAX_BYTES } from '@/lib/admin/uploads'
+import { readLive } from '@/lib/admin/data'
 import { getLiveStatus } from '@/lib/content'
 import { noticeClass } from '../../ui'
 import { LiveForm } from './LiveForm'
-import { SeasonalForm } from './SeasonalForm'
 
 export const metadata: Metadata = { title: 'Live' }
 
@@ -52,9 +50,6 @@ export default async function LivePage() {
             </p>
           )}
           <LiveForm platform="youtube" url={store.youtube?.url ?? ''} title={store.youtube?.title ?? ''} />
-        </section>
-        <section>
-          <SeasonalForm saved={store.seasonal} maxBytes={Math.min(videoMaxBytes(), SEASONAL_VIDEO_MAX_BYTES)} direct={usingSupabase()} />
         </section>
       </div>
     </div>
