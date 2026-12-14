@@ -182,7 +182,7 @@ export function LiveBand({ live: initialLive, onAir, next, featured = false, thu
               {detected
                 ? 'Live now from RBAC News. The stream starts muted: use the player’s volume control to hear it.'
                 : seasonal
-                  ? 'A message from all of us at RBAC News, while we are live. The video starts muted: use its volume control to hear it.'
+                  ? 'A message from all of us at RBAC News, while we are live.'
                   : liveNow
                     ? `RBAC News is live on ${PLATFORM[livePlatform]} now. Watch it on the Live page.`
                     : `Nothing is live right now. Our past broadcasts are on ${PLATFORM[replay.platform]}.`}

@@ -90,9 +90,11 @@ In it, editors can:
   YouTube, give it a title if wanted, and if wanted its dates, **Show from** and **Until**
   (Philippine time; empty: at once, and until it is switched off) → **Save**. While **Show it on the
   home page** is ticked and within its dates, the home page plays it in its banner, in place of the
-  picture and without sound until the visitor turns it on; while RBAC is live, the live takes the
-  banner and the greeting moves down to the Live slot. The home page follows the dates within a few
-  minutes. A visitor who goes on to another page while it plays keeps it, small in the bottom-right
+  picture, like an ad: without sound and without the player's buttons, over and over (visitors who
+  asked their browser for less motion or to save data get the buttons, to start it themselves);
+  while RBAC is live, the live takes the banner and the greeting moves down to the Live slot. The
+  home page follows the dates within a few minutes. A visitor who goes on to another page while it
+  plays keeps it, small in the bottom-right
   corner, as with the live's small player: an uploaded video carries on where it was, and the home
   page plays it big again. A live takes the corner: the corner asks every two minutes whether RBAC is
   live (on Facebook, or on YouTube as set in the admin) and plays the live instead, and the greeting

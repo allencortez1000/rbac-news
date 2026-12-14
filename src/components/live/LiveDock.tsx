@@ -636,9 +636,9 @@ function MiniPlayer({ live, onEnded, onClose }: { live: LiveFound; onEnded: () =
 }
 
 /**
- * The seasonal greeting, small: an uploaded video carries on where the home page left it, with the
- * sound on if the visitor had turned it on (and the browser allows it); a video on YouTube or
- * Facebook starts again. Never a LIVE badge.
+ * The seasonal greeting, small, as on the home page: without sound and without the player's
+ * buttons, over and over, like an ad. An uploaded video carries on where the home page left it; a
+ * video on YouTube or Facebook starts again. Never a LIVE badge.
  */
 function GreetingMini({ video, onClose }: { video: SeasonalVideo; onClose: () => void }) {
   const title = video.title || 'A greeting from RBAC News'
@@ -669,14 +669,17 @@ function GreetingMini({ video, onClose }: { video: SeasonalVideo; onClose: () =>
     >
       {(dragging) => (
         <div className={`relative aspect-video w-full bg-black ${dragging ? 'pointer-events-none' : ''}`}>
-          {video.kind === 'file' && <video ref={file} muted loop playsInline controls aria-label={title} className="absolute inset-0 h-full w-full object-contain" />}
+          {video.kind === 'file' && (
+            <video ref={file} muted loop playsInline disablePictureInPicture disableRemotePlayback aria-label={title} className="absolute inset-0 h-full w-full object-contain" />
+          )}
           {id && (
             <iframe
-              src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&playsinline=1&rel=0&loop=1&playlist=${id}`}
+              src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&controls=0&mute=1&playsinline=1&rel=0&loop=1&playlist=${id}`}
               title={`${title} (YouTube video)`}
               allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
               allowFullScreen
-              className="absolute inset-0 h-full w-full border-0"
+              tabIndex={-1}
+              className="pointer-events-none absolute inset-0 h-full w-full border-0"
             />
           )}
           {video.kind === 'facebook' && <FacebookPlayer href={video.url} title={title} live={false} />}

@@ -524,6 +524,9 @@ try {
       await inBanner.waitFor({ state: 'attached', timeout: 10000 })
       expect((await inBand.count()) === 0, 'the Live slot plays the greeting too')
       expect(await band.getByText('Watch replays').count(), 'the Live slot does not offer replays')
+      // Like an ad: no buttons, no sound, over and over.
+      const player = await inBanner.evaluate((video) => ({ controls: video.controls, loop: video.loop, muted: video.muted }))
+      expect(!player.controls && player.loop && player.muted, `the greeting is not played like an ad: ${JSON.stringify(player)}`)
     } finally {
       await close()
     }
@@ -596,6 +599,8 @@ try {
       await home.waitForFunction(() => JSON.parse(sessionStorage.getItem('rbac:seasonal-seen') ?? 'null')?.playing === true, null, { timeout: 10000 })
       await open('/about')
       await inCorner.waitFor({ timeout: 10000 })
+      const small = await inCorner.evaluate((video) => ({ controls: video.controls, loop: video.loop, muted: video.muted }))
+      expect(!small.controls && small.loop && small.muted, `the greeting in the corner is not played like an ad: ${JSON.stringify(small)}`)
       const box = await corner.boundingBox()
       expect(box && box.x + box.width > 1280 - 40 && box.y + box.height > 900 - 40, 'the greeting is not in the bottom-right corner')
       // On to another page: the same player carries on.

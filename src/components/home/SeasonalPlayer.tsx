@@ -8,12 +8,13 @@ import { quietVisitor, seasonalPlayback, writeSeasonalSeen } from './seasonalSee
 
 /**
  * The seasonal greeting video (the head's review, R7), in the home page's banner or Live slot,
- * filling the positioned box it is put in. It loads and starts, without sound, only once the box is
- * on screen, so visitors who never scroll that far do not download it; an uploaded video pauses
- * again when the box leaves the screen, and starts where the visitor left it (seasonalSeen.ts).
- * Playing, it follows the visitor to the next page, small in a corner (LiveDock). Visitors who asked
- * for less motion or to save data press play themselves, as with the banner's live player, and it
- * does not follow them. Never a LIVE badge.
+ * filling the positioned box it is put in. Like an ad, it plays without sound and without the
+ * player's buttons, over and over (asked for on December 14, 2026). It loads and starts only once
+ * the box is on screen, so visitors who never scroll that far do not download it; an uploaded video
+ * pauses again when the box leaves the screen, and starts where the visitor left it
+ * (seasonalSeen.ts). Playing, it follows the visitor to the next page, small in a corner (LiveDock).
+ * Visitors who asked for less motion or to save data get the player's buttons and press play
+ * themselves, as with the banner's live player, and it does not follow them. Never a LIVE badge.
  */
 export function SeasonalPlayer({ video }: { video: SeasonalVideo }) {
   const box = useRef<HTMLDivElement>(null)
@@ -61,7 +62,9 @@ export function SeasonalPlayer({ video }: { video: SeasonalVideo }) {
           muted
           loop
           playsInline
-          controls
+          controls={still}
+          disablePictureInPicture
+          disableRemotePlayback
           preload={still ? 'metadata' : 'none'}
           aria-label={title}
           className="absolute inset-0 h-full w-full object-contain"
@@ -69,11 +72,12 @@ export function SeasonalPlayer({ video }: { video: SeasonalVideo }) {
       )}
       {seen && id && (
         <iframe
-          src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=${still ? 0 : 1}&mute=1&playsinline=1&rel=0&loop=1&playlist=${id}`}
+          src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=${still ? 0 : 1}&controls=${still ? 1 : 0}&mute=1&playsinline=1&rel=0&loop=1&playlist=${id}`}
           title={`${title} (YouTube video)`}
           allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
           allowFullScreen
-          className="absolute inset-0 h-full w-full border-0"
+          tabIndex={still ? undefined : -1}
+          className={`absolute inset-0 h-full w-full border-0 ${still ? '' : 'pointer-events-none'}`}
         />
       )}
       {seen && video.kind === 'facebook' && <FacebookPlayer href={video.url} title={title} live={false} />}
