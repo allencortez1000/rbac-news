@@ -6,10 +6,11 @@
 // every link of the Stories page; every tab of the header; a show saved, changed, featured and
 // deleted; the Facebook live put on and ended; the seasonal video (on its own tab) uploaded, played
 // by the home page in its banner and, during a live, in its Live slot (and back in the banner once
-// the live ends, on the page still open), given dates, and turned off;
-// advertisers' videos saved, moved, changed and deleted. Each save, upload, move and delete must put
-// up the window over the page (BusyDialog), which nothing closes before the work is done, not even
-// for a moment, and which stays up until the page a save opens is on screen.
+// the live ends, on the page still open), carried on small in the corner of the next pages (which a
+// live takes over until it ends) until closed, given dates, and turned off; advertisers' videos
+// saved, moved, changed and deleted. Each save, upload, move and delete must put up the window over
+// the page (BusyDialog), which nothing closes before the work is done, not even for a moment, and
+// which stays up until the page a save opens is on screen.
 //
 // It never touches the real database. It starts the site itself without it (SUPABASE_URL and
 // SUPABASE_SECRET_KEY set empty, which Next.js keeps over .env.local), on a port nothing else uses,
@@ -71,6 +72,44 @@ const VIDEO = {
   name: 'admin-check.mp4',
   mimeType: 'video/mp4',
   buffer: Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from('ftypisom'), Buffer.from([0, 0, 2, 0]), Buffer.from('isomiso2'), Buffer.alloc(8192)]),
+}
+/**
+ * A video that plays, for the seasonal greeting, which follows a visitor only while it plays: three
+ * seconds recorded in the browser's `page` (a WebM, which the site takes as it takes an MP4).
+ */
+async function playableVideo(page) {
+  const base64 = await page.evaluate(async () => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 320
+    canvas.height = 180
+    const context = canvas.getContext('2d')
+    const recorder = new MediaRecorder(canvas.captureStream(25), { mimeType: 'video/webm' })
+    const chunks = []
+    recorder.ondataavailable = (event) => chunks.push(event.data)
+    const stopped = new Promise((resolve) => (recorder.onstop = resolve))
+    recorder.start(250)
+    const began = performance.now()
+    await new Promise((resolve) => {
+      const draw = () => {
+        const seconds = (performance.now() - began) / 1000
+        context.fillStyle = `hsl(${Math.round(seconds * 120) % 360} 60% 40%)`
+        context.fillRect(0, 0, 320, 180)
+        context.fillStyle = '#fff'
+        context.font = '64px sans-serif'
+        context.fillText(seconds.toFixed(1), 90, 115)
+        if (seconds < 3) requestAnimationFrame(draw)
+        else resolve()
+      }
+      requestAnimationFrame(draw)
+    })
+    recorder.stop()
+    await stopped
+    const reader = new FileReader()
+    const read = new Promise((resolve) => (reader.onload = () => resolve(String(reader.result).split(',')[1])))
+    reader.readAsDataURL(new Blob(chunks, { type: 'video/webm' }))
+    return read
+  })
+  return { name: 'admin-check-greeting.webm', mimeType: 'video/webm', buffer: Buffer.from(base64, 'base64') }
 }
 
 // ── the site, without the database ──────────────────────────────────────────
@@ -447,7 +486,7 @@ try {
   await step('seasonal video: Save, with an uploaded video, turned on', async () => {
     await page.goto(`${BASE}/admin/seasonal`)
     await hydrated(page)
-    await page.setInputFiles('#seasonal-file', VIDEO)
+    await page.setInputFiles('#seasonal-file', await playableVideo(page))
     await page.fill('#seasonal-title', greeting)
     await page.check('#seasonal-on')
     // The upload's answer is held while the window over the page is looked at: its progress, and Esc refused.
@@ -531,6 +570,73 @@ try {
       expect((await inBand.count()) === 0, 'the Live slot still plays the greeting')
     } finally {
       await close()
+    }
+  })
+
+  await step('home page: left, the greeting carries on small in the corner of the next pages, gives the corner to a live and comes back after it, and stays away once closed', async () => {
+    const { home, inBanner, close } = await homePage()
+    const corner = home.locator('aside[data-dock="greeting"]')
+    const inCorner = corner.locator(`video[aria-label="${greeting}"]`)
+    const liveCorner = home.locator('aside[data-dock="live"]')
+    const open = async (href) => {
+      await home.locator(`a[href="${href}"]:visible`).first().click()
+      await home.waitForURL((url) => url.pathname === href, { timeout: 15000 })
+    }
+    await page.goto(`${BASE}/admin/live`)
+    await hydrated(page)
+    const facebook = page.locator('form[aria-labelledby="facebook-heading"]')
+    let live = false
+    const endLive = async () => {
+      await facebook.getByRole('button', { name: 'End the live' }).click()
+      await facebook.getByRole('status').filter({ hasText: 'Ended:' }).waitFor({ timeout: 15000 })
+      live = false
+    }
+    try {
+      await inBanner.waitFor({ state: 'attached', timeout: 10000 })
+      await home.waitForFunction(() => JSON.parse(sessionStorage.getItem('rbac:seasonal-seen') ?? 'null')?.playing === true, null, { timeout: 10000 })
+      await open('/about')
+      await inCorner.waitFor({ timeout: 10000 })
+      const box = await corner.boundingBox()
+      expect(box && box.x + box.width > 1280 - 40 && box.y + box.height > 900 - 40, 'the greeting is not in the bottom-right corner')
+      // On to another page: the same player carries on.
+      await inCorner.evaluate((video) => (video.dataset.sameplayer = 'yes'))
+      await open('/contact')
+      expect((await corner.locator('video[data-sameplayer="yes"]').count()) === 1, 'the greeting started again on the next page')
+      // Back home, it plays big again, and the corner is empty.
+      await open('/')
+      await inBanner.waitFor({ state: 'attached', timeout: 10000 })
+      await corner.waitFor({ state: 'detached', timeout: 10000 })
+      await open('/about')
+      await inCorner.waitFor({ timeout: 10000 })
+
+      // RBAC goes live on Facebook: the corner asks again (here when the visitor comes back to the tab) and plays the live instead.
+      await facebook.locator('#facebook-url').fill('https://www.facebook.com/rbacnews/videos/1234567890123456/')
+      await facebook.locator('#facebook-title').fill(named('live'))
+      await facebook.getByRole('button', { name: 'Put it on the site' }).click()
+      await facebook.getByRole('status').filter({ hasText: 'Saved:' }).waitFor({ timeout: 15000 })
+      live = true
+      await home.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+      await liveCorner.locator('iframe[title$="(Facebook Live)"]').waitFor({ state: 'attached', timeout: 15000 })
+      await corner.waitFor({ state: 'detached', timeout: 10000 })
+      // The live ends: the corner hears it as it does from an editor in another tab of the browser, and the greeting comes back.
+      await endLive()
+      await home.evaluate(() => {
+        const channel = new BroadcastChannel('rbac:live-changed')
+        channel.postMessage('changed')
+        channel.close()
+      })
+      await liveCorner.waitFor({ state: 'detached', timeout: 15000 })
+      await inCorner.waitFor({ timeout: 10000 })
+
+      // Closed, it stays away on the next pages.
+      await corner.getByRole('button', { name: 'Close the greeting' }).click()
+      await corner.waitFor({ state: 'detached', timeout: 10000 })
+      await open('/contact')
+      await home.waitForTimeout(1000)
+      expect((await corner.count()) === 0, 'the greeting came back to the corner after it was closed')
+    } finally {
+      await close()
+      if (live) await endLive()
     }
   })
 

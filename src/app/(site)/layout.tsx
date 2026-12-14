@@ -78,7 +78,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
           <SiteFooter site={site} sections={sections} />
         </div>
         <RadioPlayer />
-        <LiveDock />
+        <LiveDock seasonal={live.seasonal} liveSetByHand={live.isLive ? live.platform : null} />
         <LiveGate channelId={live.youtubeChannelId || null} youtubeUrl={live.youtubeUrl} next={upNext} />
         <SearchOverlayLazy />
         <OrganizationJsonLd site={site} />

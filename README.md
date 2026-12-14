@@ -92,7 +92,12 @@ In it, editors can:
   home page** is ticked and within its dates, the home page plays it in its banner, in place of the
   picture and without sound until the visitor turns it on; while RBAC is live, the live takes the
   banner and the greeting moves down to the Live slot. The home page follows the dates within a few
-  minutes. **Remove the video** takes it away, with its file. Every visitor of the home page then
+  minutes. A visitor who goes on to another page while it plays keeps it, small in the bottom-right
+  corner, as with the live's small player: an uploaded video carries on where it was, and the home
+  page plays it big again. A live takes the corner: the corner asks every two minutes whether RBAC is
+  live (on Facebook, or on YouTube as set in the admin) and plays the live instead, and the greeting
+  comes back once it is over. The visitor can drag it, or close it for the rest of the visit.
+  **Remove the video** takes it away, with its file. Every visitor of the home page then
   downloads the video as it plays, so keep the file small, or use a YouTube address, which streams
   at the size the visitor's connection takes.
 - **Show an advertiser's video**: Advertisers → **Add a video**. The video (MP4 or WebM, up to
@@ -141,7 +146,9 @@ is refused), publishes, edits, turns, hides, schedules, drafts and deletes stori
 "5 things today" picks, saves and deletes a show, puts the Facebook live on and ends it, uploads
 the seasonal video and advertisers' videos, and signs out, each ending without an error. On the
 home page it sees the seasonal video play in the banner, move down to the Live slot while the
-Facebook live is on and come back once it ends, and wait for its start. It starts
+Facebook live is on and come back once it ends, and wait for its start; and on the next pages,
+carry on small in the corner, give the corner to the Facebook live and come back after it, and
+stay away once closed. It starts
 the built site itself without the database (`SUPABASE_URL` and `SUPABASE_SECRET_KEY` empty), so
 nothing real is changed, and stops before anything else if a save lands anywhere but its own folder.
 

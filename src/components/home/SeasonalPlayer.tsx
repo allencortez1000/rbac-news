@@ -4,13 +4,16 @@ import { useEffect, useRef, useState } from 'react'
 import { youtubeId } from '@/components/article/youtube'
 import { FacebookPlayer } from '@/components/live/FacebookLive'
 import type { SeasonalVideo } from '@/lib/content/types'
+import { quietVisitor, seasonalPlayback, writeSeasonalSeen } from './seasonalSeen'
 
 /**
  * The seasonal greeting video (the head's review, R7), in the home page's banner or Live slot,
  * filling the positioned box it is put in. It loads and starts, without sound, only once the box is
  * on screen, so visitors who never scroll that far do not download it; an uploaded video pauses
- * again when the box leaves the screen. Visitors who asked for less motion or to save data press
- * play themselves, as with the banner's live player. Never a LIVE badge.
+ * again when the box leaves the screen, and starts where the visitor left it (seasonalSeen.ts).
+ * Playing, it follows the visitor to the next page, small in a corner (LiveDock). Visitors who asked
+ * for less motion or to save data press play themselves, as with the banner's live player, and it
+ * does not follow them. Never a LIVE badge.
  */
 export function SeasonalPlayer({ video }: { video: SeasonalVideo }) {
   const box = useRef<HTMLDivElement>(null)
@@ -22,25 +25,32 @@ export function SeasonalPlayer({ video }: { video: SeasonalVideo }) {
   useEffect(() => {
     const element = box.current
     if (!element) return
-    const quiet =
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-      Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData)
+    const quiet = quietVisitor()
     setStill(quiet)
+    const file = player.current
+    const playback = file && !quiet ? seasonalPlayback(file, video.url) : null
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) setSeen(true)
-        const file = player.current
         if (!file) return
-        if (!entry.isIntersecting) return file.pause()
+        if (!entry.isIntersecting) return playback ? playback.pause() : file.pause()
+        if (playback) return playback.start()
         // Given its address here, not in the markup, so nothing loads before the box is on screen.
         if (file.getAttribute('src') !== video.url) file.src = video.url
-        if (!quiet) file.play().catch(() => undefined)
       },
       { threshold: 0.5 },
     )
     observer.observe(element)
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      playback?.stop()
+    }
   }, [video.url])
+
+  // A video on YouTube or Facebook follows the visitor once it has started here (from its beginning, in the corner).
+  useEffect(() => {
+    if (seen && !still && video.kind !== 'file') writeSeasonalSeen({ url: video.url, time: 0, sound: false, playing: true })
+  }, [seen, still, video.kind, video.url])
 
   const id = video.kind === 'youtube' ? youtubeId(video.url) : null
   return (
