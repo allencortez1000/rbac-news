@@ -9,14 +9,15 @@ import { useDockOpen } from '@/components/live/liveStore'
 import { cx } from '@/lib/cx'
 import type { SeasonalVideo } from '@/lib/content/types'
 import { SeasonalPlayer } from './SeasonalPlayer'
-import { placeSeasonal, type SeasonalSpot } from './seasonalSpot'
+import { useSeasonalNow } from './seasonalClock'
+import { placeSeasonal, useHeardSeasonal, type SeasonalSpot } from './seasonalSpot'
 import type { TickerStories } from './todayPicks'
 import { Ticker } from './Ticker'
 
 interface LiveHeroProps {
   channelId: string | null
   ticker: TickerStories | null
-  /** The seasonal greeting video, while switched on in the admin and within its dates. */
+  /** The seasonal greeting video, while switched on in the admin and not over, as the server read it. */
   seasonal?: SeasonalVideo | null
   /** The server read a live the newsroom set in the admin. */
   liveSetByHand?: boolean
@@ -30,7 +31,9 @@ interface LiveHeroProps {
  * "Watch Live!": nothing on the page says live unless RBAC is (the head's review, R8).
  *
  * While the admin has a seasonal greeting on, it plays here in the banner's place when nothing is
- * live; while something is, it moves down to the Live band's slot (seasonalSpot.ts).
+ * live; while something is, it moves down to the Live band's slot (seasonalSpot.ts). It comes and
+ * goes at its dates by the visitor's clock (seasonalClock.ts), and a page left open follows what the
+ * admin does with it, as the band's checks of the site hear it.
  */
 export function LiveHero({ channelId, ticker, seasonal = null, liveSetByHand = false }: LiveHeroProps) {
   // While the mini player is open the banner does not start a second player; it says the channel is live.
@@ -46,10 +49,13 @@ export function LiveHero({ channelId, ticker, seasonal = null, liveSetByHand = f
   const [found, setFound] = useState(false)
   if (onAir && !found) setFound(true)
   const busy = Boolean(onAir) || dockOpen || (liveSetByHand && !found)
-  const spot: SeasonalSpot | null = seasonal ? (busy ? 'band' : 'banner') : null
+  // The greeting as the server read it, then as the band's checks hear it; within its dates now.
+  const heard = useHeardSeasonal()
+  const current = useSeasonalNow(heard === undefined ? seasonal : heard)
+  const spot: SeasonalSpot | null = current ? (busy ? 'band' : 'banner') : null
   useEffect(() => placeSeasonal(spot), [spot])
   useEffect(() => () => placeSeasonal(null), [])
-  const greeting = spot === 'banner' ? seasonal : null
+  const greeting = spot === 'banner' ? current : null
   const greetingTitle = greeting?.title || 'A greeting from RBAC News'
 
   const tickerBar = ticker && ticker.items.length > 0 ? <Ticker ticker={ticker} /> : null

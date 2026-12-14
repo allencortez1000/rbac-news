@@ -141,8 +141,9 @@ export interface LiveStatus {
   nextProgram: ProgramSummary | null
   lastStreamUrl: string | null
   /**
-   * The seasonal greeting video, while switched on in the admin and within its dates: the home
-   * page's banner plays it while nothing is live, and its Live slot while RBAC is live.
+   * The seasonal greeting video, while switched on in the admin and not over: playing now, or
+   * waiting for its start. The home page's banner plays it while nothing is live, and its Live
+   * slot while RBAC is live, from its start until its end (seasonalClock.ts).
    */
   seasonal: SeasonalVideo | null
 }
@@ -153,6 +154,16 @@ export interface SeasonalVideo {
   kind: 'file' | 'youtube' | 'facebook'
   url: string
   title: string
+  /** From when the site shows it (an ISO instant); null: from when it was switched on. */
+  startsAt: string | null
+  /** Until when (an ISO instant); null: until it is switched off or removed. */
+  endsAt: string | null
+  /**
+   * Whether it was within those dates when the site read them. A page is drawn with it, or
+   * without, as read; from then on the visitor's clock decides (seasonalClock.ts), so that it comes
+   * and goes at the minute set, on a page open since before as on one the host kept from before.
+   */
+  showing: boolean
 }
 
 export interface OnAirSlot {

@@ -1,6 +1,7 @@
 'use client'
 
 import { useSyncExternalStore } from 'react'
+import type { SeasonalVideo } from '@/lib/content/types'
 
 /**
  * Where the home page plays the seasonal greeting (the head's review, R7): in the banner while
@@ -8,10 +9,16 @@ import { useSyncExternalStore } from 'react'
  * banner. The banner decides, as it is where the live plays and it also finds the lives nobody set
  * in the admin; the band follows. Until the banner has said (on the server, or on a page without
  * one), the band goes by the live the server read.
+ *
+ * Which greeting, the other way: the band asks the site every ten seconds, and the banner goes by
+ * what it heard last, so that a home page left open follows what the admin switches off, removes or
+ * changes, not only the greeting the page was drawn with.
  */
 export type SeasonalSpot = 'banner' | 'band'
 
 let spot: SeasonalSpot | null = null
+// What the band heard: undefined until it has, and once it is gone (the page then goes by what the server read).
+let heard: { video: SeasonalVideo | null } | undefined
 const listeners = new Set<() => void>()
 
 function subscribe(listener: () => void) {
@@ -35,4 +42,21 @@ export function useSeasonalSpot(): SeasonalSpot | null {
     () => spot,
     () => null,
   )
+}
+
+/** The band says which greeting the site answered (null: none); undefined once it no longer asks. */
+export function hearSeasonal(video: SeasonalVideo | null | undefined) {
+  const next = video === undefined ? undefined : { video }
+  if (JSON.stringify(next) === JSON.stringify(heard)) return
+  heard = next
+  listeners.forEach((listener) => listener())
+}
+
+/** The greeting as the band heard it last (null: none); undefined until it has heard, and on the server. */
+export function useHeardSeasonal(): SeasonalVideo | null | undefined {
+  return useSyncExternalStore(
+    subscribe,
+    () => heard,
+    () => undefined,
+  )?.video
 }

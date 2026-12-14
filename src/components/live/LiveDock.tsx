@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { youtubeId } from '@/components/article/youtube'
+import { useSeasonalNow } from '@/components/home/seasonalClock'
 import { quietVisitor, readSeasonalSeen, seasonalPlayback } from '@/components/home/seasonalSeen'
 import { trackEvent } from '@/lib/analytics'
 import type { SeasonalVideo } from '@/lib/content/types'
@@ -45,7 +46,7 @@ function readSeen(): LiveFound | null {
 interface SiteAnswer {
   /** A live the corner can play: on Facebook, or on YouTube set in the admin. */
   live: LiveFound | null
-  /** The greeting on now, if any. */
+  /** The greeting switched on and not over, if any. */
   seasonal: SeasonalVideo | null
 }
 
@@ -114,7 +115,7 @@ function useSiteWatch(on: boolean, heard: (answer: SiteAnswer) => void) {
 }
 
 interface LiveDockProps {
-  /** The seasonal greeting, while switched on in the admin and within its dates, as the server read it. */
+  /** The seasonal greeting, while switched on in the admin and not over, as the server read it. */
   seasonal?: SeasonalVideo | null
   /** The live the newsroom set in the admin, as the server read it. */
   liveSetByHand?: 'facebook' | 'youtube' | null
@@ -132,7 +133,7 @@ interface LiveDockProps {
  * it was, on the other pages; the home page plays it full size again. A live takes its place: the
  * corner asks every two minutes whether RBAC has gone live on Facebook or on a YouTube live set in
  * the admin, and plays the live instead; the greeting comes back when the live is over. Closed, it
- * stays away for the rest of the visit.
+ * stays away for the rest of the visit. It leaves at its end, by the visitor's clock (seasonalClock.ts).
  */
 export function LiveDock({ seasonal = null, liveSetByHand = null }: LiveDockProps) {
   const pathname = usePathname()
@@ -144,10 +145,12 @@ export function LiveDock({ seasonal = null, liveSetByHand = null }: LiveDockProp
   const lastPath = useRef<string | null>(null)
   // A live a player on this page has found and not yet seen end: while there is one, the greeting stays out of the corner.
   const [liveAnnounced, setLiveAnnounced] = useState(false)
-  // The greeting on now (as the server read it, then as the corner's checks hear), whether it follows the visitor, and the one they closed.
+  // The greeting switched on (as the server read it, then as the corner's checks hear), whether it follows the visitor, and the one they closed.
   const [greeting, setGreeting] = useState<SeasonalVideo | null>(seasonal)
   const [greetingFollows, setGreetingFollows] = useState(false)
   const [greetingClosed, setGreetingClosed] = useState<string | null>(null)
+  // That greeting while within its dates, by the visitor's clock.
+  const greetingNow = useSeasonalNow(greeting)
   // Whether the corner's checks have answered; and the live they heard, if any, so that they can say when it ends.
   const [answered, setAnswered] = useState(false)
   const liveHeard = useRef<string | null>(null)
@@ -186,13 +189,13 @@ export function LiveDock({ seasonal = null, liveSetByHand = null }: LiveDockProp
     lastPath.current = pathname
     // The home page plays the greeting full size. Playing there, it follows the visitor who leaves.
     if (pathname === HOME) setGreetingFollows(false)
-    else if (firstPage || previous === HOME) setGreetingFollows(Boolean(greeting && !quietVisitor() && readSeasonalSeen(greeting.url)?.playing))
+    else if (firstPage || previous === HOME) setGreetingFollows(Boolean(greetingNow && !quietVisitor() && readSeasonalSeen(greetingNow.url)?.playing))
     // A visit that starts on the home or Live page watches the stream there, full size.
     if (firstPage && (pathname === HOME || pathname === LIVE_PAGE)) return
     const seen = readSeen()
     setFollowing(Boolean(seen))
     if (seen) setLive((current) => (current?.videoId === seen.videoId ? current : seen))
-  }, [pathname, greeting])
+  }, [pathname, greetingNow])
 
   const open = Boolean(live && following && pathname !== LIVE_PAGE && closed !== live.videoId)
   useEffect(() => {
@@ -202,7 +205,7 @@ export function LiveDock({ seasonal = null, liveSetByHand = null }: LiveDockProp
 
   // The greeting, wanted in the corner; it plays there while nothing is live (a live the server
   // read holds it until the corner's first check has answered).
-  const greetingWanted = Boolean(greeting && greetingFollows && pathname !== HOME && greetingClosed !== greeting.url)
+  const greetingWanted = Boolean(greetingNow && greetingFollows && pathname !== HOME && greetingClosed !== greetingNow.url)
   useSiteWatch(greetingWanted && !open, (answer) => {
     setAnswered(true)
     setGreeting(answer.seasonal)
@@ -245,15 +248,15 @@ export function LiveDock({ seasonal = null, liveSetByHand = null }: LiveDockProp
       />
     )
   }
-  if (greetingOpen && greeting) {
+  if (greetingOpen && greetingNow) {
     return (
       <GreetingMini
-        key={greeting.url}
-        video={greeting}
+        key={greetingNow.url}
+        video={greetingNow}
         onClose={() => {
-          setGreetingClosed(greeting.url)
+          setGreetingClosed(greetingNow.url)
           try {
-            sessionStorage.setItem(GREETING_CLOSED_KEY, greeting.url)
+            sessionStorage.setItem(GREETING_CLOSED_KEY, greetingNow.url)
           } catch {
             // Storage unavailable.
           }

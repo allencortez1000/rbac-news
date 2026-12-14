@@ -240,7 +240,7 @@ export function SeasonalForm({ saved: initial, maxBytes, direct, renderedAt }: S
             <p className={hintClass}>Empty: until you switch it off or remove it.</p>
           </div>
         </div>
-        <p className={hintClass}>Philippine time. The home page follows these times within a few minutes.</p>
+        <p className={hintClass}>Philippine time. The site starts and stops it at these times, to the minute, also on pages already open.</p>
       </div>
       <label className="flex cursor-pointer items-start gap-3">
         <input type="checkbox" id="seasonal-on" checked={on} onChange={(event) => setOn(event.target.checked)} className="mt-1 size-4 shrink-0 accent-[var(--color-rbac-red)]" />

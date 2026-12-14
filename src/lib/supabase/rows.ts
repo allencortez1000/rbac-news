@@ -1,7 +1,8 @@
 /**
  * The rows of the Supabase tables (supabase/migrations) and the site's own shapes
- * (src/lib/content/types.ts), one into the other. Used by the site, the admin and the import
- * script (scripts/supabase-import.mjs).
+ * (src/lib/content/types.ts), one into the other. Used by the site, the admin, the import
+ * script (scripts/supabase-import.mjs) and, for the seasonal video's dates, the browser
+ * (seasonalClock.ts).
  *
  * Type imports only, so the tests and the import script can load this file as it is
  * (tests/supabase.test.mjs).
@@ -320,15 +321,22 @@ export function rowToAdminSeasonal(row: LiveRow | null): AdminSeasonal | null {
   }
 }
 
-/** Whether `now` is within the seasonal video's dates: from its start, if it has one, until its end, if it has one. */
+/**
+ * Whether `now` is within the seasonal video's dates: from its start, if it has one, until its end,
+ * if it has one. The browser goes by the same rule, by the visitor's clock (seasonalClock.ts).
+ */
 export function seasonalWithin(dates: Pick<AdminSeasonal, 'startsAt' | 'endsAt'>, now: Date): boolean {
   const time = now.getTime()
   return !(dates.startsAt && Date.parse(dates.startsAt) > time) && !(dates.endsAt && Date.parse(dates.endsAt) <= time)
 }
 
-/** The seasonal video the site shows: only while it is switched on and within its dates. */
+/**
+ * The seasonal video the site is given: while it is switched on and not over, playing now or
+ * waiting for its start, with its dates, so that the pages start and stop it on time themselves.
+ */
 export function seasonalVideo(saved: AdminSeasonal | null, now: Date = new Date()): SeasonalVideo | null {
-  return saved?.on && saved.url && seasonalWithin(saved, now) ? { kind: seasonalKind(saved.url), url: saved.url, title: saved.title } : null
+  if (!saved?.on || !saved.url || (saved.endsAt && Date.parse(saved.endsAt) <= now.getTime())) return null
+  return { kind: seasonalKind(saved.url), url: saved.url, title: saved.title, startsAt: saved.startsAt, endsAt: saved.endsAt, showing: seasonalWithin(saved, now) }
 }
 
 /**

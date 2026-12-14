@@ -7,7 +7,9 @@
 // deleted; the Facebook live put on and ended; the seasonal video (on its own tab) uploaded, played
 // by the home page in its banner and, during a live, in its Live slot (and back in the banner once
 // the live ends, on the page still open), carried on small in the corner of the next pages (which a
-// live takes over until it ends) until closed, given dates, and turned off; advertisers' videos
+// live takes over until it ends) until closed, given dates, which it keeps by the visitor's clock
+// (coming and going on a page left open, and gone from a page kept from before its end), and turned
+// off, which a page left open follows; advertisers' videos
 // saved, moved, changed and deleted. Each save, upload, move and delete must put up the window over
 // the page (BusyDialog), which nothing closes before the work is done, not even for a moment, and
 // which stays up until the page a save opens is on screen. What was done, or what could not be and
@@ -513,14 +515,19 @@ try {
     await seasonalForm.getByRole('button', { name: 'Save', exact: true }).click()
     await notice(page, message, { timeout: 30000 })
   }
-  /** The home page as a new visitor opens it, in a browser of its own, without loading Facebook's and YouTube's players. */
-  const homePage = async () => {
+  /**
+   * The home page as a new visitor opens it, in a browser of its own, without loading Facebook's and
+   * YouTube's players. With `clock`, its clock can be moved on (home.clock.fastForward): it runs from
+   * now (true), or from the time given.
+   */
+  const homePage = async ({ clock } = {}) => {
     const visitor = await browser.newContext({ viewport: { width: 1280, height: 900 } })
     await visitor.route((url) => url.origin !== BASE, (route) => route.abort())
     const home = await visitor.newPage()
     home.on('pageerror', (error) => pageErrors.push(`home page: ${error.message}`))
     // The players' own files are not loaded here on purpose.
     home.on('console', (message) => message.type() === 'error' && !/Failed to load resource|net::ERR_/.test(message.text()) && pageErrors.push(`home page: ${message.text()}`))
+    if (clock) await home.clock.install(clock === true ? {} : { time: clock })
     await home.goto(`${BASE}/`)
     await hydrated(home)
     await home.waitForTimeout(300)
@@ -724,6 +731,77 @@ try {
       await close()
     }
     return status.trim()
+  })
+
+  /** A time in Manila as the admin's date boxes take it (2026-12-14T16:25). */
+  const manilaBox = (ms) => new Date(ms + 8 * 3_600_000).toISOString().slice(0, 16)
+  /** A whole minute two to three minutes ahead (the boxes take minutes): the pages' clocks are moved on to it, nobody waits. */
+  const minuteAhead = () => Math.ceil((Date.now() + 120_000) / 60_000) * 60_000
+  /** Moves a page's clock on to a second after `at`. */
+  const moveOnTo = async (home, at) => home.clock.fastForward(at - (await home.evaluate(() => Date.now())) + 1000)
+  const bannerPicture = (home) => home.locator('img[alt^="RBAC News Online"]')
+
+  await step('home page: the greeting goes at its end, by the visitor’s clock, from the banner and the corner of pages left open, and from a page kept from before', async () => {
+    const ends = minuteAhead()
+    await page.fill('#seasonal-starts', '')
+    await page.fill('#seasonal-ends', manilaBox(ends))
+    await saveSeasonal('The home page plays it until ')
+    // Left open on the home page: it goes at its end, without a reload (it used to stay until the page was opened again).
+    const left = await homePage({ clock: true })
+    try {
+      await left.inBanner.waitFor({ state: 'attached', timeout: 10000 })
+      await moveOnTo(left.home, ends)
+      await left.inBanner.waitFor({ state: 'detached', timeout: 5000 })
+      await bannerPicture(left.home).waitFor({ state: 'attached', timeout: 5000 })
+    } finally {
+      await left.close()
+    }
+    // Carried on in the corner of the next page: it goes from there too.
+    const away = await homePage({ clock: true })
+    try {
+      const corner = away.home.locator('aside[data-dock="greeting"]')
+      await away.inBanner.waitFor({ state: 'attached', timeout: 10000 })
+      await away.home.waitForFunction(() => JSON.parse(sessionStorage.getItem('rbac:seasonal-seen') ?? 'null')?.playing === true, null, { timeout: 10000 })
+      await away.home.locator('a[href="/about"]:visible').first().click()
+      await away.home.waitForURL((url) => url.pathname === '/about', { timeout: 15000 })
+      await corner.locator(`video[aria-label="${greeting}"]`).waitFor({ timeout: 10000 })
+      await moveOnTo(away.home, ends)
+      await corner.waitFor({ state: 'detached', timeout: 5000 })
+    } finally {
+      await away.close()
+    }
+    // A page drawn before its end and opened after it, as the host keeps the home page for up to five
+    // minutes: it comes without the greeting. (The site itself still has it on, for a minute or two.)
+    expect(Date.now() < ends - 5000, 'the check was too slow: the end came before the page kept from before was opened')
+    const kept = await homePage({ clock: ends + 1000 })
+    try {
+      await bannerPicture(kept.home).waitFor({ state: 'attached', timeout: 10000 })
+      expect((await kept.inBanner.count()) === 0, 'a page drawn before the end plays the greeting after it')
+    } finally {
+      await kept.close()
+    }
+  })
+
+  await step('home page: the greeting comes at its start, by the visitor’s clock, on a page left open, which drops it within seconds of its being switched off', async () => {
+    const starts = minuteAhead()
+    await page.fill('#seasonal-starts', manilaBox(starts))
+    await page.fill('#seasonal-ends', '')
+    await saveSeasonal('The home page plays it from ')
+    const { home, inBanner, close } = await homePage({ clock: true })
+    try {
+      await bannerPicture(home).waitFor({ state: 'attached', timeout: 10000 })
+      expect((await inBanner.count()) === 0, 'the greeting plays before its start')
+      await moveOnTo(home, starts)
+      await inBanner.waitFor({ state: 'attached', timeout: 5000 })
+      // Switched off in the admin: the open page hears it at its next check of the site, every ten seconds.
+      await page.uncheck('#seasonal-on')
+      await saveSeasonal('Saved, switched off')
+      await home.clock.fastForward(11_000)
+      await inBanner.waitFor({ state: 'detached', timeout: 10000 })
+      await bannerPicture(home).waitFor({ state: 'attached', timeout: 5000 })
+    } finally {
+      await close()
+    }
   })
 
   await step('seasonal video: switched off, which a reload keeps', async () => {

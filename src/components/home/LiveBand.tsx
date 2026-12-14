@@ -15,7 +15,8 @@ import { useYouTubeLive } from '@/components/live/LiveStage'
 import { cx } from '@/lib/cx'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 import { SeasonalPlayer } from './SeasonalPlayer'
-import { useSeasonalSpot } from './seasonalSpot'
+import { useSeasonalNow } from './seasonalClock'
+import { hearSeasonal, useSeasonalSpot } from './seasonalSpot'
 
 /** The show in the Up next card: the next on the schedule, or the one the admin features (with its next time on air, if it has one). */
 export interface UpNext {
@@ -89,12 +90,17 @@ export function LiveBand({ live: initialLive, onAir, next, featured = false, thu
         if (res.ok) {
           const status = (await res.json()) as Partial<LiveStatus>
           setLive((current) => ({ ...current, ...status }))
+          // The banner follows the greeting by these checks too (seasonalSpot.ts).
+          if (status.seasonal !== undefined) hearSeasonal(status.seasonal)
         }
       } catch {
         // Offline or a failed poll: keep showing the last known state.
       }
     }, 10000)
-    return () => window.clearInterval(id)
+    return () => {
+      window.clearInterval(id)
+      hearSeasonal(undefined)
+    }
   }, [poll])
 
   const program = onAir?.program ?? next?.program ?? null
@@ -107,7 +113,9 @@ export function LiveBand({ live: initialLive, onAir, next, featured = false, thu
   // The greeting plays here while RBAC is live, the banner then showing the live; the rest of the time
   // the banner plays it. Until the banner has said where (and on a page without it), the live the server read decides.
   const placed = useSeasonalSpot()
-  const seasonal = (placed ?? (liveNow ? 'band' : 'banner')) === 'band' ? (live.seasonal ?? null) : null
+  // Within its dates by the visitor's clock (seasonalClock.ts).
+  const seasonalNow = useSeasonalNow(live.seasonal ?? null)
+  const seasonal = (placed ?? (liveNow ? 'band' : 'banner')) === 'band' ? seasonalNow : null
   const seasonalTitle = seasonal?.title || 'A greeting from RBAC News'
   const slotPicture = thumbnail ? (
     <Image src={thumbnail} alt="" fill sizes="(min-width: 1280px) 800px, 100vw" className="object-cover opacity-80" />
