@@ -3,11 +3,17 @@
 import { startTransition, useActionState, type FormEvent } from 'react'
 import { deleteAd } from '../../actions'
 import { errorClass } from '../../ui'
+import { landingAction, useBusyWindow } from '../busyWindow'
+
+/** Deleted, the list opens, with the window over the page up until it is on screen. */
+const deleteAndOpen = landingAction(deleteAd)
 
 export function DeleteAd({ id, name }: { id: string; name: string }) {
-  const [state, dispatch, pending] = useActionState(deleteAd, null)
+  const [state, dispatch, busy] = useActionState(deleteAndOpen, null)
+  useBusyWindow(busy ? { title: 'Deleting the video…', detail: `“${name}”` } : null)
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (busy) return
     if (!window.confirm(`Delete the video of “${name}”? It comes off the Advertise page and the file is removed.`)) return
     const form = new FormData(event.currentTarget)
     startTransition(() => dispatch(form))
@@ -26,10 +32,10 @@ export function DeleteAd({ id, name }: { id: string; name: string }) {
       )}
       <button
         type="submit"
-        disabled={pending}
+        disabled={busy}
         className="mt-4 h-11 rounded-[2px] border border-rbac-red px-4 text-[15px] text-rbac-red-deep transition-colors hover:bg-rbac-red hover:text-white disabled:opacity-60"
       >
-        {pending ? 'Deleting…' : 'Delete this video'}
+        {busy ? 'Deleting…' : 'Delete this video'}
       </button>
     </form>
   )

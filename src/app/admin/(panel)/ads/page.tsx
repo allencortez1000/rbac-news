@@ -6,6 +6,7 @@ import { listAds } from '@/lib/admin/data'
 import { cx } from '@/lib/cx'
 import { moveAd } from '../../actions'
 import { errorClass, noticeClass } from '../../ui'
+import { ActionButton, ActionForm } from '../ActionForm'
 
 export const metadata: Metadata = { title: 'Advertisers' }
 
@@ -13,21 +14,19 @@ interface AdsPageProps {
   searchParams: Promise<{ saved?: string; deleted?: string; problem?: string }>
 }
 
-function MoveButton({ id, direction, disabled }: { id: string; direction: 'up' | 'down'; disabled: boolean }) {
+/** ↑ or ↓: with the window over the page while the video moves, until the list is back. */
+function MoveButton({ id, title, direction, disabled }: { id: string; title: string; direction: 'up' | 'down'; disabled: boolean }) {
   return (
-    <form action={moveAd}>
-      <input type="hidden" name="id" value={id} />
-      <input type="hidden" name="direction" value={direction} />
-      <button
-        type="submit"
+    <ActionForm action={moveAd} fields={{ id, direction }} busy={{ title: `Moving the video ${direction}…`, detail: `“${title}”` }}>
+      <ActionButton
         disabled={disabled}
-        aria-label={direction === 'up' ? 'Move up: earlier on the page' : 'Move down: later on the page'}
+        label={direction === 'up' ? 'Move up: earlier on the page' : 'Move down: later on the page'}
         title={direction === 'up' ? 'Move up' : 'Move down'}
         className="grid size-10 place-items-center rounded-[2px] border border-rule text-[16px] transition-colors hover:border-ink disabled:opacity-30 disabled:hover:border-rule"
       >
         {direction === 'up' ? '↑' : '↓'}
-      </button>
-    </form>
+      </ActionButton>
+    </ActionForm>
   )
 }
 
@@ -108,8 +107,8 @@ export default async function AdsPage({ searchParams }: AdsPageProps) {
                     Edit
                   </Link>
                   <span className="ml-auto" />
-                  <MoveButton id={ad.id} direction="up" disabled={index === 0} />
-                  <MoveButton id={ad.id} direction="down" disabled={index === ads.length - 1} />
+                  <MoveButton id={ad.id} title={ad.title} direction="up" disabled={index === 0} />
+                  <MoveButton id={ad.id} title={ad.title} direction="down" disabled={index === ads.length - 1} />
                 </div>
               </div>
             </li>

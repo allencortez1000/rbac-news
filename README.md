@@ -76,8 +76,7 @@ In it, editors can:
   **Hidden**; press **Story** or **Date** to order the table by it. The tiles above it show what
   the home page has (The Big Story, 5 things today, Breaking, Documentary) and list those stories
   when pressed. Each row has **Edit**, a button to see the story on the site, **Hide** or
-  **Show**, and **Delete**, which asks first. While one of them (or **Undo**) is at work, a
-  window over the page says so; it cannot be closed, and it goes by itself once the list is back.
+  **Show**, and **Delete**, which asks first.
 - **Put a live on the site**: Live → under **Facebook** or **YouTube**, paste the live video's
   address (Facebook: from the browser bar while the video is open, `…/videos/1234…/`; YouTube:
   `youtube.com/watch?v=…`, `youtube.com/live/…` or `youtu.be/…`) → **Put it on the site**.
@@ -103,6 +102,13 @@ In it, editors can:
   do.", in the order of the list (↑ and ↓ move them); that part of the page is hidden while there
   is none. Untick **Show on the Advertise page** to keep a video but hide it. Deleting a video also
   deletes its files.
+
+While anything is saved, uploaded, moved or deleted, a window in the middle of the page says what
+is being done, with an upload's progress in percent. It cannot be closed until the work is done:
+Esc and a click beside it do nothing, the page under it cannot be used, Back is held where the
+browser lets a page hold it (Chrome, Edge), and closing or reloading the tab asks first. It goes by
+itself once the change is made, and where a save opens another page (the list, after a story, a
+show or a video is saved or deleted), once that page is on screen.
 
 Where it saves: in the database (Supabase, below) when it is set up; otherwise (the site shows the
 changes at once):

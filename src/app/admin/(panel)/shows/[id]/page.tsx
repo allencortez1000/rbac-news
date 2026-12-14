@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
 import { listPrograms, readFeaturedProgram } from '@/lib/admin/data'
 import { requireAdmin } from '@/lib/admin/session'
 import { showFormValues } from '@/lib/admin/shows'
 import { formatDateTime } from '@/lib/dates'
+import { Gone } from '../../Gone'
 import { DeleteShow } from '../DeleteShow'
 import { ShowForm } from '../ShowForm'
 
@@ -15,7 +15,7 @@ export default async function EditShowPage({ params }: { params: Promise<{ id: s
   const { id } = await params
   const [programs, featured] = await Promise.all([listPrograms(), readFeaturedProgram()])
   const entry = programs.find((p) => p.program._id === decodeURIComponent(id))
-  if (!entry) notFound()
+  if (!entry) return <Gone what="show" list="/admin/shows" listName="Shows" />
   const { program } = entry
   const featuredElsewhere = featured && featured !== program.slug ? (programs.find((p) => p.program.slug === featured)?.program.title ?? null) : null
   return (

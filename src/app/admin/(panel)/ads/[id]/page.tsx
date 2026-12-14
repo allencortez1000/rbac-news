@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
 import { requireAdmin } from '@/lib/admin/session'
 import { listAds, usingSupabase, videoMaxBytes } from '@/lib/admin/data'
 import { formatDateTime } from '@/lib/dates'
+import { Gone } from '../../Gone'
 import { AdForm } from '../AdForm'
 import { DeleteAd } from '../DeleteAd'
 
@@ -13,7 +13,7 @@ export default async function EditAdPage({ params }: { params: Promise<{ id: str
   await requireAdmin()
   const { id } = await params
   const ad = (await listAds()).find((a) => a.id === id)
-  if (!ad) notFound()
+  if (!ad) return <Gone what="video" list="/admin/ads" listName="Advertisers" />
   return (
     <>
       <Link href="/admin/ads" className="kicker text-ink-soft hover:text-ink">

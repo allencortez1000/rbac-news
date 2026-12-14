@@ -7,7 +7,9 @@
 // deleted; the Facebook live put on and ended; the seasonal video (on its own tab) uploaded, played
 // by the home page in its banner and, during a live, in its Live slot (and back in the banner once
 // the live ends, on the page still open), given dates, and turned off;
-// advertisers' videos saved, moved, changed and deleted.
+// advertisers' videos saved, moved, changed and deleted. Each save, upload, move and delete must put
+// up the window over the page (BusyDialog), which nothing closes before the work is done, and which
+// stays up until the page a save opens is on screen.
 //
 // It never touches the real database. It starts the site itself without it (SUPABASE_URL and
 // SUPABASE_SECRET_KEY set empty, which Next.js keeps over .env.local), on a port nothing else uses,
@@ -155,6 +157,21 @@ try {
 
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
   await context.addCookies([{ name: 'rbac_admin', value: signSession('rbacadmin', secret, 3600), domain: 'localhost', path: '/admin', httpOnly: true, sameSite: 'Lax' }])
+  // What each window over the page (BusyDialog) said, in every page of the admin: each save, upload,
+  // move and delete must put one up (checked near the end).
+  const windowsSeen = new Set()
+  await context.exposeBinding('reportBusyWindow', (_source, title) => void windowsSeen.add(title))
+  await context.addInitScript(() => {
+    const told = new WeakMap()
+    new MutationObserver(() => {
+      for (const title of document.querySelectorAll('dialog.busy-dialog [data-busy-title]')) {
+        if (told.get(title) === title.textContent) continue
+        told.set(title, title.textContent)
+        void window.reportBusyWindow(title.textContent)
+      }
+    }).observe(document, { subtree: true, childList: true, characterData: true })
+  })
+  const busyWindow = (page) => page.locator('dialog.busy-dialog[open]')
   const page = await context.newPage()
   const pageErrors = []
   page.on('pageerror', (error) => pageErrors.push(`${page.url()}: ${error.message}`))
@@ -431,7 +448,28 @@ try {
     await page.setInputFiles('#seasonal-file', VIDEO)
     await page.fill('#seasonal-title', greeting)
     await page.check('#seasonal-on')
-    await saveSeasonal('Saved: the home page plays it from now on')
+    // The upload's answer is held while the window over the page is looked at: its progress, and Esc refused.
+    let answer
+    const held = new Promise((resolve) => (answer = resolve))
+    const upload = '**/admin/ads/upload'
+    // (Let go of only after the save: a route taken away while its request is held is answered twice.)
+    await page.route(upload, async (route) => {
+      await held
+      await route.continue().catch(() => undefined)
+    })
+    try {
+      await seasonalForm.getByRole('button', { name: 'Save', exact: true }).click()
+      await busyWindow(page).locator('[role=progressbar]').waitFor({ timeout: 10000 })
+      const says = await busyWindow(page).locator('[data-busy-title]').textContent()
+      expect(says === 'Uploading the video…' || says === 'Finishing the upload…', `while uploading, the window says “${says}”`)
+      await page.keyboard.press('Escape')
+      expect((await busyWindow(page).count()) === 1, 'Esc closed the window during the upload')
+    } finally {
+      answer()
+    }
+    await seasonalForm.getByRole('status').filter({ hasText: 'Saved: the home page plays it from now on' }).waitFor({ timeout: 30000 })
+    await page.unroute(upload)
+    expect((await busyWindow(page).count()) === 0, 'the window is still up after the save')
     expect(await page.locator('video[aria-label="The video saved now"]').count(), 'the saved video is not shown')
     const src = await page.locator('video[aria-label="The video saved now"]').getAttribute('src')
     const served = await fetch(`${BASE}${src}`, { headers: { Range: 'bytes=0-15' } })
@@ -546,6 +584,7 @@ try {
   const adOrder = async () => (await page.locator('main ol > li').allTextContents()).map((text) => (text.includes(adA) ? 'A' : text.includes(adB) ? 'B' : '')).filter(Boolean).join('')
   await step('ads: Move down, then Move up', async () => {
     await page.goto(`${BASE}/admin/ads`)
+    await hydrated(page)
     const before = await adOrder()
     expect(before.length === 2, `the list shows ${before.length} of the 2 videos`)
     const top = before[0] === 'A' ? adA : adB
@@ -588,6 +627,123 @@ try {
       await notice(page, 'The video was deleted.')
     }
     expect((await page.locator('main ol > li', { hasText: 'Admin check' }).count()) === 0, 'a deleted video is still listed')
+  })
+
+  // ── the window over the page ──
+  await step('the window over the page: up from the press until the next page is on screen, and nothing closes it before', async () => {
+    const other = await context.newPage()
+    other.on('pageerror', (error) => pageErrors.push(`${other.url()}: ${error.message}`))
+    other.on('console', (message) => message.type() === 'error' && pageErrors.push(`${other.url()}: ${message.text()}`))
+    const busy = busyWindow(other)
+    try {
+      // A live put on the site, its answer held: Esc, a click beside the window or on a tab under it, and closing the tab.
+      await other.goto(`${BASE}/admin/live`)
+      await hydrated(other)
+      const facebook = other.locator('form[aria-labelledby="facebook-heading"]')
+      const tab = await other.locator('nav[aria-label="Admin"]').getByRole('link', { name: 'Seasonal video', exact: true }).boundingBox()
+      let answer
+      const held = new Promise((resolve) => (answer = resolve))
+      const livePage = (url) => url.pathname === '/admin/live'
+      await other.route(livePage, async (route) => {
+        if (route.request().method() === 'POST') await held
+        await route.continue().catch(() => undefined)
+      })
+      try {
+        await facebook.locator('#facebook-url').fill('https://www.facebook.com/rbacnews/videos/1234567890123456/')
+        await facebook.getByRole('button', { name: 'Put it on the site' }).click()
+        await busy.waitFor({ timeout: 10000 })
+        const says = await busy.locator('[data-busy-title]').textContent()
+        expect(says === 'Putting the live on the site…', `the window says “${says}”`)
+        await other.keyboard.press('Escape')
+        await other.keyboard.press('Escape')
+        await other.mouse.click(6, 6)
+        await other.mouse.click(tab.x + tab.width / 2, tab.y + tab.height / 2)
+        await other.waitForTimeout(500)
+        expect((await busy.count()) === 1, 'Esc or a click beside it closed the window')
+        expect(new URL(other.url()).pathname === '/admin/live', `a click under the window opened ${other.url()}`)
+        const asked = new Promise((resolve) =>
+          other.once('dialog', (dialog) => {
+            resolve(dialog.type())
+            void dialog.dismiss()
+          }),
+        )
+        await other.close({ runBeforeUnload: true })
+        const question = await Promise.race([asked, new Promise((resolve) => setTimeout(() => resolve('none'), 5000))])
+        expect(question === 'beforeunload', `closing the tab during the save asked ${question}`)
+      } finally {
+        answer()
+      }
+      await facebook.getByRole('status').filter({ hasText: 'Saved:' }).waitFor({ timeout: 15000 })
+      expect((await busy.count()) === 0, 'the window stayed up after the save')
+      await other.unroute(livePage)
+      await facebook.getByRole('button', { name: 'End the live' }).click()
+      await facebook.getByRole('status').filter({ hasText: 'Ended:' }).waitFor({ timeout: 15000 })
+
+      // A draft saved, the list it opens held: the window stays up until the list is on screen.
+      const draft = named('window over the page')
+      await other.goto(`${BASE}/admin/stories/new`)
+      await hydrated(other)
+      await other.fill('#title', draft)
+      await other.fill('#body', 'Written by the admin check, to see the window over the page.')
+      await other.check('#publish-hidden')
+      let open
+      const opening = new Promise((resolve) => (open = resolve))
+      const theList = (url) => url.pathname === '/admin' && url.searchParams.has('saved')
+      await other.route(theList, async (route) => {
+        await opening
+        await route.continue().catch(() => undefined)
+      })
+      try {
+        const saved = other.waitForResponse((response) => response.request().method() === 'POST' && new URL(response.url()).pathname === '/admin/stories/new')
+        await other.getByRole('button', { name: 'Save draft' }).first().click()
+        await saved
+        await other.waitForTimeout(500)
+        expect((await busy.count()) === 1, 'the window went before the list was on screen')
+      } finally {
+        open()
+      }
+      await other.waitForURL(/\/admin\?saved=/, { timeout: 20000 })
+      await notice(other, `Saved “${draft}”.`)
+      expect((await busy.count()) === 0, 'the window is still up over the list')
+      await other.unroute(theList)
+      // Deleted again, from its own page.
+      const id = decodeURIComponent(new URL(other.url()).searchParams.get('saved'))
+      await other.goto(`${BASE}/admin/stories/${encodeURIComponent(id)}`)
+      await hydrated(other)
+      other.once('dialog', (dialog) => void dialog.accept())
+      await other.getByRole('button', { name: 'Delete this story' }).click()
+      await other.waitForURL(/\/admin\?deleted=1/, { timeout: 20000 })
+    } finally {
+      await other.close()
+    }
+  })
+
+  await step('every save, upload, move and delete put up the window over the page', async () => {
+    const wanted = [
+      'Publishing the story…',
+      'Saving the changes…',
+      'Scheduling the story…',
+      'Saving the draft…',
+      'Hiding the story from the site…',
+      'Putting the story back on the site…',
+      'Putting the story out now…',
+      'Cancelling the schedule…',
+      'Moving the story down…',
+      'Deleting the story…',
+      'Saving the show…',
+      'Deleting the show…',
+      'Putting the live on the site…',
+      'Ending the live…',
+      'Uploading the video…',
+      'Saving the seasonal video…',
+      'Saving the video…',
+      'Moving the video down…',
+      'Moving the video up…',
+      'Deleting the video…',
+    ]
+    const missing = wanted.filter((title) => !windowsSeen.has(title))
+    expect(missing.length === 0, `no window for: ${missing.join(', ')}`)
+    return `${wanted.length} kinds`
   })
 
   // ── signing out ──

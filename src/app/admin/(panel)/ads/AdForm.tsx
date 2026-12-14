@@ -1,12 +1,13 @@
 'use client'
 
 import Link from 'next/link'
-import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useActionState, useEffect, useRef, useState, useTransition, type FormEvent, type ReactNode } from 'react'
 import { ArrowButton } from '@/components/ui/ArrowButton'
 import { VIDEO_TYPES } from '@/lib/admin/uploads'
 import { cx } from '@/lib/cx'
 import { saveAd } from '../../actions'
 import { errorClass, fieldClass, hintClass, labelClass, panelClass } from '../../ui'
+import { landingAction, useBusyWindow, type BusyWork } from '../busyWindow'
 import { megabytes, uploadVideo, uploadVideoDirect } from '../videoUpload'
 
 export interface AdFormValues {
@@ -19,6 +20,9 @@ export interface AdFormValues {
   poster: string | null
   published: boolean
 }
+
+/** Saved, the list opens, with the window over the page up until it is on screen. */
+const saveAndOpen = landingAction(saveAd)
 
 function Field({ id, label, hint, children }: { id: string; label: string; hint?: ReactNode; children: ReactNode }) {
   return (
@@ -38,46 +42,58 @@ function Field({ id, label, hint, children }: { id: string; label: string; hint?
  * straight to the database's storage instead of through the site's server.
  */
 export function AdForm({ values, maxVideoBytes, direct = false }: { values: AdFormValues; maxVideoBytes: number; direct?: boolean }) {
-  const [state, dispatch, saving] = useActionState(saveAd, null)
+  const [state, dispatch, saving] = useActionState(saveAndOpen, null)
   const [chosen, setChosen] = useState<{ file: File; preview: string } | null>(null)
   // The upload of the chosen file, kept if saving fails afterwards so it is not sent twice.
   const uploaded = useRef<{ file: File; url: string } | null>(null)
   const [progress, setProgress] = useState<number | null>(null)
   const [problem, setProblem] = useState<{ error: string; field?: string } | null>(null)
-  const busy = saving || progress !== null
+  // The upload and the save after it, as one piece of work: the window over the page stays up from
+  // the press to the answer (and, saved, until the list is on screen).
+  const [working, startWork] = useTransition()
+  const busy = working || saving || progress !== null
+  // The advertiser's name as sent, for that window.
+  const [subject, setSubject] = useState(values.advertiser)
 
   useEffect(() => {
-    if (state) setProblem(state)
+    if (state?.error) setProblem({ error: state.error, field: state.field })
   }, [state])
   useEffect(() => {
     if (problem?.field) document.getElementById(problem.field)?.focus()
   }, [problem])
   useEffect(() => () => (chosen ? URL.revokeObjectURL(chosen.preview) : undefined), [chosen])
 
-  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (busy) return
     setProblem(null)
     const form = new FormData(event.currentTarget)
     // The video goes on its own, with progress; the form only carries its address.
     form.delete('videoFile')
-    if (chosen) {
-      if (uploaded.current?.file !== chosen.file) {
-        setProgress(0)
-        try {
-          uploaded.current = { file: chosen.file, url: await (direct ? uploadVideoDirect : uploadVideo)(chosen.file, setProgress) }
-        } catch (error) {
-          setProgress(null)
-          setProblem({ error: (error as Error).message, field: 'videoFile' })
-          return
-        }
-        setProgress(null)
-      }
-      form.set('video', uploaded.current.url)
-    } else if (!values.id) {
+    const video = chosen?.file ?? null
+    if (!video && !values.id) {
       setProblem({ error: 'Choose the video to upload.', field: 'videoFile' })
       return
     }
-    startTransition(() => dispatch(form))
+    setSubject(String(form.get('advertiser') ?? '').trim())
+    // Set here, not in the work below, whose own changes only show once it is all done.
+    if (video && uploaded.current?.file !== video) setProgress(0)
+    startWork(async () => {
+      if (video) {
+        if (uploaded.current?.file !== video) {
+          try {
+            uploaded.current = { file: video, url: await (direct ? uploadVideoDirect : uploadVideo)(video, setProgress) }
+          } catch (error) {
+            setProgress(null)
+            setProblem({ error: (error as Error).message, field: 'videoFile' })
+            return
+          }
+          setProgress(null)
+        }
+        form.set('video', uploaded.current.url)
+      }
+      startWork(() => dispatch(form))
+    })
   }
 
   const onChoose = (file: File | undefined) => {
@@ -92,9 +108,15 @@ export function AdForm({ values, maxVideoBytes, direct = false }: { values: AdFo
   const videoSrc = chosen?.preview ?? values.video
   const save = (
     <ArrowButton type="submit" variant="dark" disabled={busy} className="w-full justify-between">
-      {progress !== null ? `Uploading the video… ${progress}%` : saving ? 'Saving…' : values.id ? 'Save changes' : 'Save video'}
+      {busy ? 'Saving…' : values.id ? 'Save changes' : 'Save video'}
     </ArrowButton>
   )
+  const work: BusyWork | null = !busy
+    ? null
+    : progress !== null
+      ? { title: progress < 100 ? 'Uploading the video…' : 'Finishing the upload…', detail: chosen ? `${chosen.file.name}, ${megabytes(chosen.file.size)}` : undefined, progress }
+      : { title: values.id ? 'Saving the changes…' : 'Saving the video…', detail: subject ? `“${subject}”` : undefined }
+  useBusyWindow(work)
 
   return (
     <form onSubmit={onSubmit} className="mt-8">
@@ -127,11 +149,6 @@ export function AdForm({ values, maxVideoBytes, direct = false }: { values: AdFo
                 className="mt-2 block w-full text-[14px] file:mr-3 file:rounded-[2px] file:border file:border-ink file:bg-transparent file:px-3 file:py-2 file:text-[14px] file:text-ink"
               />
             </Field>
-            {progress !== null && (
-              <div role="progressbar" aria-label="Uploading the video" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} className="h-2 overflow-hidden rounded-full bg-rule">
-                <div className="h-full bg-rbac-red transition-[width]" style={{ width: `${progress}%` }} />
-              </div>
-            )}
           </div>
 
           <Field id="advertiser" label="Advertiser *" hint="The business or organisation, as it should appear on the page.">

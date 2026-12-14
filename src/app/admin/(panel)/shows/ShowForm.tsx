@@ -10,12 +10,16 @@ import { cx } from '@/lib/cx'
 import { DAY_LABELS } from '@/lib/sections'
 import { saveShow } from '../../actions'
 import { errorClass, fieldClass, hintClass, labelClass, panelClass } from '../../ui'
+import { landingAction, useBusyWindow } from '../busyWindow'
 
 interface ShowFormProps {
   values: ShowFormValues
   /** The show the home page features now, when it is another one: featuring this one stops featuring it. */
   featuredElsewhere: string | null
 }
+
+/** Saved, the list of shows opens, with the window over the page up until it is on screen. */
+const saveAndOpen = landingAction(saveShow)
 
 function Field({ id, label, hint, children }: { id: string; label: string; hint?: ReactNode; children: ReactNode }) {
   return (
@@ -43,7 +47,7 @@ const fileClass =
  * time: the server refuses a time that is taken, naming the show that has it.
  */
 export function ShowForm({ values, featuredElsewhere }: ShowFormProps) {
-  const [state, dispatch, pending] = useActionState(saveShow, null)
+  const [state, dispatch, busy] = useActionState(saveAndOpen, null)
   const [problem, setProblem] = useState<{ error: string; field?: string } | null>(null)
   const [title, setTitle] = useState(values.title)
   const [host, setHost] = useState(values.host)
@@ -54,7 +58,7 @@ export function ShowForm({ values, featuredElsewhere }: ShowFormProps) {
   const [preview, setPreview] = useState<string | null>(null)
 
   useEffect(() => {
-    if (state) setProblem(state)
+    if (state?.error) setProblem({ error: state.error, field: state.field })
   }, [state])
   useEffect(() => {
     if (problem?.field) document.getElementById(problem.field)?.focus()
@@ -80,6 +84,7 @@ export function ShowForm({ values, featuredElsewhere }: ShowFormProps) {
   // Send the form ourselves: a form given an action directly is emptied after each try, which would lose what was typed on an error.
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (busy) return
     setProblem(null)
     const form = new FormData(event.currentTarget)
     // A picture refused above is not sent.
@@ -87,10 +92,12 @@ export function ShowForm({ values, featuredElsewhere }: ShowFormProps) {
     startTransition(() => dispatch(form))
   }
 
+  useBusyWindow(busy ? { title: values.id ? 'Saving the changes…' : 'Saving the show…', detail: title.trim() ? `“${title.trim()}”` : undefined } : null)
+
   const picture = preview ?? values.picture
   const save = (
-    <ArrowButton type="submit" variant="dark" disabled={pending} className="w-full justify-between">
-      {pending ? 'Saving…' : values.id ? 'Save changes' : 'Save show'}
+    <ArrowButton type="submit" variant="dark" disabled={busy} className="w-full justify-between">
+      {busy ? 'Saving…' : values.id ? 'Save changes' : 'Save show'}
     </ArrowButton>
   )
 

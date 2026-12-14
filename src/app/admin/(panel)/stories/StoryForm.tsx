@@ -8,6 +8,7 @@ import { cx } from '@/lib/cx'
 import { SECTIONS, SECTION_LABELS } from '@/lib/sections'
 import { saveStory } from '../../actions'
 import { errorClass, fieldClass, hintClass, labelClass, panelClass } from '../../ui'
+import { landingAction, useBusyWindow } from '../busyWindow'
 import { PicturePanel } from './PicturePanel'
 
 interface StoryFormProps {
@@ -18,6 +19,9 @@ interface StoryFormProps {
   /** The other stories waiting to go out, soonest first, with when ("Today, 3:00 PM"). */
   upcoming: { id: string; title: string; when: string; filler: boolean }[]
 }
+
+/** Saved, the list opens, with the window over the page up until it is on screen. */
+const saveAndOpen = landingAction(saveStory)
 
 const PUBLISH_CHOICES: [PublishMode, string, string][] = [
   ['now', 'Publish now', 'On the site as soon as it is saved.'],
@@ -84,7 +88,9 @@ function fiveTodayState(date: string, ticked: boolean, { today, others }: StoryF
 }
 
 export function StoryForm({ values, authors, fiveToday, upcoming }: StoryFormProps) {
-  const [state, dispatch, pending] = useActionState(saveStory, null)
+  const [state, dispatch, busy] = useActionState(saveAndOpen, null)
+  // The headline as sent, for the window over the page.
+  const [headline, setHeadline] = useState(values.title)
   // The date as typed, and the "5 things today" tick, which only a story dated today can have.
   const [date, setDate] = useState(values.publishedAt)
   const [top5, setTop5] = useState(values.top5)
@@ -102,7 +108,9 @@ export function StoryForm({ values, authors, fiveToday, upcoming }: StoryFormPro
   // Send the form ourselves: a form given an action directly is emptied after each try, which would lose the text on an error.
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (busy) return
     const form = new FormData(event.currentTarget)
+    setHeadline(String(form.get('title') ?? '').trim())
     startTransition(() => dispatch(form))
   }
 
@@ -112,10 +120,12 @@ export function StoryForm({ values, authors, fiveToday, upcoming }: StoryFormPro
   }, [state])
 
   const save = (
-    <ArrowButton type="submit" variant="dark" disabled={pending} className="w-full justify-between">
-      {pending ? 'Saving…' : values.id ? 'Save changes' : publish === 'schedule' ? 'Schedule story' : publish === 'hidden' ? 'Save draft' : 'Publish story'}
+    <ArrowButton type="submit" variant="dark" disabled={busy} className="w-full justify-between">
+      {busy ? 'Saving…' : values.id ? 'Save changes' : publish === 'schedule' ? 'Schedule story' : publish === 'hidden' ? 'Save draft' : 'Publish story'}
     </ArrowButton>
   )
+  const working = values.id ? 'Saving the changes…' : publish === 'schedule' ? 'Scheduling the story…' : publish === 'hidden' ? 'Saving the draft…' : 'Publishing the story…'
+  useBusyWindow(busy ? { title: working, detail: headline ? `“${headline}”` : undefined } : null)
 
   return (
     <form onSubmit={onSubmit} className="mt-8">

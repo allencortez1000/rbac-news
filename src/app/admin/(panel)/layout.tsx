@@ -6,6 +6,7 @@ import { usingSanity } from '@/lib/content'
 import { signOut } from '../actions'
 import { quietButtonClass } from '../ui'
 import { AdminNav } from './AdminNav'
+import { BusyHost } from './BusyDialog'
 
 /** Everything in the admin but the sign-in page: signed-in people only. */
 export default async function PanelLayout({ children }: { children: ReactNode }) {
@@ -46,6 +47,8 @@ export default async function PanelLayout({ children }: { children: ReactNode })
         </p>
       )}
       <main className="site-container pb-20 pt-8 md:pt-10">{children}</main>
+      {/* The window over the page while a change is being made: here, so that it stays up while one page gives way to the next. */}
+      <BusyHost />
     </>
   )
 }

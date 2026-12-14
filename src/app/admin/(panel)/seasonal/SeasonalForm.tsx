@@ -1,6 +1,6 @@
 'use client'
 
-import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useActionState, useEffect, useRef, useState, useTransition, type FormEvent } from 'react'
 import { ArrowButton } from '@/components/ui/ArrowButton'
 import { VIDEO_TYPES } from '@/lib/admin/uploads'
 import { cx } from '@/lib/cx'
@@ -8,6 +8,7 @@ import { formatManilaMoment } from '@/lib/dates'
 import { currentTime } from '@/lib/now'
 import { saveSeasonal, type SeasonalFormState } from '../../actions'
 import { errorClass, fieldClass, hintClass, labelClass, noticeClass, panelClass } from '../../ui'
+import { useBusyWindow, type BusyWork } from '../busyWindow'
 import { megabytes, uploadVideo, uploadVideoDirect } from '../videoUpload'
 
 interface SeasonalFormProps {
@@ -48,7 +49,10 @@ export function SeasonalForm({ saved: initial, maxBytes, direct, renderedAt }: S
   // The upload of the chosen file, kept if saving fails afterwards so it is not sent twice.
   const uploaded = useRef<{ file: File; url: string } | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
-  const busy = saving || progress !== null
+  // The upload and the save after it, as one piece of work: the window over the page stays up from the press to the answer.
+  const [working, startWork] = useTransition()
+  const [intent, setIntent] = useState<'save' | 'remove'>('save')
+  const busy = working || saving || progress !== null
 
   useEffect(() => {
     setProblem(state.error ? { error: state.error, field: state.field } : null)
@@ -91,10 +95,12 @@ export function SeasonalForm({ saved: initial, maxBytes, direct, renderedAt }: S
     return null
   }
 
-  const send = async (intent: 'save' | 'remove') => {
+  const send = (intent: 'save' | 'remove') => {
+    if (busy) return
     setProblem(null)
     const wrong = intent === 'save' ? datesProblem() : null
     if (wrong) return setProblem(wrong)
+    setIntent(intent)
     const form = new FormData()
     form.set('intent', intent)
     form.set('link', link)
@@ -102,31 +108,41 @@ export function SeasonalForm({ saved: initial, maxBytes, direct, renderedAt }: S
     form.set('startsAt', startsAt)
     form.set('endsAt', endsAt)
     if (on) form.set('on', 'on')
-    if (intent === 'save' && file) {
-      if (uploaded.current?.file !== file) {
-        setProgress(0)
-        try {
-          uploaded.current = { file, url: await (direct ? uploadVideoDirect : uploadVideo)(file, setProgress) }
-        } catch (error) {
+    const video = intent === 'save' ? file : null
+    // Set here, not in the work below, whose own changes only show once it is all done.
+    if (video && uploaded.current?.file !== video) setProgress(0)
+    startWork(async () => {
+      if (video) {
+        if (uploaded.current?.file !== video) {
+          try {
+            uploaded.current = { file: video, url: await (direct ? uploadVideoDirect : uploadVideo)(video, setProgress) }
+          } catch (error) {
+            setProgress(null)
+            setProblem({ error: (error as Error).message, field: 'seasonal-file' })
+            return
+          }
           setProgress(null)
-          setProblem({ error: (error as Error).message, field: 'seasonal-file' })
-          return
         }
-        setProgress(null)
+        form.set('video', uploaded.current.url)
       }
-      form.set('video', uploaded.current.url)
-    }
-    startTransition(() => dispatch(form))
+      startWork(() => dispatch(form))
+    })
   }
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    void send('save')
+    send('save')
   }
 
   const when = (iso: string) => formatManilaMoment(iso, new Date(now))
   const ended = Boolean(saved?.endsAt && Date.parse(saved.endsAt) <= now)
   const waiting = Boolean(saved?.startsAt && Date.parse(saved.startsAt) > now)
   const showing = Boolean(saved?.on && !ended && !waiting)
+  const work: BusyWork | null = !busy
+    ? null
+    : progress !== null
+      ? { title: progress < 100 ? 'Uploading the video…' : 'Finishing the upload…', detail: file ? `${file.name}, ${megabytes(file.size)}` : undefined, progress }
+      : { title: intent === 'remove' ? 'Removing the seasonal video…' : 'Saving the seasonal video…', detail: title.trim() ? `“${title.trim()}”` : undefined }
+  useBusyWindow(work)
   const status = !saved
     ? 'No video set.'
     : !saved.on
@@ -246,16 +262,16 @@ export function SeasonalForm({ saved: initial, maxBytes, direct, renderedAt }: S
       </label>
       <div className="flex flex-wrap items-center gap-3 pt-1">
         <ArrowButton type="submit" variant="dark" disabled={busy}>
-          {progress !== null ? `Uploading the video… ${progress}%` : saving ? 'Saving…' : 'Save'}
+          {busy && intent === 'save' ? 'Saving…' : 'Save'}
         </ArrowButton>
         {saved && (
           <button
             type="button"
             disabled={busy}
-            onClick={() => void send('remove')}
+            onClick={() => send('remove')}
             className="h-11 rounded-[2px] border border-ink px-4 text-[15px] transition-colors hover:bg-ink hover:text-white disabled:opacity-60"
           >
-            Remove the video
+            {busy && intent === 'remove' ? 'Removing…' : 'Remove the video'}
           </button>
         )}
       </div>

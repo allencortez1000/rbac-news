@@ -6,6 +6,7 @@ import { ArrowButton } from '@/components/ui/ArrowButton'
 import { cx } from '@/lib/cx'
 import { saveLive } from '../../actions'
 import { errorClass, fieldClass, hintClass, labelClass, noticeClass, panelClass } from '../../ui'
+import { useBusyWindow } from '../busyWindow'
 
 const COPY = {
   facebook: {
@@ -33,7 +34,17 @@ export function LiveForm({ platform, url: savedUrl, title: savedTitle }: LiveFor
   const [state, dispatch, pending] = useActionState(saveLive, { error: null, message: null, live: { url: savedUrl, title: savedTitle } })
   const [url, setUrl] = useState(savedUrl)
   const [title, setTitle] = useState(savedTitle)
+  // What is being done, for the window over the page.
+  const [intent, setIntent] = useState<'save' | 'clear'>('save')
   const live = Boolean(state.live.url)
+  useBusyWindow(
+    pending
+      ? {
+          title: intent === 'clear' ? 'Ending the live…' : 'Putting the live on the site…',
+          detail: intent === 'save' && platform === 'youtube' ? 'YouTube is asked first whether the video may be shown on other sites.' : copy.heading,
+        }
+      : null,
+  )
 
   // After a save, the fields show what is saved (empty after "End the live"), and the site's
   // pages open in this browser's other tabs ask again at once.
@@ -46,6 +57,8 @@ export function LiveForm({ platform, url: savedUrl, title: savedTitle }: LiveFor
   }, [state])
 
   const send = (intent: 'save' | 'clear') => {
+    if (pending) return
+    setIntent(intent)
     const form = new FormData()
     form.set('platform', platform)
     form.set('intent', intent)

@@ -1,12 +1,12 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
 import { requireAdmin } from '@/lib/admin/session'
 import { listStories } from '@/lib/admin/data'
 import { fiveToday, storyFormValues, upcomingStories } from '@/lib/admin/stories'
 import { getAuthors } from '@/lib/content'
 import { formatDateTime, formatWhen } from '@/lib/dates'
 import { currentTime } from '@/lib/now'
+import { Gone } from '../../Gone'
 import { DeleteStory } from '../DeleteStory'
 import { StoryForm } from '../StoryForm'
 
@@ -17,7 +17,7 @@ export default async function EditStoryPage({ params }: { params: Promise<{ id: 
   const { id } = await params
   const stories = await listStories()
   const story = stories.find((s) => s.article._id === decodeURIComponent(id))
-  if (!story) notFound()
+  if (!story) return <Gone what="story" list="/admin" listName="Stories" />
   const authors = await getAuthors()
   const a = story.article
   return (

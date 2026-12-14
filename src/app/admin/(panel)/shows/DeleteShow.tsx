@@ -3,13 +3,19 @@
 import { startTransition, useActionState, type FormEvent } from 'react'
 import { deleteShow } from '../../actions'
 import { errorClass } from '../../ui'
+import { landingAction, useBusyWindow } from '../busyWindow'
+
+/** Deleted, the list opens, with the window over the page up until it is on screen. */
+const deleteAndOpen = landingAction(deleteShow)
 
 /** Deletes a show for good, after asking: its past episodes go with it. */
 export function DeleteShow({ id, title, episodes }: { id: string; title: string; episodes: number }) {
-  const [state, dispatch, pending] = useActionState(deleteShow, null)
+  const [state, dispatch, busy] = useActionState(deleteAndOpen, null)
+  useBusyWindow(busy ? { title: 'Deleting the show…', detail: `“${title}”` } : null)
   const withEpisodes = episodes ? `, with its ${episodes} past episode${episodes === 1 ? '' : 's'}` : ''
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (busy) return
     if (!window.confirm(`Delete “${title}”? It comes off the Shows page, the weekly schedule and the home page${withEpisodes}. This cannot be undone.`)) return
     const form = new FormData(event.currentTarget)
     startTransition(() => dispatch(form))
@@ -28,10 +34,10 @@ export function DeleteShow({ id, title, episodes }: { id: string; title: string;
       )}
       <button
         type="submit"
-        disabled={pending}
+        disabled={busy}
         className="mt-4 h-11 rounded-[2px] border border-rbac-red px-4 text-[15px] text-rbac-red-deep transition-colors hover:bg-rbac-red hover:text-white disabled:opacity-60"
       >
-        {pending ? 'Deleting…' : 'Delete this show'}
+        {busy ? 'Deleting…' : 'Delete this show'}
       </button>
     </form>
   )

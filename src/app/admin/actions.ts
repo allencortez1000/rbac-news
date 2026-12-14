@@ -52,6 +52,26 @@ function saveProblem(error: unknown): string {
   return `Saving failed: ${error instanceof Error ? error.message : 'unknown error'}.`
 }
 
+/** A form's save or delete that went through: the page to open next (see landing). */
+export interface Landing {
+  next: string
+  error?: undefined
+  field?: undefined
+}
+
+/** A form's refusal: it has no page to open next. */
+type Refused<Problem> = Problem & { next?: undefined }
+
+/**
+ * Where a form's save or delete ends: the page to show next. The form's script asks for the address
+ * and opens it itself (landingAction in (panel)/busyWindow.ts), so that the window over the page
+ * stays up until that page is on screen; a plain form post is sent there.
+ */
+function landing(form: FormData, href: string): Landing {
+  if (form.get('via') === 'script') return { next: href }
+  redirect(href)
+}
+
 // ── signing in ────────────────────────────────────────────────────────────
 
 export interface SignInState {
@@ -88,7 +108,7 @@ export async function signOut(): Promise<void> {
 
 // ── stories ───────────────────────────────────────────────────────────────
 
-export type StoryFormState = StoryFormError | null
+export type StoryFormState = Refused<StoryFormError> | Landing | null
 
 export async function saveStory(_previous: StoryFormState, form: FormData): Promise<StoryFormState> {
   const user = await requireAdmin()
@@ -120,7 +140,7 @@ export async function saveStory(_previous: StoryFormState, form: FormData): Prom
     return { error: saveProblem(error) }
   }
   refreshSite()
-  redirect(`/admin?saved=${encodeURIComponent(savedId)}`)
+  return landing(form, `/admin?saved=${encodeURIComponent(savedId)}`)
 }
 
 export async function deleteStory(_previous: StoryFormState, form: FormData): Promise<StoryFormState> {
@@ -132,7 +152,7 @@ export async function deleteStory(_previous: StoryFormState, form: FormData): Pr
     return { error: saveProblem(error) }
   }
   refreshSite()
-  redirect('/admin?deleted=1')
+  return landing(form, '/admin?deleted=1')
 }
 
 // The buttons on the list of stories. Each goes back to the view of the list it was pressed in.
@@ -430,7 +450,7 @@ export async function saveSeasonal(previous: SeasonalFormState, form: FormData):
 
 // ── shows ─────────────────────────────────────────────────────────────────
 
-export type ShowFormState = ShowFormError | null
+export type ShowFormState = Refused<ShowFormError> | Landing | null
 
 const SHOW_GONE = 'This show no longer exists: it may have been deleted.'
 
@@ -483,7 +503,7 @@ export async function saveShow(_previous: ShowFormState, form: FormData): Promis
   }
   await Promise.all(unused.map((name) => dropUpload(name).catch(() => undefined)))
   refreshSite()
-  redirect(`/admin/shows?saved=${encodeURIComponent(savedId)}`)
+  return landing(form, `/admin/shows?saved=${encodeURIComponent(savedId)}`)
 }
 
 /** Deletes a show for good, with its past episodes; the home page stops featuring it. */
@@ -502,12 +522,12 @@ export async function deleteShow(_previous: ShowFormState, form: FormData): Prom
     return { error: saveProblem(error) }
   }
   refreshSite()
-  redirect(`/admin/shows?deleted=${encodeURIComponent(title)}`)
+  return landing(form, `/admin/shows?deleted=${encodeURIComponent(title)}`)
 }
 
 // ── advertisers' videos ───────────────────────────────────────────────────
 
-export type AdFormState = StoryFormError | null
+export type AdFormState = Refused<StoryFormError> | Landing | null
 
 const megabytes = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${Math.round(bytes / 1024 / 1024)} MB`)
 
@@ -584,7 +604,7 @@ export async function saveAd(_previous: AdFormState, form: FormData): Promise<Ad
   }
   await Promise.all(unused.map((name) => dropUpload(name).catch(() => undefined)))
   refreshSite()
-  redirect('/admin/ads?saved=1')
+  return landing(form, '/admin/ads?saved=1')
 }
 
 export async function deleteAd(_previous: AdFormState, form: FormData): Promise<AdFormState> {
@@ -598,18 +618,18 @@ export async function deleteAd(_previous: AdFormState, form: FormData): Promise<
   }
   if (removed) await Promise.all([dropUpload(uploadName(removed.video)), dropUpload(uploadName(removed.poster))].map((p) => p.catch(() => undefined)))
   refreshSite()
-  redirect('/admin/ads?deleted=1')
+  return landing(form, '/admin/ads?deleted=1')
 }
 
-/** Moves a video one place up or down on the Advertise page. */
-export async function moveAd(form: FormData): Promise<void> {
+/** Moves a video one place up or down on the Advertise page (a button of the list: see landOn). */
+export async function moveAd(form: FormData): Promise<string> {
   await requireAdmin()
   const id = String(form.get('id') ?? '')
   try {
     await moveAdBy(id, form.get('direction') === 'up' ? -1 : 1)
   } catch (error) {
-    redirect(`/admin/ads?problem=${encodeURIComponent(saveProblem(error))}`)
+    return landOn(form, `/admin/ads?problem=${encodeURIComponent(saveProblem(error))}`)
   }
   refreshSite()
-  redirect('/admin/ads')
+  return landOn(form, '/admin/ads')
 }
