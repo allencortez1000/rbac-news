@@ -33,11 +33,12 @@ import { currentAdmin, endSession, requireAdmin, sessionConfigured, startSession
 import { isReadOnlyError, type StoredAdVideo } from '@/lib/admin/store'
 import { showFromForm, type ShowFormError } from '@/lib/admin/shows'
 import { backToList } from '@/lib/admin/storyList'
-import { fiveToday, manilaDayOf, refreshSite, slugify, storyFromForm, type StoryFormError } from '@/lib/admin/stories'
+import { fiveToday, fromManilaInput, manilaDayOf, refreshSite, slugify, storyFromForm, type StoryFormError } from '@/lib/admin/stories'
 import { inPickOrder } from '@/components/home/todayPicks'
 import { PICTURE_MAX_BYTES, PICTURE_TYPES, VIDEO_TYPES, uploadName } from '@/lib/admin/uploads'
 import { getAuthors } from '@/lib/content'
 import { currentTime } from '@/lib/now'
+import { formatManilaMoment } from '@/lib/dates'
 import { youtubeId } from '@/components/article/youtube'
 import { isFacebookShareLink, isFacebookVideoUrl } from '@/lib/facebook-live'
 import { checkYouTubeVideo, youtubeWatchUrl } from '@/lib/youtube-live'
@@ -322,14 +323,16 @@ export interface SeasonalFormState {
   error: string | null
   field?: string
   message: string | null
-  /** What is saved now. */
-  seasonal: { url: string; title: string; on: boolean } | null
+  /** What is saved now: the video, whether it is switched on, and from when until when (ISO instants, or null). */
+  seasonal: { url: string; title: string; on: boolean; startsAt: string | null; endsAt: string | null } | null
 }
 
 /**
  * Saves the seasonal greeting video (the head's review, R7): a video already uploaded (see
- * prepareVideoUpload), or a Facebook or YouTube video's address; its title; and whether the home
- * page's Live slot plays it while nothing is live. "remove" takes it away, with its file.
+ * prepareVideoUpload), or a Facebook or YouTube video's address; its title; whether the home page
+ * shows it; and its dates, typed in Philippine time: from (empty: at once) and until (empty: until it
+ * is switched off). The home page plays it in its banner while nothing is live, and in its Live slot
+ * while RBAC is live. "remove" takes it away, with its file.
  */
 export async function saveSeasonal(previous: SeasonalFormState, form: FormData): Promise<SeasonalFormState> {
   const user = await requireAdmin()
@@ -350,8 +353,20 @@ export async function saveSeasonal(previous: SeasonalFormState, form: FormData):
     }
     await dropUpload(uploadName(saved?.url)).catch(() => undefined)
     refreshSite()
-    return { error: null, message: 'Removed: the home page’s Live slot no longer plays it.', seasonal: null }
+    return { error: null, message: 'Removed: the home page no longer plays it.', seasonal: null }
   }
+
+  const on = form.get('on') === 'on'
+  const now = currentTime().getTime()
+  const startsAt = text('startsAt') ? fromManilaInput(text('startsAt')) : null
+  const endsAt = text('endsAt') ? fromManilaInput(text('endsAt')) : null
+  if (text('startsAt') && !startsAt) return refuse('Give the start as a date and a time, or leave it empty.', 'seasonal-starts')
+  if (text('endsAt') && !endsAt) return refuse('Give the end as a date and a time, or leave it empty.', 'seasonal-ends')
+  if (startsAt && endsAt && Date.parse(endsAt) <= Date.parse(startsAt)) return refuse('The end must come after the start.', 'seasonal-ends')
+  // A new end already past is a mistake; one saved before, kept while the video is switched off or changed, is not.
+  const endChanged = !saved?.endsAt || !endsAt || Date.parse(endsAt) !== Date.parse(saved.endsAt)
+  if (on && endsAt && endChanged && Date.parse(endsAt) <= now)
+    return refuse('That end has passed: give a later one, or leave it empty to show the video until you switch it off.', 'seasonal-ends')
 
   const uploaded = text('video')
   let link = text('link')
@@ -389,7 +404,7 @@ export async function saveSeasonal(previous: SeasonalFormState, form: FormData):
     return refuse('Upload the video, or paste its address on Facebook or YouTube.', 'seasonal-file')
   }
 
-  const seasonal = { url, title: text('title'), on: form.get('on') === 'on' }
+  const seasonal = { url, title: text('title'), on, startsAt, endsAt }
   try {
     await putSeasonal(seasonal, user.username)
   } catch (error) {
@@ -398,11 +413,17 @@ export async function saveSeasonal(previous: SeasonalFormState, form: FormData):
   // The file of the video it replaces.
   if (saved?.url && saved.url !== url) await dropUpload(uploadName(saved.url)).catch(() => undefined)
   refreshSite()
+  const when = (iso: string) => formatManilaMoment(iso, new Date(now))
+  const where = 'in its banner while nothing is live, and in the Live slot while RBAC is live'
   return {
     error: null,
-    message: seasonal.on
-      ? 'Saved: the home page’s Live slot plays it while nothing is live, within half a minute.'
-      : 'Saved, switched off: the home page does not show it until you switch it on.',
+    message: !on
+      ? 'Saved, switched off: the home page does not show it until you switch it on.'
+      : endsAt && Date.parse(endsAt) <= now
+        ? `Saved, but its end (${when(endsAt)}) has passed, so the home page does not show it: give a later end, or empty it.`
+        : startsAt && Date.parse(startsAt) > now
+          ? `Saved: the home page plays it from ${when(startsAt)}${endsAt ? ` until ${when(endsAt)}` : ''}, ${where}.`
+          : `Saved: the home page plays it ${endsAt ? `until ${when(endsAt)}` : 'from now on'}, ${where}, within half a minute.`,
     seasonal,
   }
 }

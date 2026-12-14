@@ -77,7 +77,7 @@ const seedSource: ContentSource = {
       const { readAdminStore } = await import('../admin/store')
       const { live, youtube, seasonal, featuredProgram } = await readAdminStore()
       const featured = featuredProgram === undefined ? status.nextProgram : (programs.find((p) => p.slug === featuredProgram) ?? null)
-      const withVideo = { ...status, nextProgram: featured && programSummary(featured), seasonal: seasonalVideo(seasonal) }
+      const withVideo = { ...status, nextProgram: featured && programSummary(featured), seasonal: seasonalVideo(seasonal, currentTime()) }
       if (live?.facebookUrl) return { ...withVideo, isLive: true, platform: 'facebook', title: live.facebookTitle || status.title }
       if (youtube?.url) return { ...withVideo, isLive: true, platform: 'youtube', youtubeUrl: youtube.url, title: youtube.title || status.title }
       return withVideo

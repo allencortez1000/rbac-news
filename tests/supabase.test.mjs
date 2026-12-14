@@ -234,13 +234,42 @@ await check('the seasonal video shows only while it is switched on, and its kind
   const saved = { ...row, seasonal_video_url: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', seasonal_video_title: 'Merry Christmas', seasonal_video_on: false }
   fitsTable('live_settings', [saved])
   assert.equal(rows.rowToLiveStatus(saved, null).seasonal, null, 'off: not on the site')
-  assert.deepEqual(rows.rowToAdminLive(saved).seasonal, { url: saved.seasonal_video_url, title: 'Merry Christmas', on: false }, 'off: still in the admin')
+  assert.deepEqual(rows.rowToAdminLive(saved).seasonal, { url: saved.seasonal_video_url, title: 'Merry Christmas', on: false, startsAt: null, endsAt: null }, 'off: still in the admin')
   assert.deepEqual(rows.rowToLiveStatus({ ...saved, seasonal_video_on: true }, null).seasonal, { kind: 'youtube', url: saved.seasonal_video_url, title: 'Merry Christmas' })
   assert.equal(rows.seasonalKind('/uploads/videos/greeting.mp4'), 'file')
   assert.equal(rows.seasonalKind('https://example.supabase.co/storage/v1/object/public/media/videos/a.webm'), 'file')
   assert.equal(rows.seasonalKind('https://youtu.be/aqz-KE-bpKQ'), 'youtube')
   assert.equal(rows.seasonalKind('https://www.facebook.com/rbacnews/videos/123/'), 'facebook')
   assert.equal(rows.rowToLiveStatus({ ...saved, seasonal_video_url: null, seasonal_video_on: true }, null).seasonal, null, 'on with no video: nothing')
+})
+
+await check('the seasonal video shows only within its dates: from its start, until its end', () => {
+  const row = { ...built.live_settings[0], facebook_url: null, youtube_url: null }
+  const dated = {
+    ...row,
+    seasonal_video_url: '/uploads/greeting.mp4',
+    seasonal_video_title: 'Merry Christmas',
+    seasonal_video_on: true,
+    seasonal_video_starts_at: '2026-12-20T10:00:00+00:00',
+    seasonal_video_ends_at: '2026-12-26T15:59:00+00:00',
+  }
+  fitsTable('live_settings', [dated])
+  const at = (iso) => rows.rowToLiveStatus(dated, null, new Date(iso)).seasonal
+  assert.equal(at('2026-12-20T09:59:59Z'), null, 'before its start')
+  assert.deepEqual(at('2026-12-20T10:00:00Z'), { kind: 'file', url: '/uploads/greeting.mp4', title: 'Merry Christmas' }, 'from its start')
+  assert.ok(at('2026-12-26T15:58:59Z'), 'up to its end')
+  assert.equal(at('2026-12-26T15:59:00Z'), null, 'from its end on')
+  assert.ok(rows.rowToLiveStatus({ ...dated, seasonal_video_starts_at: null }, null, new Date('2026-01-01T00:00:00Z')).seasonal, 'no start: at once')
+  assert.ok(rows.rowToLiveStatus({ ...dated, seasonal_video_ends_at: null }, null, new Date('2030-01-01T00:00:00Z')).seasonal, 'no end: for as long as it is on')
+  assert.equal(rows.rowToLiveStatus({ ...dated, seasonal_video_on: false }, null, new Date('2026-12-24T00:00:00Z')).seasonal, null, 'switched off: not within any dates')
+  assert.deepEqual(
+    rows.rowToAdminLive(dated).seasonal,
+    { url: '/uploads/greeting.mp4', title: 'Merry Christmas', on: true, startsAt: dated.seasonal_video_starts_at, endsAt: dated.seasonal_video_ends_at },
+    'the admin reads its dates back',
+  )
+  // Before the migration adds the columns, a row has no dates: no start and no end.
+  const { seasonal_video_starts_at: _start, seasonal_video_ends_at: _end, ...older } = dated
+  assert.deepEqual(rows.rowToAdminLive(older).seasonal, { url: '/uploads/greeting.mp4', title: 'Merry Christmas', on: true, startsAt: null, endsAt: null })
 })
 
 await check('the site settings read back exactly as the built-in ones', async () => {

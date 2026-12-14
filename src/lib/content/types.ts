@@ -140,7 +140,10 @@ export interface LiveStatus {
   /** The show the admin features on the home page, in the Live band's Up next card (the head's review, R9); null: the next show on the schedule. */
   nextProgram: ProgramSummary | null
   lastStreamUrl: string | null
-  /** The seasonal greeting video, while switched on in the admin: the home page's Live slot plays it when nothing is live. */
+  /**
+   * The seasonal greeting video, while switched on in the admin and within its dates: the home
+   * page's banner plays it while nothing is live, and its Live slot while RBAC is live.
+   */
   seasonal: SeasonalVideo | null
 }
 

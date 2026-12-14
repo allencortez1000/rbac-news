@@ -74,7 +74,8 @@ export function fiveToday(stories: AdminStory[], exceptId: string | null, now: D
 /** How far ahead a story published now may be dated (clocks differ a little). */
 const AHEAD_MS = 5 * 60_000
 
-function fromManilaInput(value: string): string | null {
+/** A Manila date and time typed in a form ("2026-12-12T09:00", as <input type="datetime-local"> gives it), as an ISO instant; null when it is not one. */
+export function fromManilaInput(value: string): string | null {
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return null
   const date = new Date(`${value}:00${MANILA_OFFSET}`)
   return Number.isNaN(date.getTime()) ? null : date.toISOString()

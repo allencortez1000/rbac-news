@@ -9,6 +9,7 @@
  * keeps showing the pages it already has, rather than the built-in content.
  */
 import { uploadName } from '../admin/uploads'
+import { currentTime } from '../now'
 import {
   authorSummary,
   rowToAdVideo,
@@ -95,7 +96,7 @@ export const supabaseSource: ContentSource = {
     const row = await liveRow()
     if (!row) return seedLiveStatus(programs)
     const next = row.next_program_slug ? programs.find((p) => p.slug === row.next_program_slug) : undefined
-    const status = rowToLiveStatus(row, next ? programSummary(next) : null)
+    const status = rowToLiveStatus(row, next ? programSummary(next) : null, currentTime())
     return status.seasonal?.kind === 'file' ? { ...status, seasonal: { ...status.seasonal, url: direct(status.seasonal.url) } } : status
   },
 

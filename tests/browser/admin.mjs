@@ -4,8 +4,10 @@
 // with Rotate 90°, hidden and shown again, moved in "5 things today", scheduled and put out early,
 // scheduled and cancelled, kept as a draft and shown, and deleted from the list and from its page;
 // every link of the Stories page; every tab of the header; a show saved, changed, featured and
-// deleted; the Facebook live put on and ended; the seasonal video (on its own tab) uploaded and
-// turned off; advertisers' videos saved, moved, changed and deleted.
+// deleted; the Facebook live put on and ended; the seasonal video (on its own tab) uploaded, played
+// by the home page in its banner and, during a live, in its Live slot (and back in the banner once
+// the live ends, on the page still open), given dates, and turned off;
+// advertisers' videos saved, moved, changed and deleted.
 //
 // It never touches the real database. It starts the site itself without it (SUPABASE_URL and
 // SUPABASE_SECRET_KEY set empty, which Next.js keeps over .env.local), on a port nothing else uses,
@@ -396,26 +398,132 @@ try {
     await youtube.getByRole('alert').filter({ hasText: 'That is not the address of a video on YouTube.' }).waitFor({ timeout: 15000 })
   })
 
-  await step('seasonal video: Save, with an uploaded video, turned on; then turned off', async () => {
+  const greeting = named('greeting')
+  const seasonalForm = page.locator('form', { has: page.locator('#seasonal-file') })
+  const saveSeasonal = async (message) => {
+    await seasonalForm.getByRole('button', { name: 'Save', exact: true }).click()
+    await seasonalForm.getByRole('status').filter({ hasText: message }).waitFor({ timeout: 30000 })
+  }
+  /** The home page as a new visitor opens it, in a browser of its own, without loading Facebook's and YouTube's players. */
+  const homePage = async () => {
+    const visitor = await browser.newContext({ viewport: { width: 1280, height: 900 } })
+    await visitor.route((url) => url.origin !== BASE, (route) => route.abort())
+    const home = await visitor.newPage()
+    home.on('pageerror', (error) => pageErrors.push(`home page: ${error.message}`))
+    // The players' own files are not loaded here on purpose.
+    home.on('console', (message) => message.type() === 'error' && !/Failed to load resource|net::ERR_/.test(message.text()) && pageErrors.push(`home page: ${message.text()}`))
+    await home.goto(`${BASE}/`)
+    await hydrated(home)
+    await home.waitForTimeout(300)
+    const band = home.locator('section[aria-labelledby="live-band-title"]')
+    return {
+      home,
+      band,
+      inBanner: home.locator(`section[aria-label="${greeting}"] video[aria-label="${greeting}"]`),
+      inBand: band.locator(`video[aria-label="${greeting}"]`),
+      close: () => visitor.close(),
+    }
+  }
+
+  await step('seasonal video: Save, with an uploaded video, turned on', async () => {
     await page.goto(`${BASE}/admin/seasonal`)
     await hydrated(page)
-    const seasonal = page.locator('form', { has: page.locator('#seasonal-file') })
     await page.setInputFiles('#seasonal-file', VIDEO)
-    await page.fill('#seasonal-title', named('greeting'))
+    await page.fill('#seasonal-title', greeting)
     await page.check('#seasonal-on')
-    await seasonal.getByRole('button', { name: 'Save', exact: true }).click()
-    await seasonal.getByRole('status').filter({ hasText: 'Saved: the home page’s Live slot plays it' }).waitFor({ timeout: 30000 })
+    await saveSeasonal('Saved: the home page plays it from now on')
     expect(await page.locator('video[aria-label="The video saved now"]').count(), 'the saved video is not shown')
     const src = await page.locator('video[aria-label="The video saved now"]').getAttribute('src')
     const served = await fetch(`${BASE}${src}`, { headers: { Range: 'bytes=0-15' } })
     expect([200, 206].includes(served.status), `the uploaded video answered ${served.status}`)
+    return src
+  })
+
+  await step('home page: while nothing is live, the banner plays the greeting, and the Live slot offers replays', async () => {
+    const { band, inBanner, inBand, close } = await homePage()
+    try {
+      await inBanner.waitFor({ state: 'attached', timeout: 10000 })
+      expect((await inBand.count()) === 0, 'the Live slot plays the greeting too')
+      expect(await band.getByText('Watch replays').count(), 'the Live slot does not offer replays')
+    } finally {
+      await close()
+    }
+  })
+
+  await step('home page: while RBAC is live, the live takes the banner and the greeting moves down to the Live slot, and back up once the live ends, without a reload', async () => {
+    await page.goto(`${BASE}/admin/live`)
+    await hydrated(page)
+    const facebook = page.locator('form[aria-labelledby="facebook-heading"]')
+    const endLive = async () => {
+      await facebook.getByRole('button', { name: 'End the live' }).click()
+      await facebook.getByRole('status').filter({ hasText: 'Ended:' }).waitFor({ timeout: 15000 })
+    }
+    await facebook.locator('#facebook-url').fill('https://www.facebook.com/rbacnews/videos/1234567890123456/')
+    await facebook.locator('#facebook-title').fill(named('live'))
+    await facebook.getByRole('button', { name: 'Put it on the site' }).click()
+    await facebook.getByRole('status').filter({ hasText: 'Saved:' }).waitFor({ timeout: 15000 })
+    let live = true
+    try {
+      const { home, inBanner, inBand, close } = await homePage()
+      try {
+        await home.locator('section[aria-label^="Live now"] iframe[title$="(Facebook Live)"]').waitFor({ state: 'attached', timeout: 20000 })
+        await inBand.waitFor({ state: 'attached', timeout: 10000 })
+        expect((await inBanner.count()) === 0, 'the banner still plays the greeting during the live')
+        live = false
+        await endLive()
+        // The page stays open. The banner asks again every two minutes, and at once when the visitor
+        // comes back to the tab, which this does in place of the wait.
+        await home.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+        await inBanner.waitFor({ state: 'attached', timeout: 10000 })
+        await inBand.waitFor({ state: 'detached', timeout: 10000 })
+      } finally {
+        await close()
+      }
+    } finally {
+      if (live) await endLive()
+    }
+  })
+
+  await step('home page: opened after the live, it has the greeting in the banner', async () => {
+    const { inBanner, inBand, close } = await homePage()
+    try {
+      await inBanner.waitFor({ state: 'attached', timeout: 10000 })
+      expect((await inBand.count()) === 0, 'the Live slot still plays the greeting')
+    } finally {
+      await close()
+    }
+  })
+
+  await step('seasonal video: an end already past is refused; with a start to come, the home page waits for it', async () => {
+    await page.goto(`${BASE}/admin/seasonal`)
+    await hydrated(page)
+    await page.fill('#seasonal-ends', '2020-01-01T00:00')
+    await seasonalForm.getByRole('button', { name: 'Save', exact: true }).click()
+    await seasonalForm.getByRole('alert').filter({ hasText: 'That end has passed' }).waitFor({ timeout: 15000 })
+    await page.fill('#seasonal-ends', '')
+    // The day after tomorrow, 6:00 PM in Manila.
+    const later = new Date(Date.now() + 2 * 86_400_000 + 8 * 3_600_000).toISOString().slice(0, 10)
+    await page.fill('#seasonal-starts', `${later}T18:00`)
+    await saveSeasonal('Saved: the home page plays it from ')
+    const status = await page.locator('[data-seasonal-status]').textContent()
+    expect(status.trim().startsWith('Starts '), `the status says “${status.trim()}”`)
+    const { home, inBanner, inBand, close } = await homePage()
+    try {
+      await home.locator('img[alt^="RBAC News Online"]').waitFor({ state: 'attached', timeout: 10000 })
+      expect((await inBanner.count()) === 0 && (await inBand.count()) === 0, 'the home page plays the greeting before its start')
+    } finally {
+      await close()
+    }
+    return status.trim()
+  })
+
+  await step('seasonal video: switched off, which a reload keeps', async () => {
+    await page.fill('#seasonal-starts', '')
     await page.uncheck('#seasonal-on')
-    await seasonal.getByRole('button', { name: 'Save', exact: true }).click()
-    await seasonal.getByRole('status').filter({ hasText: 'Saved, switched off' }).waitFor({ timeout: 15000 })
+    await saveSeasonal('Saved, switched off')
     await page.reload()
     await hydrated(page)
     expect(!(await page.isChecked('#seasonal-on')), 'the video is still switched on after a reload')
-    return src
   })
 
   // ── advertisers' videos ──

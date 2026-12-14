@@ -4,6 +4,8 @@ import { startTransition, useActionState, useEffect, useRef, useState, type Form
 import { ArrowButton } from '@/components/ui/ArrowButton'
 import { VIDEO_TYPES } from '@/lib/admin/uploads'
 import { cx } from '@/lib/cx'
+import { formatManilaMoment } from '@/lib/dates'
+import { currentTime } from '@/lib/now'
 import { saveSeasonal, type SeasonalFormState } from '../../actions'
 import { errorClass, fieldClass, hintClass, labelClass, noticeClass, panelClass } from '../../ui'
 import { megabytes, uploadVideo, uploadVideoDirect } from '../videoUpload'
@@ -14,23 +16,33 @@ interface SeasonalFormProps {
   maxBytes: number
   /** The video goes straight to the database's storage (Supabase) instead of through the site's server. */
   direct: boolean
+  /** When the server made the page (ISO), so the page and the browser say the same about the dates. */
+  renderedAt: string
 }
 
 const isUpload = (url: string) => url.startsWith('/uploads/')
+/** An instant as "YYYY-MM-DDTHH:mm" in Manila (UTC+8 all year), for <input type="datetime-local">; empty for none. */
+const manilaInput = (iso: string | null | undefined) => (iso ? new Date(Date.parse(iso) + 8 * 3_600_000).toISOString().slice(0, 16) : '')
+/** A typed Manila date and time, as an instant (NaN when not one). */
+const typedTime = (value: string) => Date.parse(`${value}:00+08:00`)
 
 /**
  * The seasonal greeting video (the head's review, R7): uploaded, or a Facebook or YouTube
- * address; a title; and a switch. While switched on, the home page's Live slot plays it whenever
- * nothing is live; a live always comes first, and the video never shows a LIVE badge. It has its
- * own tab in the admin, Seasonal video (page.tsx), which explains this above the form.
+ * address; a title; its dates; and a switch. While switched on and within its dates, the home page
+ * plays it in its banner while nothing is live, and in its Live slot while RBAC is live; it never
+ * shows a LIVE badge. It has its own tab in the admin, Seasonal video (page.tsx), which explains
+ * this above the form.
  */
-export function SeasonalForm({ saved: initial, maxBytes, direct }: SeasonalFormProps) {
+export function SeasonalForm({ saved: initial, maxBytes, direct, renderedAt }: SeasonalFormProps) {
   const [state, dispatch, saving] = useActionState(saveSeasonal, { error: null, message: null, seasonal: initial })
   const saved = state.seasonal
   const [file, setFile] = useState<File | null>(null)
   const [link, setLink] = useState(saved && !isUpload(saved.url) ? saved.url : '')
   const [title, setTitle] = useState(saved?.title ?? '')
+  const [startsAt, setStartsAt] = useState(manilaInput(saved?.startsAt))
+  const [endsAt, setEndsAt] = useState(manilaInput(saved?.endsAt))
   const [on, setOn] = useState(saved?.on ?? true)
+  const [now, setNow] = useState(() => Date.parse(renderedAt))
   const [progress, setProgress] = useState<number | null>(null)
   const [problem, setProblem] = useState<{ error: string; field?: string } | null>(null)
   // The upload of the chosen file, kept if saving fails afterwards so it is not sent twice.
@@ -45,7 +57,10 @@ export function SeasonalForm({ saved: initial, maxBytes, direct }: SeasonalFormP
       if (fileInput.current) fileInput.current.value = ''
       setLink(state.seasonal && !isUpload(state.seasonal.url) ? state.seasonal.url : '')
       setTitle(state.seasonal?.title ?? '')
+      setStartsAt(manilaInput(state.seasonal?.startsAt))
+      setEndsAt(manilaInput(state.seasonal?.endsAt))
       setOn(state.seasonal?.on ?? true)
+      setNow(currentTime().getTime())
     }
   }, [state])
   useEffect(() => {
@@ -63,12 +78,29 @@ export function SeasonalForm({ saved: initial, maxBytes, direct }: SeasonalFormP
     setLink('')
   }
 
+  /** What is wrong with the dates, before a video is uploaded for nothing; the server checks them again. */
+  const datesProblem = (): { error: string; field: string } | null => {
+    const from = startsAt ? typedTime(startsAt) : null
+    const until = endsAt ? typedTime(endsAt) : null
+    if (from !== null && Number.isNaN(from)) return { error: 'Give the start as a date and a time, or leave it empty.', field: 'seasonal-starts' }
+    if (until !== null && Number.isNaN(until)) return { error: 'Give the end as a date and a time, or leave it empty.', field: 'seasonal-ends' }
+    if (from !== null && until !== null && until <= from) return { error: 'The end must come after the start.', field: 'seasonal-ends' }
+    const endChanged = !saved?.endsAt || until !== Date.parse(saved.endsAt)
+    if (on && until !== null && endChanged && until <= currentTime().getTime())
+      return { error: 'That end has passed: give a later one, or leave it empty to show the video until you switch it off.', field: 'seasonal-ends' }
+    return null
+  }
+
   const send = async (intent: 'save' | 'remove') => {
     setProblem(null)
+    const wrong = intent === 'save' ? datesProblem() : null
+    if (wrong) return setProblem(wrong)
     const form = new FormData()
     form.set('intent', intent)
     form.set('link', link)
     form.set('title', title)
+    form.set('startsAt', startsAt)
+    form.set('endsAt', endsAt)
     if (on) form.set('on', 'on')
     if (intent === 'save' && file) {
       if (uploaded.current?.file !== file) {
@@ -91,7 +123,21 @@ export function SeasonalForm({ saved: initial, maxBytes, direct }: SeasonalFormP
     void send('save')
   }
 
-  const status = !saved ? 'No video set.' : saved.on ? `On the home page: ${saved.title || 'the greeting video'}` : 'Set, switched off.'
+  const when = (iso: string) => formatManilaMoment(iso, new Date(now))
+  const ended = Boolean(saved?.endsAt && Date.parse(saved.endsAt) <= now)
+  const waiting = Boolean(saved?.startsAt && Date.parse(saved.startsAt) > now)
+  const showing = Boolean(saved?.on && !ended && !waiting)
+  const status = !saved
+    ? 'No video set.'
+    : !saved.on
+      ? 'Set, switched off.'
+      : ended && saved.endsAt
+        ? `Ended ${when(saved.endsAt)}.`
+        : waiting && saved.startsAt
+          ? `Starts ${when(saved.startsAt)}.`
+          : saved.endsAt
+            ? `On the home page until ${when(saved.endsAt)}.`
+            : `On the home page: ${saved.title || 'the greeting video'}`
 
   return (
     <form onSubmit={onSubmit} aria-labelledby="seasonal-heading" className={cx(panelClass, 'space-y-5')}>
@@ -99,8 +145,8 @@ export function SeasonalForm({ saved: initial, maxBytes, direct }: SeasonalFormP
         <h2 id="seasonal-heading" className="headline text-[26px] leading-none">
           The video
         </h2>
-        <p className="flex items-center gap-2 text-[15px]">
-          <span className={cx('inline-block size-2.5 rounded-full', saved?.on ? 'bg-ink' : 'bg-field')} aria-hidden="true" />
+        <p className="flex items-center gap-2 text-[15px]" data-seasonal-status>
+          <span className={cx('inline-block size-2.5 rounded-full', showing ? 'bg-ink' : 'bg-field')} aria-hidden="true" />
           {status}
         </p>
       </div>
@@ -170,13 +216,32 @@ export function SeasonalForm({ saved: initial, maxBytes, direct }: SeasonalFormP
           Title
         </label>
         <input id="seasonal-title" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Merry Christmas from RBAC News" className={cx(fieldClass, 'h-12')} />
-        <p className={hintClass}>Shown under the video. Left empty: “A greeting from RBAC News”.</p>
+        <p className={hintClass}>Shown under the video in the Live slot. Left empty: “A greeting from RBAC News”.</p>
+      </div>
+      <div>
+        <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+          <div>
+            <label htmlFor="seasonal-starts" className={labelClass}>
+              Show from
+            </label>
+            <input id="seasonal-starts" type="datetime-local" value={startsAt} onChange={(event) => setStartsAt(event.target.value)} className={cx(fieldClass, 'h-12')} />
+            <p className={hintClass}>Empty: as soon as it is saved.</p>
+          </div>
+          <div>
+            <label htmlFor="seasonal-ends" className={labelClass}>
+              Until
+            </label>
+            <input id="seasonal-ends" type="datetime-local" value={endsAt} onChange={(event) => setEndsAt(event.target.value)} className={cx(fieldClass, 'h-12')} />
+            <p className={hintClass}>Empty: until you switch it off or remove it.</p>
+          </div>
+        </div>
+        <p className={hintClass}>Philippine time. The home page follows these times within a few minutes.</p>
       </div>
       <label className="flex cursor-pointer items-start gap-3">
         <input type="checkbox" id="seasonal-on" checked={on} onChange={(event) => setOn(event.target.checked)} className="mt-1 size-4 shrink-0 accent-[var(--color-rbac-red)]" />
         <span>
           <span className="block text-[15.5px] leading-snug">Show it on the home page</span>
-          <span className="block text-[13.5px] leading-snug text-ink-soft">Unticked: kept here, and the Live slot shows “Watch replays” instead.</span>
+          <span className="block text-[13.5px] leading-snug text-ink-soft">Unticked: kept here, and the home page shows its usual banner instead.</span>
         </span>
       </label>
       <div className="flex flex-wrap items-center gap-3 pt-1">

@@ -51,7 +51,12 @@ export default async function HomePage() {
   return (
     <>
       <h1 className="sr-only">RBAC News: the latest stories</h1>
-      <LiveHero channelId={live.youtubeChannelId || null} ticker={selectTicker(articles, site.ticker?.labels)} />
+      <LiveHero
+        channelId={live.youtubeChannelId || null}
+        ticker={selectTicker(articles, site.ticker?.labels)}
+        seasonal={live.seasonal}
+        liveSetByHand={live.isLive}
+      />
       {stories && <TodayStrip strip={stories.today} now={now} />}
       {/* The radio band appears once there is a programme on air, featured or next. */}
       {(onAir || upNext) && (

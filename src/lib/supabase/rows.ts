@@ -285,6 +285,9 @@ export interface LiveRow {
   seasonal_video_url?: string | null
   seasonal_video_title?: string | null
   seasonal_video_on?: boolean
+  /** Added by the seasonal video's dates (20261214090000): absent before it runs. */
+  seasonal_video_starts_at?: string | null
+  seasonal_video_ends_at?: string | null
   updated_at: string | null
   updated_by: string | null
 }
@@ -300,22 +303,40 @@ export interface AdminSeasonal {
   url: string
   title: string
   on: boolean
+  /** When the home page starts showing it (an ISO instant); null: as soon as it is switched on. */
+  startsAt: string | null
+  /** When it stops; null: not until it is switched off or removed. */
+  endsAt: string | null
 }
 
 export function rowToAdminSeasonal(row: LiveRow | null): AdminSeasonal | null {
-  return row?.seasonal_video_url ? { url: row.seasonal_video_url, title: row.seasonal_video_title ?? '', on: Boolean(row.seasonal_video_on) } : null
+  if (!row?.seasonal_video_url) return null
+  return {
+    url: row.seasonal_video_url,
+    title: row.seasonal_video_title ?? '',
+    on: Boolean(row.seasonal_video_on),
+    startsAt: row.seasonal_video_starts_at ?? null,
+    endsAt: row.seasonal_video_ends_at ?? null,
+  }
 }
 
-/** The seasonal video the site shows: only while it is switched on. */
-export function seasonalVideo(saved: AdminSeasonal | null): SeasonalVideo | null {
-  return saved?.on && saved.url ? { kind: seasonalKind(saved.url), url: saved.url, title: saved.title } : null
+/** Whether `now` is within the seasonal video's dates: from its start, if it has one, until its end, if it has one. */
+export function seasonalWithin(dates: Pick<AdminSeasonal, 'startsAt' | 'endsAt'>, now: Date): boolean {
+  const time = now.getTime()
+  return !(dates.startsAt && Date.parse(dates.startsAt) > time) && !(dates.endsAt && Date.parse(dates.endsAt) <= time)
+}
+
+/** The seasonal video the site shows: only while it is switched on and within its dates. */
+export function seasonalVideo(saved: AdminSeasonal | null, now: Date = new Date()): SeasonalVideo | null {
+  return saved?.on && saved.url && seasonalWithin(saved, now) ? { kind: seasonalKind(saved.url), url: saved.url, title: saved.title } : null
 }
 
 /**
  * What the home banner and the Live page show. A live set in the admin makes the site live: on
- * Facebook (which comes first, as on the site's players), or on YouTube with that video.
+ * Facebook (which comes first, as on the site's players), or on YouTube with that video. `now`
+ * decides whether the seasonal video is within its dates.
  */
-export function rowToLiveStatus(row: LiveRow, nextProgram: ProgramSummary | null): LiveStatus {
+export function rowToLiveStatus(row: LiveRow, nextProgram: ProgramSummary | null, now: Date = new Date()): LiveStatus {
   const status: LiveStatus = {
     isLive: false,
     platform: null,
@@ -324,7 +345,7 @@ export function rowToLiveStatus(row: LiveRow, nextProgram: ProgramSummary | null
     title: row.title || 'RBAC News Live',
     nextProgram,
     lastStreamUrl: row.last_stream_url,
-    seasonal: seasonalVideo(rowToAdminSeasonal(row)),
+    seasonal: seasonalVideo(rowToAdminSeasonal(row), now),
   }
   if (row.facebook_url) return { ...status, isLive: true, platform: 'facebook', title: row.facebook_title || status.title }
   return row.youtube_url ? { ...status, isLive: true, platform: 'youtube', youtubeUrl: row.youtube_url, title: row.youtube_title || status.title } : status

@@ -279,7 +279,7 @@ export async function putLive(platform: 'facebook' | 'youtube', value: { url: st
   must(await db().from('live_settings').upsert({ id: 1, ...change, updated_at: new Date().toISOString(), updated_by: username }), 'saving the live')
 }
 
-/** Saves the seasonal video (its address, title and whether the home page shows it), or with null removes it. */
+/** Saves the seasonal video (its address, title, whether the home page shows it, and its dates), or with null removes it. */
 export async function putSeasonal(value: AdminStore['seasonal'], username: string): Promise<void> {
   if (!usingSupabase()) {
     await legacy.updateAdminStore((store) => {
@@ -287,7 +287,13 @@ export async function putSeasonal(value: AdminStore['seasonal'], username: strin
     })
     return
   }
-  const change = { seasonal_video_url: value?.url ?? null, seasonal_video_title: value?.title || null, seasonal_video_on: Boolean(value?.on) }
+  const change = {
+    seasonal_video_url: value?.url ?? null,
+    seasonal_video_title: value?.title || null,
+    seasonal_video_on: Boolean(value?.on),
+    seasonal_video_starts_at: value?.startsAt ?? null,
+    seasonal_video_ends_at: value?.endsAt ?? null,
+  }
   must(await db().from('live_settings').upsert({ id: 1, ...change, updated_at: new Date().toISOString(), updated_by: username }), 'saving the seasonal video')
 }
 

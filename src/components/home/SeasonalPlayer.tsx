@@ -6,29 +6,35 @@ import { FacebookPlayer } from '@/components/live/FacebookLive'
 import type { SeasonalVideo } from '@/lib/content/types'
 
 /**
- * The seasonal greeting video in the home page's Live slot (the head's review, R7), filling the
- * positioned box it is put in. It loads and starts, without sound, only once the slot is on
- * screen, so visitors who never scroll that far do not download it; an uploaded video pauses
- * again when the slot leaves the screen. Never a LIVE badge.
+ * The seasonal greeting video (the head's review, R7), in the home page's banner or Live slot,
+ * filling the positioned box it is put in. It loads and starts, without sound, only once the box is
+ * on screen, so visitors who never scroll that far do not download it; an uploaded video pauses
+ * again when the box leaves the screen. Visitors who asked for less motion or to save data press
+ * play themselves, as with the banner's live player. Never a LIVE badge.
  */
 export function SeasonalPlayer({ video }: { video: SeasonalVideo }) {
   const box = useRef<HTMLDivElement>(null)
   const player = useRef<HTMLVideoElement>(null)
   const [seen, setSeen] = useState(false)
+  const [still, setStill] = useState(false)
   const title = video.title || 'A greeting from RBAC News'
 
   useEffect(() => {
     const element = box.current
     if (!element) return
+    const quiet =
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData)
+    setStill(quiet)
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) setSeen(true)
         const file = player.current
         if (!file) return
         if (!entry.isIntersecting) return file.pause()
-        // Given its address here, not in the markup, so nothing loads before the slot is on screen.
+        // Given its address here, not in the markup, so nothing loads before the box is on screen.
         if (file.getAttribute('src') !== video.url) file.src = video.url
-        file.play().catch(() => undefined)
+        if (!quiet) file.play().catch(() => undefined)
       },
       { threshold: 0.5 },
     )
@@ -46,14 +52,14 @@ export function SeasonalPlayer({ video }: { video: SeasonalVideo }) {
           loop
           playsInline
           controls
-          preload="none"
+          preload={still ? 'metadata' : 'none'}
           aria-label={title}
           className="absolute inset-0 h-full w-full object-contain"
         />
       )}
       {seen && id && (
         <iframe
-          src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&playsinline=1&rel=0&loop=1&playlist=${id}`}
+          src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=${still ? 0 : 1}&mute=1&playsinline=1&rel=0&loop=1&playlist=${id}`}
           title={`${title} (YouTube video)`}
           allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
           allowFullScreen

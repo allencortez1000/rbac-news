@@ -15,6 +15,7 @@ import { useYouTubeLive } from '@/components/live/LiveStage'
 import { cx } from '@/lib/cx'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 import { SeasonalPlayer } from './SeasonalPlayer'
+import { useSeasonalSpot } from './seasonalSpot'
 
 /** The show in the Up next card: the next on the schedule, or the one the admin features (with its next time on air, if it has one). */
 export interface UpNext {
@@ -65,12 +66,12 @@ function useCountdown(startsAt: string | null | undefined): string {
 const PLATFORM = { facebook: 'Facebook', youtube: 'YouTube' } as const
 
 /**
- * The home page's night band. Left, the live slot: while RBAC is live, the way to the stream (with
- * the LIVE badge); otherwise the seasonal greeting video when the admin has one on (R7, no badge),
- * or "Watch replays", with no badge. Right, the programme on the schedule now, or the show the admin
- * features, or the next on the schedule. Right, the programme on the schedule
- * now, or next. Only the live status (set in the admin, polled every 10 seconds) turns on a live
- * mark here, never the schedule (the head's review, R8).
+ * The home page's night band. Left, the live slot: while RBAC is live, the seasonal greeting video
+ * when the admin has one on (R7, no badge; the live then plays in the banner above, which has the
+ * greeting the rest of the time), or else the way to the stream (with the LIVE badge); while nothing
+ * is live, "Watch replays", with no badge. Right, the programme on the schedule now, or the show the
+ * admin features, or the next on the schedule. Only the live status (set in the admin, polled every
+ * 10 seconds) turns on a live mark here, never the schedule (the head's review, R8).
  */
 export function LiveBand({ live: initialLive, onAir, next, featured = false, thumbnail, text, watchYouTube = true, replays, poll = true }: LiveBandProps) {
   const sectionRef = useRef<HTMLElement>(null)
@@ -103,8 +104,10 @@ export function LiveBand({ live: initialLive, onAir, next, featured = false, thu
   // The programme's slot is now and RBAC is live: then, and only then, it is on air.
   const onAirLive = Boolean(onAir) && liveNow
   const replay = replays ?? { url: live.youtubeUrl, platform: 'youtube' as const }
-  // Live comes first; the greeting only fills the slot while nothing is live.
-  const seasonal = !liveNow ? live.seasonal ?? null : null
+  // The greeting plays here while RBAC is live, the banner then showing the live; the rest of the time
+  // the banner plays it. Until the banner has said where (and on a page without it), the live the server read decides.
+  const placed = useSeasonalSpot()
+  const seasonal = (placed ?? (liveNow ? 'band' : 'banner')) === 'band' ? (live.seasonal ?? null) : null
   const seasonalTitle = seasonal?.title || 'A greeting from RBAC News'
   const slotPicture = thumbnail ? (
     <Image src={thumbnail} alt="" fill sizes="(min-width: 1280px) 800px, 100vw" className="object-cover opacity-80" />
@@ -141,6 +144,8 @@ export function LiveBand({ live: initialLive, onAir, next, featured = false, thu
                   <span className="live-dot" aria-hidden="true" />
                   Live now
                 </span>
+              ) : seasonal ? (
+                <SeasonalPlayer video={seasonal} />
               ) : liveNow ? (
                 <Link href="/live" className="absolute inset-0 block" onClick={() => trackEvent('outbound_live', { state: 'live' })} aria-label={`Watch RBAC News live on ${PLATFORM[livePlatform]}`}>
                   {slotPicture}
@@ -150,8 +155,6 @@ export function LiveBand({ live: initialLive, onAir, next, featured = false, thu
                   </span>
                   {playMark}
                 </Link>
-              ) : seasonal ? (
-                <SeasonalPlayer video={seasonal} />
               ) : (
                 <a href={replay.url} target="_blank" rel="noopener noreferrer" className="absolute inset-0 block" onClick={() => trackEvent('outbound_replays', { platform: replay.platform })} aria-label={`Watch replays on ${PLATFORM[replay.platform]} (opens in a new tab)`}>
                   {slotPicture}
@@ -163,12 +166,12 @@ export function LiveBand({ live: initialLive, onAir, next, featured = false, thu
               )}
             </div>
             <p className="headline mt-6 text-[30px] leading-[1.02] md:text-[40px]">
-              {detected || liveNow ? (
+              {seasonal && !detected ? (
+                seasonalTitle
+              ) : detected || liveNow ? (
                 <Link href="/live" className="underline-draw">
                   {detected ? detected.title : live.title || 'RBAC News Live'}
                 </Link>
-              ) : seasonal ? (
-                seasonalTitle
               ) : (
                 <a href={replay.url} target="_blank" rel="noopener noreferrer" className="underline-draw">
                   Watch replays
@@ -178,10 +181,10 @@ export function LiveBand({ live: initialLive, onAir, next, featured = false, thu
             <p className="mt-2 max-w-xl text-[16px] leading-snug text-night-soft">
               {detected
                 ? 'Live now from RBAC News. The stream starts muted: use the player’s volume control to hear it.'
-                : liveNow
-                  ? `RBAC News is live on ${PLATFORM[livePlatform]} now. Watch it on the Live page.`
-                  : seasonal
-                    ? 'A message from all of us at RBAC News. The video starts muted: use its volume control to hear it.'
+                : seasonal
+                  ? 'A message from all of us at RBAC News, while we are live. The video starts muted: use its volume control to hear it.'
+                  : liveNow
+                    ? `RBAC News is live on ${PLATFORM[livePlatform]} now. Watch it on the Live page.`
                     : `Nothing is live right now. Our past broadcasts are on ${PLATFORM[replay.platform]}.`}
             </p>
           </div>

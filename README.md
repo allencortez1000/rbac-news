@@ -88,9 +88,14 @@ In it, editors can:
   `RBAC_FACEBOOK_LIVE_URL`, when set, comes before the admin's Facebook address (the page says so).
 - **Play a greeting for the season**: Seasonal video → upload the video (MP4 or WebM, up to 50 MB
   with the database; best kept to a minute and a half) or paste its address on Facebook or
-  YouTube, give it a title if wanted → **Save**. While **Show it on the home page** is ticked, the
-  home page's Live slot plays it, without sound until the visitor turns it on, whenever nothing is
-  live; a live always comes first. **Remove the video** takes it away, with its file.
+  YouTube, give it a title if wanted, and if wanted its dates, **Show from** and **Until**
+  (Philippine time; empty: at once, and until it is switched off) → **Save**. While **Show it on the
+  home page** is ticked and within its dates, the home page plays it in its banner, in place of the
+  picture and without sound until the visitor turns it on; while RBAC is live, the live takes the
+  banner and the greeting moves down to the Live slot. The home page follows the dates within a few
+  minutes. **Remove the video** takes it away, with its file. Every visitor of the home page then
+  downloads the video as it plays, so keep the file small, or use a YouTube address, which streams
+  at the size the visitor's connection takes.
 - **Show an advertiser's video**: Advertisers → **Add a video**. The video (MP4 or WebM, up to
   50 MB with the database; MP4 plays in every browser), the advertiser's name, and if wanted a title, a line of
   description and a picture shown before it plays; then **Save video**. The upload shows its
@@ -128,7 +133,9 @@ the site settings and advertisers' videos read back from them as the site has th
 `npm run verify:browser` does what the newsroom does, in Chrome: it signs in (a wrong password
 is refused), publishes, edits, turns, hides, schedules, drafts and deletes stories, moves the
 "5 things today" picks, saves and deletes a show, puts the Facebook live on and ends it, uploads
-the seasonal video and advertisers' videos, and signs out, each ending without an error. It starts
+the seasonal video and advertisers' videos, and signs out, each ending without an error. On the
+home page it sees the seasonal video play in the banner, move down to the Live slot while the
+Facebook live is on and come back once it ends, and wait for its start. It starts
 the built site itself without the database (`SUPABASE_URL` and `SUPABASE_SECRET_KEY` empty), so
 nothing real is changed, and stops before anything else if a save lands anywhere but its own folder.
 

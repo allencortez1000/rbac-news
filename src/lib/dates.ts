@@ -69,6 +69,19 @@ export function formatClock(hhmm: string): string {
   return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`
 }
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+/**
+ * "Dec 26, 11:59 PM" in Manila time, with the year when it is not this one ("Jan 6, 2027, 12:00 AM").
+ * Written out by hand, not with Intl, so a page and the browser that takes it over always agree.
+ */
+export function formatManilaMoment(iso: string, now: Date = currentTime()): string {
+  const local = new Date(Date.parse(iso) + 8 * 3_600_000).toISOString()
+  const year = local.slice(0, 4)
+  const thisYear = new Date(now.getTime() + 8 * 3_600_000).toISOString().slice(0, 4)
+  return `${MONTHS[Number(local.slice(5, 7)) - 1]} ${Number(local.slice(8, 10))}${year === thisYear ? '' : `, ${year}`}, ${formatClock(local.slice(11, 16))}`
+}
+
 /** Seconds to "m:ss". */
 export function formatDuration(seconds: number): string {
   const m = Math.floor(seconds / 60)

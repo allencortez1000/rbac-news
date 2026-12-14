@@ -53,8 +53,11 @@ export interface AdminStore {
   live: { facebookUrl: string; facebookTitle: string } | null
   /** The YouTube live set in the admin, if any: a video's address (https://www.youtube.com/watch?v=…). */
   youtube: { url: string; title: string } | null
-  /** The seasonal greeting video (an upload, or a Facebook or YouTube address), and whether the home page shows it. */
-  seasonal: { url: string; title: string; on: boolean } | null
+  /**
+   * The seasonal greeting video (an upload, or a Facebook or YouTube address), whether the home page
+   * shows it, and from when until when (ISO instants; null: no start, no end).
+   */
+  seasonal: { url: string; title: string; on: boolean; startsAt: string | null; endsAt: string | null } | null
   /** Advertisers' videos for the Advertise page, in the order they are shown. */
   ads: StoredAdVideo[]
   /** Shows added in the admin, and admin copies of built-in shows that were changed, by _id. */
@@ -112,7 +115,8 @@ export async function readAdminStore(): Promise<AdminStore> {
     deleted: saved.deleted ?? [],
     live: saved.live ?? null,
     youtube: saved.youtube ?? null,
-    seasonal: saved.seasonal ?? null,
+    // Saved before the video had dates: none, so on from the moment it is switched on.
+    seasonal: saved.seasonal ? { ...saved.seasonal, startsAt: saved.seasonal.startsAt ?? null, endsAt: saved.seasonal.endsAt ?? null } : null,
     ads: saved.ads ?? [],
     programs: saved.programs ?? {},
     deletedPrograms: saved.deletedPrograms ?? [],
