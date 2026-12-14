@@ -18,7 +18,15 @@ export function BusyDialog({ title, detail, progress = null }: BusyWork) {
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
+    // Neither Esc nor a click beside it closes it, where the browser knows closedby (Chrome, Edge,
+    // Firefox). Elsewhere Esc is refused here and in onCancel, and the window opens again if closed
+    // all the same (onClose); a click there in between would reach the page.
+    dialog.setAttribute('closedby', 'none')
     if (!dialog.open) dialog.showModal()
+    const noEsc = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') event.preventDefault()
+    }
+    window.addEventListener('keydown', noEsc, true)
     const stay = (event: BeforeUnloadEvent) => {
       event.preventDefault()
       event.returnValue = ''
@@ -32,6 +40,7 @@ export function BusyDialog({ title, detail, progress = null }: BusyWork) {
     }
     navigation?.addEventListener('navigate', hold)
     return () => {
+      window.removeEventListener('keydown', noEsc, true)
       window.removeEventListener('beforeunload', stay)
       navigation?.removeEventListener('navigate', hold)
       dialog.close()

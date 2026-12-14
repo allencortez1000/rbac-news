@@ -8,8 +8,8 @@
 // by the home page in its banner and, during a live, in its Live slot (and back in the banner once
 // the live ends, on the page still open), given dates, and turned off;
 // advertisers' videos saved, moved, changed and deleted. Each save, upload, move and delete must put
-// up the window over the page (BusyDialog), which nothing closes before the work is done, and which
-// stays up until the page a save opens is on screen.
+// up the window over the page (BusyDialog), which nothing closes before the work is done, not even
+// for a moment, and which stays up until the page a save opens is on screen.
 //
 // It never touches the real database. It starts the site itself without it (SUPABASE_URL and
 // SUPABASE_SECRET_KEY set empty, which Next.js keeps over .env.local), on a port nothing else uses,
@@ -103,7 +103,9 @@ async function step(name, check) {
     console.log(`ok    ${name}${detail ? `  (${detail})` : ''}`)
   } catch (error) {
     results.push(false)
-    console.log(`FAIL  ${name}\n      ${String(error?.message ?? error).split('\n')[0]}`)
+    // The line of this file it stopped at (a wait that ran out of time says only how long it waited).
+    const line = String(error?.stack ?? '').match(/admin\.mjs:(\d+)/)?.[1]
+    console.log(`FAIL  ${name}\n      ${String(error?.message ?? error).split('\n')[0]}${line ? `  (tests/browser/admin.mjs:${line})` : ''}`)
   }
 }
 const expect = (condition, message) => {
@@ -654,12 +656,18 @@ try {
         await busy.waitFor({ timeout: 10000 })
         const says = await busy.locator('[data-busy-title]').textContent()
         expect(says === 'Putting the live on the site…', `the window says “${says}”`)
+        // Never closed, even for a moment: a window that only opens again lets a click through meanwhile.
+        await busy.evaluate((dialog) => {
+          window.busyWindowClosed = 0
+          dialog.addEventListener('close', () => window.busyWindowClosed++)
+        })
         await other.keyboard.press('Escape')
         await other.keyboard.press('Escape')
         await other.mouse.click(6, 6)
         await other.mouse.click(tab.x + tab.width / 2, tab.y + tab.height / 2)
         await other.waitForTimeout(500)
         expect((await busy.count()) === 1, 'Esc or a click beside it closed the window')
+        expect((await other.evaluate(() => window.busyWindowClosed)) === 0, 'Esc closed the window for a moment (it opened again, but a click could reach the page meanwhile)')
         expect(new URL(other.url()).pathname === '/admin/live', `a click under the window opened ${other.url()}`)
         const asked = new Promise((resolve) =>
           other.once('dialog', (dialog) => {
