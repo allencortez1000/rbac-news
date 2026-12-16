@@ -21,8 +21,8 @@ const INTROS: Record<Section, string> = {
   sports: 'Bringing you the latest sports news, live updates, and in-depth analysis from around the world.',
 }
 
-/** Stories on one page of the feed: an even number, for its two columns. */
-const PAGE = 10
+/** Stories on one page of the feed; Next brings the following ones. */
+const PAGE = 5
 /** The lead story plus one page of the feed. */
 const FIRST_PAGE = PAGE + 1
 /** The newest stories in the sidebar, then "See all". */
