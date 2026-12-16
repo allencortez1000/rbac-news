@@ -14,7 +14,7 @@ const LINKS = [
 
 /** The admin's tabs. Where they do not fit on one line (a phone), they go on to a second one. */
 export function AdminNav({ className }: { className?: string }) {
-  const path = usePathname()
+  const path = usePathname() ?? '' // null only on a pages/ route (the 500 page), which has none of these
   return (
     <nav aria-label="Admin" className={cx('flex flex-wrap items-center gap-1', className)}>
       {LINKS.map((link) => {

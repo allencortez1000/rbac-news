@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
     '/api/og': ['./src/app/api/og/fonts/*.ttf', './public/brand/logo-white.svg'],
   },
   devIndicators: false,
+  // On Netlify, pictures uploaded in the admin are resized by its image CDN (src/lib/image-loader.ts).
+  env: { NEXT_PUBLIC_IMAGE_CDN: process.env.NETLIFY === 'true' ? '1' : '' },
   // The admin's story form sends its picture with it (up to 4 MB, src/app/admin/actions.ts).
   experimental: { serverActions: { bodySizeLimit: '5mb' } },
   images: {

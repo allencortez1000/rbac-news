@@ -35,7 +35,7 @@ interface SectionShowcaseProps {
 
 const storyHref = (article: ArticleSummary) => `/${article.section}/${article.slug}`
 
-/** One section on the home page: a full-width lead photo with its story panel, then a red tile and two cards. */
+/** One section on the home page: the lead photo beside its story panel, then a red tile and two cards. */
 export function SectionShowcase({
   section,
   lead,
@@ -55,17 +55,17 @@ export function SectionShowcase({
         <SectionHeader id={`home-${section}`} title={SECTION_LABELS[section]} label={label} intro={intro} tone={tone} />
       </div>
       <div className="mt-10 md:mt-12">
-        <div className="relative">
+        {/* On wide screens the photo and its story panel sit side by side, so the panel hides none of it. */}
+        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_440px]">
           <Link href={storyHref(lead)} prefetch={false} className="group relative block" tabIndex={-1} aria-hidden="true">
-            <div className="media-zoom relative aspect-[4/3] w-full overflow-hidden bg-night md:aspect-[16/9] lg:aspect-auto lg:h-[720px]">
-              {/* A portrait picture sits left of the story panel that covers the right of the photo on wide screens. */}
-              {image?.url && <StoryImage image={image} alt="" sizes="100vw" wholeClassName="lg:object-[30%_50%]" />}
+            <div className="media-zoom relative aspect-[4/3] w-full overflow-hidden bg-night md:aspect-[16/9] lg:aspect-auto lg:h-full lg:min-h-[620px]">
+              {image?.url && <StoryImage image={image} alt="" sizes="(min-width: 1024px) calc(100vw - 440px), 100vw" />}
               <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/45" />
               <p className="headline absolute left-5 top-5 text-[30px] leading-none text-white md:left-8 md:top-8 md:text-[44px]">{lead.kicker}</p>
               <p className="meta absolute bottom-5 left-5 text-white md:bottom-8 md:left-8">By {lead.author.name}</p>
             </div>
           </Link>
-          <div className="lg:absolute lg:bottom-6 lg:right-6 lg:top-6 lg:w-[420px]">
+          <div>
             <div className={cx('relative flex h-full flex-col p-6 md:p-8', dark ? 'bg-night-raised' : 'bg-paper-raised')}>
               <p className={cx('kicker', dark ? 'text-night-soft' : 'text-ink-soft')}>Lead story:</p>
               <article className="group relative mt-4">

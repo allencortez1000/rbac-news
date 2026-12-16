@@ -1,6 +1,7 @@
 'use client'
 
 import { useId, useState, type FormEvent } from 'react'
+import { formTicket, prepareFormTicket } from '@/components/forms/formTicket'
 import { trackEvent } from '@/lib/analytics'
 import { cx } from '@/lib/cx'
 
@@ -36,10 +37,11 @@ export function NewsletterForm({ source = 'home', tone = 'light', className }: N
     setError(null)
     setStatus('sending')
     try {
+      const ticket = await formTicket()
       const res = await fetch('/api/subscribe', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ email, source, website }),
+        body: JSON.stringify({ email, source, website, ticket }),
       })
       const data = (await res.json()) as SubscribeResponse
       if (!res.ok || !data.ok) throw new Error(data.error ?? 'Could not subscribe')
@@ -62,7 +64,7 @@ export function NewsletterForm({ source = 'home', tone = 'light', className }: N
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className={className} aria-describedby={`${id}-help`}>
+    <form onSubmit={onSubmit} onFocus={prepareFormTicket} noValidate className={className} aria-describedby={`${id}-help`}>
       <label htmlFor={`${id}-email`} className={cx('kicker block', dark ? 'text-night-soft' : 'text-ink-soft')}>
         Email address
       </label>

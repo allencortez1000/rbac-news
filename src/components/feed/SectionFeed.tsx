@@ -1,9 +1,9 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { StoryCard } from '@/components/cards/StoryCard'
 import { Reveal } from '@/components/motion/Reveal'
-import { ArrowButton } from '@/components/ui/ArrowButton'
+import { Pager, pageFromAddress, scrollToList, writePageToAddress } from '@/components/ui/Pager'
 import { cx } from '@/lib/cx'
 import type { ArticleSummary, Section, Tag } from '@/lib/content/types'
 
@@ -25,12 +25,21 @@ export interface SectionFeedProps {
 
 const FILTER_BUTTON = 'mono min-h-11 rounded-[2px] border px-3 text-[12px] uppercase tracking-[0.1em] transition-colors'
 
-/** A grid of story cards with tag filters and "Load more", paging through /api/articles. */
+/**
+ * A grid of story cards with tag filters, one page at a time (Previous, 1 2 3, Next), paging through
+ * /api/articles. The page and the tag are kept in the address (?page=, ?tag=).
+ */
 export function SectionFeed({ section, tag, author, initial, total: initialTotal, tags = [], pageSize = 9, skip = 0, columns = 3 }: SectionFeedProps) {
   const [activeTag, setActiveTag] = useState<string | null>(tag ?? null)
   const [items, setItems] = useState(initial)
   const [total, setTotal] = useState(initialTotal)
+  const [page, setPage] = useState(1)
   const [loading, setLoading] = useState(false)
+  const top = useRef<HTMLDivElement>(null)
+
+  // The lead story above the feed is left out of the unfiltered list only.
+  const before = (tagSlug: string | null) => (tagSlug && !tag ? 0 : skip)
+  const pages = Math.max(1, Math.ceil((total - before(activeTag)) / pageSize))
 
   const pageUrl = (offset: number, tagSlug: string | null) => {
     const params = new URLSearchParams()
@@ -42,53 +51,44 @@ export function SectionFeed({ section, tag, author, initial, total: initialTotal
     return `/api/articles?${params.toString()}`
   }
 
-  async function selectTag(next: string | null) {
-    setActiveTag(next)
+  async function show(nextPage: number, tagSlug: string | null, scroll = true) {
     setLoading(true)
     try {
-      // A filtered list starts from the top; the unfiltered one leaves out the lead story again.
-      const response = await fetch(pageUrl(next ? 0 : skip, next))
+      const response = await fetch(pageUrl(before(tagSlug) + (nextPage - 1) * pageSize, tagSlug))
       const data = (await response.json()) as { items: ArticleSummary[]; total: number }
       setItems(data.items)
       setTotal(data.total)
+      setActiveTag(tagSlug)
+      setPage(nextPage)
       const url = new URL(window.location.href)
-      if (next) url.searchParams.set('tag', next)
-      else url.searchParams.delete('tag')
-      window.history.replaceState(null, '', url.toString())
+      if (!tag) {
+        if (tagSlug) url.searchParams.set('tag', tagSlug)
+        else url.searchParams.delete('tag')
+        window.history.replaceState(window.history.state, '', url.toString())
+      }
+      writePageToAddress(nextPage)
+      if (scroll) scrollToList(top.current)
     } finally {
       setLoading(false)
     }
   }
 
-  async function loadMore() {
-    setLoading(true)
-    try {
-      const response = await fetch(pageUrl((activeTag ? 0 : skip) + items.length, activeTag))
-      const data = (await response.json()) as { items: ArticleSummary[]; total: number }
-      setItems((current) => [...current, ...data.items.filter((article) => !current.some((c) => c._id === article._id))])
-      setTotal(data.total)
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  // A shared link such as /news?tag=weather opens with that filter applied. Only on arrival:
-  // later changes to the URL come from this component.
+  // A shared link such as /news?tag=weather&page=3 opens on that filter and page. Only on arrival:
+  // later changes to the address come from this component.
   useEffect(() => {
-    if (tag) return
-    const fromUrl = new URLSearchParams(window.location.search).get('tag')
-    if (fromUrl && tags.some((t) => t.slug === fromUrl)) selectTag(fromUrl)
+    const fromUrl = tag ? null : new URLSearchParams(window.location.search).get('tag')
+    const tagSlug = fromUrl && tags.some((t) => t.slug === fromUrl) ? fromUrl : (tag ?? null)
+    const startPage = pageFromAddress()
+    if (startPage > 1 || tagSlug !== (tag ?? null)) show(startPage, tagSlug, false)
   }, [])
 
-  const shown = items.length + (activeTag ? 0 : skip)
-
   return (
-    <div>
+    <div ref={top}>
       {tags.length > 0 && !tag && (
         <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Filter by tag">
           <button
             type="button"
-            onClick={() => selectTag(null)}
+            onClick={() => show(1, null)}
             aria-pressed={!activeTag}
             className={cx(FILTER_BUTTON, activeTag ? 'border-field text-ink hover:bg-paper-raised' : 'border-ink bg-ink text-on-ink')}
           >
@@ -98,7 +98,7 @@ export function SectionFeed({ section, tag, author, initial, total: initialTotal
             <button
               key={t.slug}
               type="button"
-              onClick={() => selectTag(t.slug)}
+              onClick={() => show(1, t.slug)}
               aria-pressed={activeTag === t.slug}
               className={cx(FILTER_BUTTON, activeTag === t.slug ? 'border-ink bg-ink text-on-ink' : 'border-field text-ink hover:bg-paper-raised')}
             >
@@ -108,23 +108,17 @@ export function SectionFeed({ section, tag, author, initial, total: initialTotal
         </div>
       )}
       <p className="sr-only" aria-live="polite">
-        {loading ? 'Loading stories' : `${items.length} stories shown`}
+        {loading ? 'Loading stories' : `Page ${page} of ${pages}`}
       </p>
       {items.length === 0 && !loading && <p className="py-10 text-ink-soft">No stories yet.</p>}
-      <ul className={cx('grid grid-cols-1 border-l border-t border-rule sm:grid-cols-2', columns === 3 && 'lg:grid-cols-3')}>
+      <ul aria-busy={loading} className={cx('grid grid-cols-1 border-l border-t border-rule sm:grid-cols-2', columns === 3 && 'lg:grid-cols-3')}>
         {items.map((article, i) => (
           <Reveal key={article._id} as="li" index={i % 3} className="border-b border-r border-rule p-5">
             <StoryCard article={article} variant="lead" />
           </Reveal>
         ))}
       </ul>
-      {shown < total && (
-        <div className="mt-12 flex justify-center">
-          <ArrowButton onClick={loadMore} disabled={loading} variant="dark">
-            {loading ? 'Loading…' : 'Load more stories'}
-          </ArrowButton>
-        </div>
-      )}
+      <Pager page={page} pages={pages} onPage={(n) => show(n, activeTag)} label="Pages of stories" className={cx('mt-12', loading && 'pointer-events-none opacity-60')} />
     </div>
   )
 }

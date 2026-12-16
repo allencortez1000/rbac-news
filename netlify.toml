@@ -7,6 +7,11 @@
     NODE_VERSION = "24"
     NEXT_TELEMETRY_DISABLED = "1"
 
+# Netlify's image CDN resizes the pictures uploaded in the admin (src/lib/image-loader.ts); these
+# are the only outside addresses it takes: the public files of a Supabase project's storage.
+[images]
+  remote_images = ["https://[a-z0-9]+\\.supabase\\.co/storage/v1/object/public/.*"]
+
 [[plugins]]
   package = "@netlify/plugin-nextjs"
 

@@ -68,7 +68,7 @@ export function SiteHeader({ megaMenu, livePlatform, hasShows, status, contact }
   // follows it alone: off air there is no red dot, no Live pill and no Watch Live!.
   const live = useLiveNow(livePlatform)
   const isLive = Boolean(live)
-  const pathname = usePathname()
+  const pathname = usePathname() ?? '' // null only on a pages/ route (the 500 page), which has none of these
   const [scrolled, setScrolled] = useState(false)
   const [showFull, setShowFull] = useState(true)
   const [openSection, setOpenSection] = useState<Section | null>(null)

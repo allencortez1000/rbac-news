@@ -301,6 +301,27 @@ Netlify builds with `npm run build` and the Next.js runtime (`netlify.toml`). Se
 environment variables in the Netlify project, not in the repository: at least
 `ADMIN_SESSION_SECRET`, `SUPABASE_URL` and `SUPABASE_SECRET_KEY`.
 
+On Netlify, pictures uploaded through the admin (to Supabase Storage or `/uploads/`) are made
+smaller for each screen by Netlify's image service (`/.netlify/images`); `netlify.toml` allows the
+Supabase storage address for it. Elsewhere they are sent as they were uploaded.
+
+### Forms
+
+The newsletter and the inquiry form keep scripts out without a puzzle for the reader
+(`src/lib/server/formGuard.ts`):
+
+- the form asks `/api/form-ticket` for a signed ticket when it is first used, and the server takes
+  a send only with a ticket that is at least 2 seconds and at most 24 hours old;
+- one address may send each form at most 5 times in 10 minutes;
+- the database takes at most 3 inquiries an hour from one email, 30 inquiries an hour in all,
+  and 60 sign-ups an hour;
+- an inquiry may carry at most 5 links;
+- on both forms, a hidden field catches bots that fill in everything.
+
+If a page cannot be made (the database not answering, say), the reader sees "We lost the signal"
+with Try again, not a bare error: `error.tsx` in the site and the admin, `global-error.tsx`, and
+`src/pages/500.tsx` for a cached page that fails its first render.
+
 ## Project layout
 
 ```

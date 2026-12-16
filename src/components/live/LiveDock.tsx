@@ -136,7 +136,7 @@ interface LiveDockProps {
  * stays away for the rest of the visit. It leaves at its end, by the visitor's clock (seasonalClock.ts).
  */
 export function LiveDock({ seasonal = null, liveSetByHand = null }: LiveDockProps) {
-  const pathname = usePathname()
+  const pathname = usePathname() ?? '' // null only on a pages/ route (the 500 page), which has none of these
   const stagePlaying = useStagePlaying()
   const [live, setLive] = useState<LiveFound | null>(null)
   const [closed, setClosed] = useState<string | null>(null)

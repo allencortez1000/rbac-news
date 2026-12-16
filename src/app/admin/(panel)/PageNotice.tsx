@@ -20,7 +20,7 @@ interface PageNoticeProps extends Notice {
 export function PageNotice({ params, ...notice }: PageNoticeProps) {
   const search = useSearchParams()
   // The notice's parameters as the address has them now: empty once they are taken off.
-  const given = params.map((name) => search.get(name) ?? '').join('')
+  const given = params.map((name) => search?.get(name) ?? '').join('')
   useEffect(() => {
     if (!given) return
     busyWindow.say(notice)

@@ -3,6 +3,7 @@
 import { useId, useState, type ChangeEvent, type FormEvent, type InputHTMLAttributes } from 'react'
 import { trackEvent } from '@/lib/analytics'
 import { cx } from '@/lib/cx'
+import { formTicket, prepareFormTicket } from './formTicket'
 
 type Field = 'name' | 'company' | 'email' | 'phone' | 'budget' | 'message'
 type Values = Record<Field, string>
@@ -63,10 +64,11 @@ export function InquiryForm({ kind, initialMessage = '', className, tone = 'ligh
     }
     setStatus('sending')
     try {
+      const ticket = await formTicket()
       const response = await fetch('/api/inquiry', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ kind, ...values, website }),
+        body: JSON.stringify({ kind, ...values, website, ticket }),
       })
       const data = (await response.json()) as InquiryResponse
       if (!response.ok || !data.ok) throw new Error(data.error ?? 'Something went wrong. Please try again or email us directly.')
@@ -117,7 +119,7 @@ export function InquiryForm({ kind, initialMessage = '', className, tone = 'ligh
   )
 
   return (
-    <form onSubmit={onSubmit} noValidate className={cx('space-y-6', className)}>
+    <form onSubmit={onSubmit} onFocus={prepareFormTicket} noValidate className={cx('space-y-6', className)}>
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {input('name', 'Name', { autoComplete: 'name' }, true)}
         {input('company', kind === 'advertise' ? 'Company' : 'Organization', { autoComplete: 'organization' })}

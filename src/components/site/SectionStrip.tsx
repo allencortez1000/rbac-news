@@ -18,7 +18,7 @@ export interface StripItem {
  */
 export function SectionStrip({ items, livePlatform }: { items: StripItem[]; livePlatform: 'facebook' | 'youtube' | null }) {
   const isLive = Boolean(useLiveNow(livePlatform))
-  const pathname = usePathname()
+  const pathname = usePathname() ?? '' // null only on a pages/ route (the 500 page), which has none of these
   const list = useRef<HTMLUListElement>(null)
   const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`))
 
