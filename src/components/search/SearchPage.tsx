@@ -28,8 +28,8 @@ export function SearchPage() {
   }, [query])
 
   const results = ready ? search(query, MOST_RESULTS) : []
-  const pages = Math.max(1, Math.ceil(results.length / PER_PAGE))
-  const shownPage = Math.min(page, pages)
+  const pages = Math.ceil(results.length / PER_PAGE)
+  const shownPage = Math.max(1, Math.min(page, pages))
   const groups = groupBySection(results.slice((shownPage - 1) * PER_PAGE, shownPage * PER_PAGE))
   const goTo = (n: number) => {
     setPage(n)

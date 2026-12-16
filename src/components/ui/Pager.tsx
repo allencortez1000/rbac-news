@@ -3,9 +3,10 @@
 import { cx } from '@/lib/cx'
 
 /**
- * The pages of a long list: Previous, the page numbers (the first, the last and those around the
- * current one, with "…" between), Next. A list shows one page at a time, so a reader never has to
- * scroll through everything to reach an older story.
+ * The pages of a list: Previous, the page numbers (the first, the last and those around the current
+ * one, with "…" between), Next. A list shows one page at a time, so a reader never has to scroll
+ * through everything to reach an older story. It shows under every list that has something in it,
+ * even a list of one page (Previous and Next then greyed out); `pages` is 0 for an empty list.
  */
 export function Pager({ page, pages, onPage, label = 'Pages', tone = 'light', className }: {
   page: number
@@ -15,7 +16,7 @@ export function Pager({ page, pages, onPage, label = 'Pages', tone = 'light', cl
   tone?: 'light' | 'dark'
   className?: string
 }) {
-  if (pages <= 1) return null
+  if (pages < 1) return null
   const dark = tone === 'dark'
   const base = 'mono inline-flex min-h-11 min-w-11 items-center justify-center rounded-[2px] border px-3 text-[13px] transition-colors disabled:cursor-not-allowed disabled:opacity-40'
   const idle = dark ? 'border-night-rule text-white hover:border-white' : 'border-field text-ink hover:border-ink'

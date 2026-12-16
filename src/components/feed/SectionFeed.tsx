@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { StoryCard } from '@/components/cards/StoryCard'
 import { Reveal } from '@/components/motion/Reveal'
 import { Pager, pageFromAddress, scrollToList, writePageToAddress } from '@/components/ui/Pager'
+import { ALL_STORIES_EVENT } from './allStories'
 import { cx } from '@/lib/cx'
 import type { ArticleSummary, Section, Tag } from '@/lib/content/types'
 
@@ -39,7 +40,9 @@ export function SectionFeed({ section, tag, author, initial, total: initialTotal
 
   // The lead story above the feed is left out of the unfiltered list only.
   const before = (tagSlug: string | null) => (tagSlug && !tag ? 0 : skip)
-  const pages = Math.max(1, Math.ceil((total - before(activeTag)) / pageSize))
+  const lastPage = (all: number, tagSlug: string | null) => Math.max(1, Math.ceil((all - before(tagSlug)) / pageSize))
+  // The pages show under every list that has stories, even a list of one page.
+  const pages = items.length ? lastPage(total, activeTag) : 0
 
   const pageUrl = (offset: number, tagSlug: string | null) => {
     const params = new URLSearchParams()
@@ -56,6 +59,8 @@ export function SectionFeed({ section, tag, author, initial, total: initialTotal
     try {
       const response = await fetch(pageUrl(before(tagSlug) + (nextPage - 1) * pageSize, tagSlug))
       const data = (await response.json()) as { items: ArticleSummary[]; total: number }
+      // A page past the end (an old link, or stories taken down since): the last page instead.
+      if (!data.items.length && nextPage > 1 && nextPage > lastPage(data.total, tagSlug)) return await show(lastPage(data.total, tagSlug), tagSlug, scroll)
       setItems(data.items)
       setTotal(data.total)
       setActiveTag(tagSlug)
@@ -81,6 +86,15 @@ export function SectionFeed({ section, tag, author, initial, total: initialTotal
     const startPage = pageFromAddress()
     if (startPage > 1 || tagSlug !== (tag ?? null)) show(startPage, tagSlug, false)
   }, [])
+
+  // "See all" beside the list (the section's Latest, SeeAllStories) brings back its first page, unfiltered.
+  useEffect(() => {
+    const seeAll = () => {
+      if (page !== 1 || activeTag !== (tag ?? null)) show(1, tag ?? null, false)
+    }
+    window.addEventListener(ALL_STORIES_EVENT, seeAll)
+    return () => window.removeEventListener(ALL_STORIES_EVENT, seeAll)
+  }, [page, activeTag])
 
   return (
     <div ref={top}>

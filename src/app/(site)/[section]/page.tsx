@@ -6,6 +6,8 @@ import { StoryCard, StoryKicker, StoryMeta } from '@/components/cards/StoryCard'
 import { HouseAd } from '@/components/ui/HouseAd'
 import { OnAirWidget } from '@/components/shows/OnAirWidget'
 import { SectionFeed } from '@/components/feed/SectionFeed'
+import { SeeAllStories } from '@/components/feed/SeeAllStories'
+import { ALL_STORIES_ID } from '@/components/feed/allStories'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 import { breadcrumbJsonLd, itemListJsonLd, pageMetadata } from '@/lib/seo'
 import { JsonLd } from '@/components/site/StructuredData'
@@ -19,8 +21,12 @@ const INTROS: Record<Section, string> = {
   sports: 'Bringing you the latest sports news, live updates, and in-depth analysis from around the world.',
 }
 
+/** Stories on one page of the feed: an even number, for its two columns. */
+const PAGE = 10
 /** The lead story plus one page of the feed. */
-const FIRST_PAGE = 10
+const FIRST_PAGE = PAGE + 1
+/** The newest stories in the sidebar, then "See all". */
+const LATEST = 5
 
 interface SectionPageProps {
   params: Promise<{ section: string }>
@@ -89,8 +95,8 @@ export default async function SectionPage({ params }: SectionPageProps) {
       )}
       <div className="site-container mt-20 grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-6">
         <div className="lg:col-span-8">
-          <h2 className="headline mb-8 text-[34px] leading-none text-ink md:text-[48px]">{`All ${section}`}</h2>
-          <SectionFeed section={section} initial={rest} total={total} tags={tags} skip={1} columns={2} />
+          <h2 id={ALL_STORIES_ID} className="headline mb-8 scroll-mt-24 text-[34px] leading-none text-ink md:text-[48px]">{`All ${section}`}</h2>
+          <SectionFeed section={section} initial={rest} total={total} tags={tags} skip={1} pageSize={PAGE} columns={2} />
         </div>
         <aside className="hidden lg:col-span-4 lg:block" aria-label="Sidebar">
           <div className="sticky top-24 space-y-10">
@@ -98,7 +104,7 @@ export default async function SectionPage({ params }: SectionPageProps) {
             <div>
               <h2 className="inline-block bg-ink px-3 py-1.5 text-[14px] font-medium text-on-ink">Latest in {label}</h2>
               <ol className="border-t-[3px] border-ink">
-                {items.map((article, i) => (
+                {items.slice(0, LATEST).map((article, i) => (
                   <li key={article._id} className="flex gap-4 border-b border-rule">
                     <span className="mono mt-4 w-6 shrink-0 text-[13px] text-ink-soft" aria-hidden="true">
                       {String(i + 1).padStart(2, '0')}
@@ -107,6 +113,7 @@ export default async function SectionPage({ params }: SectionPageProps) {
                   </li>
                 ))}
               </ol>
+              <SeeAllStories className="mt-6" />
             </div>
           </div>
         </aside>
