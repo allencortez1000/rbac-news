@@ -10,7 +10,7 @@ import type { SeasonalVideo } from '@/lib/content/types'
  * in the admin; the band follows. Until the banner has said (on the server, or on a page without
  * one), the band goes by the live the server read.
  *
- * Which greeting, the other way: the band asks the site every ten seconds, and the banner goes by
+ * Which greeting, the other way: the band asks the site every 30 seconds, and the banner goes by
  * what it heard last, so that a home page left open follows what the admin switches off, removes or
  * changes, not only the greeting the page was drawn with.
  */

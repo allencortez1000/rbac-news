@@ -7,6 +7,7 @@ import { ProgramPlay } from '@/components/shows/ProgramPlay'
 import { ArrowButton } from '@/components/ui/ArrowButton'
 import { trackEvent } from '@/lib/analytics'
 import { formatClock } from '@/lib/dates'
+import { LIVE_STATUS_SECONDS } from '@/lib/live-status'
 import { currentTime } from '@/lib/now'
 import { DAY_LABELS } from '@/lib/sections'
 import type { LiveStatus, OnAirSlot, ProgramSummary, ScheduleSlot } from '@/lib/content/types'
@@ -40,7 +41,7 @@ interface LiveBandProps {
   watchYouTube?: boolean
   /** Where past broadcasts are, for "Watch replays" while nothing is live. Default: the YouTube channel. */
   replays?: { url: string; platform: 'facebook' | 'youtube' } | null
-  /** Refresh the live state from /api/live-status every 10 seconds. */
+  /** Refresh the live state from /api/live-status every 30 seconds (LIVE_STATUS_SECONDS), while the page is in view. */
   poll?: boolean
 }
 
@@ -72,7 +73,7 @@ const PLATFORM = { facebook: 'Facebook', youtube: 'YouTube' } as const
  * greeting the rest of the time), or else the way to the stream (with the LIVE badge); while nothing
  * is live, "Watch replays", with no badge. Right, the programme on the schedule now, or the show the
  * admin features, or the next on the schedule. Only the live status (set in the admin, polled every
- * 10 seconds) turns on a live mark here, never the schedule (the head's review, R8).
+ * 30 seconds) turns on a live mark here, never the schedule (the head's review, R8).
  */
 export function LiveBand({ live: initialLive, onAir, next, featured = false, thumbnail, text, watchYouTube = true, replays, poll = true }: LiveBandProps) {
   const sectionRef = useRef<HTMLElement>(null)
@@ -96,7 +97,7 @@ export function LiveBand({ live: initialLive, onAir, next, featured = false, thu
       } catch {
         // Offline or a failed poll: keep showing the last known state.
       }
-    }, 10000)
+    }, LIVE_STATUS_SECONDS * 1000)
     return () => {
       window.clearInterval(id)
       hearSeasonal(undefined)

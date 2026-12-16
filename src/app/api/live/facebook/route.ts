@@ -25,9 +25,10 @@ export async function GET() {
   // Supabase through Next.js's data cache (refreshed when the admin saves), or from its file.
   return NextResponse.json(await getFacebookLive(readStudio, projectId ? undefined : 0), {
     headers: {
-      // Every open page asks every two minutes: the CDN answers most of them.
+      // Every open page asks every two minutes: the CDN answers most of them, from its shared (durable)
+      // cache; without `durable` each of Netlify's edge servers kept its own copy, and most asks missed.
       'Cache-Control': 'public, max-age=0, must-revalidate',
-      'Netlify-CDN-Cache-Control': 'public, s-maxage=30, stale-while-revalidate=30',
+      'Netlify-CDN-Cache-Control': 'public, durable, s-maxage=30, stale-while-revalidate=30',
     },
   })
 }

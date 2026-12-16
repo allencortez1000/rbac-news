@@ -782,7 +782,7 @@ try {
     }
   })
 
-  await step('home page: the greeting comes at its start, by the visitor’s clock, on a page left open, which drops it within seconds of its being switched off', async () => {
+  await step('home page: the greeting comes at its start, by the visitor’s clock, on a page left open, which drops it at its next check of the site once switched off', async () => {
     const starts = minuteAhead()
     await page.fill('#seasonal-starts', manilaBox(starts))
     await page.fill('#seasonal-ends', '')
@@ -793,10 +793,11 @@ try {
       expect((await inBanner.count()) === 0, 'the greeting plays before its start')
       await moveOnTo(home, starts)
       await inBanner.waitFor({ state: 'attached', timeout: 5000 })
-      // Switched off in the admin: the open page hears it at its next check of the site, every ten seconds.
+      // Switched off in the admin: the open page hears it at its next check of the site, every 30 seconds
+      // (LIVE_STATUS_SECONDS; on Netlify the answer may be up to that much older again).
       await page.uncheck('#seasonal-on')
       await saveSeasonal('Saved, switched off')
-      await home.clock.fastForward(11_000)
+      await home.clock.fastForward(31_000)
       await inBanner.waitFor({ state: 'detached', timeout: 10000 })
       await bannerPicture(home).waitFor({ state: 'attached', timeout: 5000 })
     } finally {

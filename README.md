@@ -305,6 +305,14 @@ On Netlify, pictures uploaded through the admin (to Supabase Storage or `/upload
 smaller for each screen by Netlify's image service (`/.netlify/images`); `netlify.toml` allows the
 Supabase storage address for it. Elsewhere they are sent as they were uploaded.
 
+Netlify bills in credits: each production deploy (each push to `main`), each request, and each
+run of the server. `/api/live-status`, which the home page asks every 30 seconds while it is in
+view, is kept for those 30 seconds in Netlify's shared CDN cache (`Netlify-CDN-Cache-Control:
+public, durable`), so the server answers it about twice a minute however many pages are open; the
+Facebook check (`/api/live/facebook`) is kept the same way. A live or greeting switched in the admin
+therefore reaches pages already open within about a minute; a greeting's start and end times stay
+exact, by the visitor's clock.
+
 ### Forms
 
 The newsletter and the inquiry form keep scripts out without a puzzle for the reader
